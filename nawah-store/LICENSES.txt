@@ -1,0 +1,184 @@
+NAWAH MODEL BATCH 2 · 24 models · downloaded and checked 2026-12-21
+
+24 single-file .glb. All passed the Khronos glTF-Validator with 0 errors.
+14 from account-free sources (textures 1K), 10 from Sketchfab (textures 512, geometry untouched).
+Licences: CC BY 4.0, CC BY 3.0, and three CC BY-SA. No CC0 in this batch.
+CREDITS.md in this archive is the same list in the form a game shows it.
+
+------------------------------------------------------------------------------
+
+CarbonFibre.glb
+  name    : Carbon fibre swatch (Wayfair)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarbonFibre
+  credit  : Carbon fibre swatch · Wayfair · CC BY 4.0
+  size    : 784608 bytes   triangles 3968   sha256 f466dd2d20624973ec19c5ce0232f1b68492427748f4d1c5149b849a3a107329
+
+CesiumMan.glb
+  name    : Cesium Man (Cesium)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CesiumMan
+  credit  : Cesium Man · Cesium · CC BY 4.0
+  note    : Contains the Cesium logo texture: Cesium is a trademark. Remove or replace it before shipping.
+  size    : 348012 bytes   triangles 4672   sha256 5e05c8264a572537d29b2108677d2e8297282327f8ab45f0dc3e4590249e995f
+
+ChairDamaskPurplegold.glb
+  name    : Damask chair (Wayfair)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChairDamaskPurplegold
+  credit  : Damask chair · Wayfair · CC BY 4.0
+  size    : 795984 bytes   triangles 9984   sha256 ee84a7a4380a4b3128d7002bfc1a1c10a214e146cc52809638233987a1734c4f
+
+GlassHurricaneCandleHolder.glb
+  name    : Hurricane candle holder (Wayfair)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlassHurricaneCandleHolder
+  credit  : Hurricane candle holder · Wayfair · CC BY 4.0
+  note    : The glass carries a glTF logo texture. That logo is a Khronos trademark: remove it before shipping.
+  size    : 1029160 bytes   triangles 4126   sha256 aae32294bd592c21883edf81a49514fa5203360bca94b550bbb211fdab21f366
+
+IridescentDishWithOlives.glb
+  name    : Dish of olives (Wayfair)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/IridescentDishWithOlives
+  credit  : Dish of olives · Wayfair · CC BY 4.0
+  size    : 4162264 bytes   triangles 24448   sha256 c7a42bbd3f10e7c08c1582cea328ee8792f320aec00ee38e1ef24065a228853e
+
+MaterialsVariantsShoe.glb
+  name    : Shoe with material variants (Shopify)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe
+  credit  : Shoe with material variants · Shopify · CC BY 4.0
+  note    : Needs the KHR_materials_variants extension to show the colourways; a plain loader shows only the default.
+  size    : 1452392 bytes   triangles 22700   sha256 89069d8824c9578a44b91c6013c932b2e078b3597ca6b7ccd8f758c88a063cda
+
+MosquitoInAmber.glb
+  name    : Mosquito in amber (Loic Norgeot and Geoffrey Marchal)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MosquitoInAmber
+  credit  : Mosquito in amber · Loic Norgeot and Geoffrey Marchal · CC BY 4.0
+  size    : 4074164 bytes   triangles 14349   sha256 681096c4393eef95aa68bd3bbb067fe086cef05d2ec8f7acb3641d46e7146645
+
+RiggedFigure.glb
+  name    : Rigged figure (Cesium)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/RiggedFigure
+  credit  : Rigged figure · Cesium · CC BY 4.0
+  size    : 40032 bytes   triangles 256   sha256 616eb1e12ac623476c87355c2ee502c31c919886c51f3e1685e4627bf81355b7
+
+poly-tree.glb
+  name    : Tree (Marc Solà)
+  licence : CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+  source  : https://poly.pizza/m/6Yjt8nIwLsD
+  credit  : Tree · Marc Solà · CC BY 3.0
+  size    : 69696 bytes   triangles 932   sha256 06bf3bedaf71e37079b53a19b33da36c3f0d39a3758864ede34fa959a68a5edc
+
+poly-bigtree.glb
+  name    : Big Tree (3Donimus)
+  licence : CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+  source  : https://poly.pizza/m/dNWh762PN-6
+  credit  : Big Tree · 3Donimus · CC BY 3.0
+  size    : 3406476 bytes   triangles 34980   sha256 036a82daf7a6ef0ee44359b8fb4e50a2347ca5d6955ccc61613bf47dda1d37bf
+
+poly-car.glb
+  name    : Car (Poly by Google)
+  licence : CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+  source  : https://poly.pizza/m/75h3mi6uHuC
+  credit  : Car · Poly by Google · CC BY 3.0
+  size    : 40960 bytes   triangles 2050   sha256 699396a20b05545389e7511a4b304cdd9e33baf91a452064ed3f628a44aaa47e
+
+poly-farmhouse.glb
+  name    : Farm house (Poly by Google)
+  licence : CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+  source  : https://poly.pizza/m/bHyQe5jzdiQ
+  credit  : Farm house · Poly by Google · CC BY 3.0
+  size    : 746780 bytes   triangles 2047   sha256 58a885706bd838ec9dc62ba2bd0c9b1fd868acc934591283bbfcc57fda0a3243
+
+poly-houseinterior.glb
+  name    : House interior (Gabriele Romagnoli)
+  licence : CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+  source  : https://poly.pizza/m/AQQ2g0YE2D
+  credit  : House interior · Gabriele Romagnoli · CC BY 3.0
+  size    : 1236896 bytes   triangles 12864   sha256 29ec239f6845c9c11fed27bd541df33f239f62bd0ad7242e38415ad5f1f33405
+
+poly-characterbase.glb
+  name    : Character Base (madtrollstudio)
+  licence : CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+  source  : https://poly.pizza/m/qbDLeTtb8K
+  credit  : Character Base · madtrollstudio · CC BY 3.0
+  size    : 108492 bytes   triangles 1508   sha256 3ccd0c1ccdfb65ac195db10edd96e43af249011cf2ce1f83318966f929e6860b
+
+sf-bottles.glb
+  name    : 20 إزازة (Yannick Deharo)
+  licence : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0/
+  source  : https://sketchfab.com/3d-models/20-liquor-bottles-4729b1cfa5b74db68924190242f8ac76
+  credit  : 20 إزازة · Yannick Deharo · CC BY-SA 4.0
+  note    : Share-Alike: أي عمل مبني عليه يترخّص بنفس الرخصة.
+  size    : 877964 bytes   triangles 5649   sha256 71d78c83b47590b0ab901f2346581ec78bb36302fbe1d6e314efa04bcb452668
+
+sf-phoenix.glb
+  name    : طير فينيكس (NORBERTO-3D)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://sketchfab.com/3d-models/phoenix-bird-844ba0cf144a413ea92c779f18912042
+  credit  : طير فينيكس · NORBERTO-3D · CC BY 4.0
+  note    : فيه 14 تحذير في الفحص، كلها خفيفة ومش بتأثر على العرض.
+  size    : 1463536 bytes   triangles 4064   sha256 ccd7e8ea9ec4c47a95f2e07fba6b4bd3411b94a25d7e6fcc07d31f9e3bb06e6b
+
+sf-shiba.glb
+  name    : كلب شيبا (zixisun02)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://sketchfab.com/3d-models/shiba-faef9fe5ace445e7b2989d1c1ece361c
+  credit  : كلب شيبا · zixisun02 · CC BY 4.0
+  size    : 449424 bytes   triangles 4316   sha256 b11110002aa81e109e45c00fed3385a26cd2c21d9d8b3e86f205c12fd3b8b69c
+
+sf-terminal.glb
+  name    : ترمينال كمبيوتر (Chris Sweetwood)
+  licence : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0/
+  source  : https://sketchfab.com/3d-models/computer-terminal-b3a26b00c5b04eedad0a1cdca884130f
+  credit  : ترمينال كمبيوتر · Chris Sweetwood · CC BY-SA 4.0
+  note    : Share-Alike: أي عمل مبني عليه يترخّص بنفس الرخصة.
+  size    : 1244132 bytes   triangles 1327   sha256 105eda5f198d7a9e5d9236f6383959139ea40be76278f882902604620195951d
+
+sf-cityskyline.glb
+  name    : سكاي لاين مدينة (99.Miles)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://sketchfab.com/3d-models/low-poly-night-city-building-skyline-b0035b8713b048bb8ddf311ee67c28c8
+  credit  : سكاي لاين مدينة · 99.Miles · CC BY 4.0
+  size    : 2202444 bytes   triangles 6076   sha256 d7a2cba6bd789ac3aa1ae4f69540a04b7afc4baa3b3c943f4899246d9118f451
+
+sf-shipclouds.glb
+  name    : سفينة في السحاب (Bastien Genbrugge)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://sketchfab.com/3d-models/ship-in-clouds-c475323dc7f24e26ba2009c08c8e1941
+  credit  : سفينة في السحاب · Bastien Genbrugge · CC BY 4.0
+  size    : 4612132 bytes   triangles 64822   sha256 f0f8aea033fdbaab561eb31489ab37cfaa8eb71bd0366e1c5df70d76dc2d6639
+
+sf-cyberpunk.glb
+  name    : أصول سايبربانك (Amanda Vergara)
+  licence : CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0/
+  source  : https://sketchfab.com/3d-models/cyberpunk-assets-6f93fcda4eec47aab52eb90de81c22fa
+  credit  : أصول سايبربانك · Amanda Vergara · CC BY-SA 4.0
+  note    : Share-Alike: أي عمل مبني عليه يترخّص بنفس الرخصة.
+  size    : 3319764 bytes   triangles 18053   sha256 a08455ad9eb622d4c3aa6cb5dd00116729728c01f35fa8d3158146d315c06736
+
+sf-stones.glb
+  name    : طقم حجارة (ashkan.fancy)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://sketchfab.com/3d-models/stone-pack-f3e0a67b9ca243b09119177649f21e17
+  credit  : طقم حجارة · ashkan.fancy · CC BY 4.0
+  size    : 6590720 bytes   triangles 46704   sha256 9a19a6233e703e90b025084da3d1a9c1470f97ed80f6a2b9e58642ca65ada171
+
+sf-ccity.glb
+  name    : طقم مباني CCity (Neberkenezer)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://sketchfab.com/3d-models/ccity-building-set-1-a2d5c7bfcc2148fb8994864c43dfcc97
+  credit  : طقم مباني CCity · Neberkenezer · CC BY 4.0
+  size    : 7613752 bytes   triangles 31050   sha256 142a337c84c3d1c13b496b272ee5aa1079914cd097a44ad32bf030fe64d36869
+
+sf-skeleton.glb
+  name    : هيكل عظمي (Diego Luján García)
+  licence : CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+  source  : https://sketchfab.com/3d-models/skeleton-4de7b96a351a4a35b1b6e5415277ff07
+  credit  : هيكل عظمي · Diego Luján García · CC BY 4.0
+  note    : تقيل على الموبايل: 401 ألف مثلث و9 ميجا. ينفع للديسكتوب.
+  size    : 9751016 bytes   triangles 401178   sha256 e863110be8dcfa3f8eedb6ffdfe40c7b51aad5852f63bb55ce9114e518951407
