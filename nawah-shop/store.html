@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المتجر — Nawah</title>
+<link rel="stylesheet" href="store.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="top-row">
+      <h1>المتجر</h1>
+      <button id="creditsBtn" class="ghost" aria-label="الحقوق">الحقوق <span id="creditCount" class="pill">0</span></button>
+    </div>
+    <p class="sub" id="sourceLine">موديلات مجانية من Sketchfab</p>
+    <div class="search">
+      <input id="q" type="search" inputmode="search" placeholder="دوّر على موديل… كرسي، شجرة، عربية" autocomplete="off">
+      <button id="go" class="go" aria-label="ابحث">بحث</button>
+    </div>
+    <p class="mode" id="mode" hidden></p>
+  </header>
+
+  <nav class="cats" id="cats" aria-label="الأقسام"></nav>
+
+  <div class="filters">
+    <div class="chips" id="licenceFilters">
+      <button class="chip on" data-f="none">كل الرخص</button>
+      <button class="chip" data-f="hideNC">بدون NC</button>
+      <button class="chip" data-f="hideSA">بدون مشاركة الرخصة</button>
+      <button class="chip" data-f="cc0">CC0 فقط</button>
+    </div>
+    <select id="sort" aria-label="الترتيب">
+      <option value="-likeCount">الأكثر إعجابًا</option>
+      <option value="-viewCount">الأكثر مشاهدة</option>
+      <option value="-publishedAt">الأحدث</option>
+    </select>
+  </div>
+
+  <p class="notice" id="notice" hidden></p>
+
+  <section id="offline" class="offline" hidden>
+    <h2>مفيش اتصال بـ Sketchfab</h2>
+    <p id="offlineBody">بينما الاتصال راجع، اللي في مشروعك شغال عادي.</p>
+    <div class="offline-actions">
+      <button id="retry" class="primary">حاول تاني</button>
+      <button id="openAssets" class="ghost">افتح أصول مشروعك</button>
+    </div>
+    <p class="stamp" id="lastOk"></p>
+  </section>
+
+  <main id="grid" class="grid" aria-live="polite"></main>
+
+  <div class="more-wrap">
+    <button id="more" class="more" hidden>المزيد</button>
+  </div>
+
+  <footer class="foot">
+    <p>الموديلات المجانية مقدَّمة من <a href="https://sketchfab.com" target="_blank" rel="noopener">Sketchfab</a>.
+       الرخصة واسم صاحب الموديل مكتوبين على كل بلاطة، وبيتسجّلوا في ملف الحقوق جوّه المشروع لما تضيف الموديل.</p>
+  </footer>
+</div>
+
+<aside id="creditsPanel" class="drawer" hidden>
+  <div class="drawer-head">
+    <h2>الحقوق</h2>
+    <button id="closeCredits" class="ghost">إغلاق</button>
+  </div>
+  <p class="drawer-sub">كل موديل ضفته، واسم صاحبه ورخصته. الملف ده بيتحفظ جوّه المشروع.</p>
+  <ul id="creditList" class="credit-list"></ul>
+  <div class="drawer-actions">
+    <button id="exportCredits" class="primary">نزّل CREDITS.md</button>
+  </div>
+</aside>
+
+<section id="detail" class="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="dName">
+    <button id="closeDetail" class="sheet-x" aria-label="إغلاق">×</button>
+    <div class="sheet-hero"><img id="dImg" alt=""></div>
+    <div class="sheet-body">
+      <h2 id="dName"></h2>
+      <p class="sheet-author" id="dAuthor"></p>
+      <div class="sheet-licence">
+        <span class="badge" id="dBadge"></span>
+        <a id="dLicence" target="_blank" rel="noopener">نص الرخصة</a>
+      </div>
+      <p class="sheet-what" id="dLicenceWhat"></p>
+      <dl class="sheet-facts">
+        <div><dt>الحجم</dt><dd id="dSize"></dd></div>
+        <div><dt>المثلثات</dt><dd id="dTris"></dd></div>
+        <div><dt>الصيغة</dt><dd id="dFormat"></dd></div>
+        <div><dt>المصدر</dt><dd><a id="dSource" target="_blank" rel="noopener">Sketchfab</a></dd></div>
+      </dl>
+      <p class="sheet-cost" id="dCost"></p>
+      <p class="sheet-credit" id="dCredit"></p>
+      <button id="dAdd" class="primary wide">أضف للمشروع</button>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="store.js"></script>
+</body>
+</html>
