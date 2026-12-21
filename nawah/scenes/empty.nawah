@@ -11,7 +11,7 @@ camera.target 0 1.2 20
 camera.fov 62
 
 light.direction 0.42 -0.82 -0.38
-light.intensity 6.0
+light.intensity 4.5
 environment.intensity 0.5
 
 sky.zenith 0.58 0.69 0.80
