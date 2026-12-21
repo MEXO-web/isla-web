@@ -6,6 +6,11 @@ name شارع جديد
 
 model scenes/floor.glb at 0 0 0
 
+# The walker's body. Nothing draws the walker unless a scene carries a node with
+# this name; it is ghost so the walker never collides with the body it stands in,
+# and the page keeps it invisible until the الماشي button asks for it.
+model scenes/player/body.glb at 0 0 6 name player-body mode ghost
+
 camera.position 0 1.65 -9
 camera.target 0 1.2 20
 camera.fov 62
