@@ -1,5 +1,7 @@
 # A new street starts on a plain floor. No photograph, no street from a file:
-# a light surface, even light, and the engine's own buttons.
+# a light surface, even light, and the engine's own buttons. The haze colour is
+# the floor's own colour, so the far edge fades into the sky instead of ending
+# on a line like the edge of a table.
 name New Street
 
 model scenes/floor.glb at 0 0 0
@@ -11,6 +13,7 @@ camera.fov 62
 light.direction 0.35 -0.80 0.45
 light.intensity 2.4
 
-sky.zenith 0.60 0.70 0.80
-sky.horizon 0.88 0.90 0.92
-sky.ground 0.78 0.79 0.78
+sky.zenith 0.58 0.69 0.80
+sky.horizon 0.86 0.87 0.85
+sky.ground 0.86 0.87 0.85
+sky.fog 0.012
