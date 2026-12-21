@@ -1,0 +1,16 @@
+# A new street starts on a plain floor. No photograph, no street from a file:
+# a light surface, even light, and the engine's own buttons.
+name New Street
+
+model scenes/floor.glb at 0 0 0
+
+camera.position 0 1.65 -9
+camera.target 0 1.2 20
+camera.fov 62
+
+light.direction 0.35 -0.80 0.45
+light.intensity 2.4
+
+sky.zenith 0.60 0.70 0.80
+sky.horizon 0.88 0.90 0.92
+sky.ground 0.78 0.79 0.78
