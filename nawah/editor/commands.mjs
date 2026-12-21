@@ -144,8 +144,8 @@ export function buildCommands() {
     {
       id: 'edit.selectAll', label: 'Select All', menu: ['Edit'], section: '3.2',
       icon: 'select-all', shortcut: 'Ctrl+A', group: 'select',
-      enabled: off('Multi-selection arrives with section 5; this increment selects one piece at a time'),
-      run: () => {},
+      enabled: (ctx) => (ctx.pieceCount() ? true : 'The scene holds nothing placed yet'),
+      run: (ctx) => ctx.selectAllPieces(),
     },
     {
       id: 'edit.find', label: 'Find', menu: ['Edit'], section: '3.2',
@@ -393,9 +393,10 @@ export function buildCommands() {
     {
       id: 'toolbar.pivot', label: 'Pivot Mode', menu: null, section: '4', toolbar: true,
       icon: 'pivot', group: 'tools',
-      enabled: off('Pivot mode changes where a multi-selection turns around; multi-selection is section 5 and not in this increment'),
-      run: () => {},
-      badge: () => 'PIVOT',
+      enabled: (ctx) => (ctx.selection().count > 1 ? true : 'Pivot mode turns a selection around its centre; it needs more than one piece selected'),
+      run: (ctx) => ctx.togglePivot(),
+      active: (ctx) => ctx.pivotMode() === 'center',
+      badge: (ctx) => (ctx.pivotMode() === 'center' ? 'CENTER' : 'PIVOT'),
     },
     {
       id: 'toolbar.snap', label: 'Grid Snap', menu: null, section: '4', toolbar: true,

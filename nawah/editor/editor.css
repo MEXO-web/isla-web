@@ -164,6 +164,12 @@
 }
 .nawah-editor .search:focus { outline: 2px solid #2b6f68; outline-offset: -1px; }
 .nawah-editor .tree, .nawah-editor .project-body, .nawah-editor .log { flex: 1 1 auto; overflow: auto; }
+/* A list that ends exactly at the panel edge slices its last row in half, which
+   reads as broken. A short fade says there is more below instead. */
+.nawah-editor .project-body, .nawah-editor .tree, .nawah-editor .log {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent 100%);
+}
 .nawah-editor .tree-row {
   display: flex; align-items: center; gap: 6px; padding: 3px 5px; border-radius: 4px;
   font-size: 11.5px; cursor: default;
@@ -362,3 +368,70 @@
 }
 .nawah-editor .toast.error { border-color: #6d3a33; color: #ffc3b8; }
 .nawah-editor .toast.gone { opacity: 0; transform: translateY(6px); }
+
+/* ---- the phone shape -------------------------------------------------------
+   The same editor, one panel at a time, with the menus in a drawer and the
+   page's piece bar still under the thumb. Chosen by width, so a desk gets the
+   dock and a phone gets this without a second build. */
+
+.nawah-editor .drawer-btn { display: none; }
+.nawah-editor .phone-tabs { display: none; }
+
+@media (max-width: 760px) {
+  .nawah-editor { font-size: 13px; }
+
+  .nawah-editor .titlebar { height: 44px; padding: 0 6px; gap: 6px; }
+  .nawah-editor .titlebar .title-project { max-width: 32vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nawah-editor .titlebar .title-scene, .nawah-editor .titlebar .title-sep, .nawah-editor .titlebar .divider { display: none; }
+  .nawah-editor .drawer-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border: 1px solid var(--ed-line); border-radius: 8px;
+    background: #16212c; color: #dbe8f4; font-size: 18px; cursor: pointer;
+  }
+
+  /* menus as a drawer from the left edge */
+  .nawah-editor .menubar {
+    position: fixed; left: 0; top: 0; bottom: 0; width: min(78vw, 320px); height: auto;
+    flex-direction: column; align-items: stretch; gap: 0; padding: 10px 8px;
+    background: #0d141c; border-right: 1px solid var(--ed-line); z-index: 400;
+    transform: translateX(-102%); transition: transform .18s ease; overflow-y: auto;
+  }
+  .nawah-editor .menubar.open { transform: translateX(0); box-shadow: 12px 0 40px #000000a0; }
+  .nawah-editor .menu-root { padding: 14px 12px; border-radius: 8px; font-size: 15px; text-align: left; }
+
+  /* one scrollable toolbar row, thumb-sized */
+  .nawah-editor .toolbar {
+    height: 52px; overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; padding: 0 6px; gap: 4px;
+    /* a scrolling row has to show that it continues, so nothing looks cut */
+    mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent);
+  }
+  .nawah-editor .tb-btn { height: 40px; min-width: 44px; padding: 0 10px; }
+  .nawah-editor .tb-badge { font-size: 9px; }
+
+  /* the panel tabs, and one panel filling what is left */
+  .nawah-editor .phone-tabs {
+    display: flex; gap: 4px; overflow-x: auto; padding: 6px; background: var(--ed-panel-2);
+    border-bottom: 1px solid var(--ed-line); flex: 0 0 auto;
+  }
+  .nawah-editor .phone-tab {
+    flex: 0 0 auto; min-height: 40px; padding: 0 14px; border-radius: 8px;
+    border: 1px solid var(--ed-line); background: #121a23; color: var(--ed-dim);
+    font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .nawah-editor .phone-tab.on { background: var(--ed-on); border-color: #1f8f80; color: #a8f5ea; }
+  .nawah-editor .dock { padding-bottom: 210px; }
+  .nawah-editor .phone-pane { border: 0; }
+  .nawah-editor .dock { position: relative; }
+  .nawah-editor .phone-scene { position: absolute; inset: 0; }
+  .nawah-editor .phone-sheet { position: absolute; inset: 0; background: var(--ed-panel-2); }
+
+  /* the inspector's fields are already one per row; give them room */
+  .nawah-editor .field { grid-template-columns: 92px 1fr 20px; }
+  .nawah-editor .num, .nawah-editor .text { padding: 8px 8px; font-size: 13px; }
+  .nawah-editor .btn { min-height: 40px; padding: 8px 12px; font-size: 13px; }
+  .nawah-editor .tree-row.child { padding-top: 8px; padding-bottom: 8px; }
+  .nawah-editor .tabbar { display: none; }
+  .nawah-editor .statusbar { display: none; }
+  .nawah-editor .panel-body { padding: 8px; }
+}

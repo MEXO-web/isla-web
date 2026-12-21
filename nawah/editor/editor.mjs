@@ -25,6 +25,12 @@ import {
 export const PANELS = ['scene', 'game', 'hierarchy', 'inspector', 'project', 'console', 'profiler', 'documentation'];
 
 const PROJECT_KEY = 'nawah.editor.projects.v1';
+
+const baseNameOf = (path) => {
+  const clean = String(path || '').split('?')[0];
+  const at = clean.lastIndexOf('/');
+  return at >= 0 ? clean.slice(at + 1) : clean;
+};
 const TEMPLATES = ['3D', '2D', 'Simulation'];
 const UNITS = ['Metric (m)', 'Imperial (ft)'];
 
@@ -73,6 +79,13 @@ export class EditorApp {
     this.dirty = false;
     this.paused = false;
     this.selectionIndex = -1;
+    this.selectionSet = new Set();
+    this.pivotMode = 'pivot';
+    // The phone shape: one panel at a time, a drawer for the menus, and the
+    // page's piece bar still reachable at the bottom. Chosen by width, so the
+    // same page serves both and the desktop layout is untouched.
+    this.phonePanel = prefs.phonePanel || 'scene';
+    this.phone = typeof window !== 'undefined' && window.innerWidth <= 760;
     this.listeners = new Map();
     this.lastStats = null;
     this.frames = [];
@@ -148,10 +161,17 @@ export class EditorApp {
   // is a stopped loop, and "0 fps" in a title bar reads as a broken application
   // rather than as a paused one, so it says which it is.
   frameRateText() {
-    if (this.paused) return 'paused';
-    if (!this.lastStats) return 'engine loading';
+    // The phone's chrome is Arabic, so the state of the run says its name in
+    // Arabic too; a title bar that mixes the two looks like two products.
+    const arabic = this.isPhone();
+    if (this.paused) return arabic ? 'متوقف' : 'paused';
+    if (!this.lastStats) {
+      if (this.engineReady()) return arabic ? 'جاهز' : 'ready';
+      return arabic ? 'جارٍ التحميل' : 'engine loading';
+    }
     const fps = this.fps();
-    return fps > 0 ? `${fps} fps` : 'measuring';
+    if (fps > 0) return `${fps} fps`;
+    return arabic ? 'بيتقاس' : 'measuring';
   }
   selectedIndex() { return this.selectionIndex; }
   pieceName(index) {
@@ -160,12 +180,36 @@ export class EditorApp {
     return piece ? pieceName(piece) : `piece ${index + 1}`;
   }
 
+  // The selection is a set with one focused member: the focused one is what the
+  // single-value fields show, the set is what a command acts on.
+  selectedIndices() {
+    const alive = [...this.selectionSet].filter((i) => i >= 0 && i < this.pieceCount());
+    if (alive.length !== this.selectionSet.size) this.selectionSet = new Set(alive);
+    return alive.sort((a, b) => a - b);
+  }
+
   selection() {
-    const index = this.selectionIndex;
-    if (index < 0) return { has: false, index: -1, x: 0, z: 0, turn: 0, scale: 1, mode: 'solid' };
+    const indices = this.selectedIndices();
+    const index = indices.includes(this.selectionIndex) ? this.selectionIndex : (indices[indices.length - 1] ?? -1);
+    if (index < 0) return { has: false, index: -1, count: 0, indices: [], x: 0, z: 0, turn: 0, scale: 1, mode: 'solid' };
     const piece = this.piece(index);
-    if (!piece) return { has: false, index: -1, x: 0, z: 0, turn: 0, scale: 1, mode: 'solid' };
-    return { has: true, ...piece };
+    if (!piece) return { has: false, index: -1, count: 0, indices: [], x: 0, z: 0, turn: 0, scale: 1, mode: 'solid' };
+    return { has: true, count: indices.length, indices, ...piece };
+  }
+
+  // Centre of the selection, in world x/z: what Center pivot turns around.
+  selectionCentre() {
+    const indices = this.selectedIndices();
+    if (indices.length === 0) return null;
+    let x = 0;
+    let z = 0;
+    for (const index of indices) {
+      const piece = this.piece(index);
+      if (!piece) continue;
+      x += piece.x;
+      z += piece.z;
+    }
+    return { x: x / indices.length, z: z / indices.length };
   }
 
   // ---- the command context ------------------------------------------------
@@ -219,7 +263,19 @@ export class EditorApp {
       piece: (index) => app.piece(index),
       selectedIndex: () => app.selectionIndex,
       selection: () => app.selection(),
-      select: (index) => app.select(index),
+      select: (index, options) => app.select(index, options),
+      selectAllPieces: () => app.selectAllPieces(),
+      selectedIndices: () => app.selectedIndices(),
+      selectionCentre: () => app.selectionCentre(),
+      pivotMode: () => app.pivotMode,
+      togglePivot: () => app.togglePivot(),
+      setParent: (index, parent) => app.setParent(index, parent),
+      parentOf: (index) => app.parentOf(index),
+      pingAsset: (path) => app.pingAsset(path),
+      placeAssetPath: (path, name) => app.placeAssetPath(path, name),
+      renameAsset: (name, next) => app.renameAsset(name, next),
+      deleteAsset: (name) => app.deleteAsset(name),
+      assetMenu: (anchor, entry) => app.assetContextMenu(anchor, entry),
       pieceName: (index) => app.pieceName(index),
       renamePiece: (index, name) => app.renamePiece(index, name),
       setTransform: (index, x, z, turn, scale) => app.setTransform(index, x, z, turn, scale),
@@ -258,6 +314,8 @@ export class EditorApp {
 
       // panels
       isPanelOpen: (panel) => isOpen(app.layout, panel),
+      isPhone: () => app.isPhone(),
+      toggleMenuDrawer: () => app.toggleMenuDrawer(),
       togglePanel: (panel) => app.togglePanel(panel),
       resetLayout: () => app.resetLayout(),
       openMenuAt: (root, anchor) => app.openMenuAt(root, anchor),
@@ -311,21 +369,141 @@ export class EditorApp {
     this.refresh();
   }
 
-  select(index) {
-    const before = this.bridge.applied();
-    const result = this.bridge.select(index);
-    this.selectionIndex = result >= 0 ? index : -1;
+  select(index, { additive = false, range = false } = {}) {
+    if (index < 0) {
+      this.selectionSet.clear();
+      this.selectionIndex = -1;
+      this.bridge.deselect();
+      this.refresh();
+      return -1;
+    }
+    if (range && this.selectionIndex >= 0) {
+      const from = Math.min(this.selectionIndex, index);
+      const to = Math.max(this.selectionIndex, index);
+      for (let i = from; i <= to; i += 1) this.selectionSet.add(i);
+    } else if (additive) {
+      if (this.selectionSet.has(index)) this.selectionSet.delete(index);
+      else this.selectionSet.add(index);
+    } else {
+      this.selectionSet.clear();
+      this.selectionSet.add(index);
+    }
+    this.selectionIndex = this.selectionSet.has(index) ? index : (this.selectedIndices()[0] ?? -1);
+    // The engine holds one selection: it is the focused member, which is what
+    // the marker in the viewport rings.
+    this.bridge.select(this.selectionIndex);
     this.refresh();
-    return result;
+    return this.selectionIndex;
   }
 
+  selectAllPieces() {
+    this.selectionSet = new Set(this.pieces().map((p) => p.index));
+    this.selectionIndex = this.selectedIndices()[0] ?? -1;
+    if (this.selectionIndex >= 0) this.bridge.select(this.selectionIndex);
+    this.refresh();
+    this.log(`selected ${this.selectionSet.size} piece(s)`, 'info', 'editor');
+  }
+
+  togglePivot() {
+    this.pivotMode = this.pivotMode === 'pivot' ? 'center' : 'pivot';
+    this.savePrefs();
+    this.refresh();
+    this.log(`pivot mode: ${this.pivotMode}`, 'info', 'editor');
+  }
+
+  renamePiece(index, name) {
+    const clean = String(name || '').trim();
+    if (clean === '') return;
+    this.renamed.set(index, clean);
+    this.refresh();
+    this.log(`renamed piece ${index + 1} to ${clean}`, 'info', 'editor');
+  }
+
+  pingAsset(path) {
+    if (!isOpen(this.layout, 'project')) this.togglePanel('project');
+    const input = this.dockHost && this.dockHost.querySelector('.project .search');
+    if (input) { input.value = baseNameOf(path); input.dispatchEvent(new Event('input')); input.focus(); }
+    this.toast(`Pinged ${baseNameOf(path)}`, 'info');
+  }
+
+  renameAsset(name, next) {
+    const asset = this.assets.find((a) => a.name === name);
+    if (!asset) return;
+    const clean = String(next || '').trim();
+    if (clean === '') { this.toast('An asset needs a name', 'error'); return; }
+    asset.name = clean;
+    this.refresh();
+    this.log(`renamed asset ${name} to ${clean}`, 'info', 'project');
+  }
+
+  deleteAsset(name) {
+    const at = this.assets.findIndex((a) => a.name === name);
+    if (at < 0) return;
+    URL.revokeObjectURL(this.assets[at].url);
+    this.assets.splice(at, 1);
+    this.refresh();
+    this.log(`removed asset ${name} from this session`, 'warning', 'project');
+  }
+
+  async placeAssetPath(path, name) {
+    if (!path) { this.toast('That asset has no path', 'error'); return; }
+    const before = this.bridge.applied();
+    const wasCount = this.pieceCount();
+    this.pushHistory();
+    this.bridge.placePath(path);
+    await waitForApply(this.bridge, before, { timeoutMs: 10000 });
+    if (this.pieceCount() <= wasCount) {
+      this.toast(this.bridge.placeError() || `${name || 'the asset'} did not land`, 'error');
+      return;
+    }
+    this.selectionSet = new Set([this.pieceCount() - 1]);
+    this.selectionIndex = this.pieceCount() - 1;
+    this.markDirty();
+    this.log(`dropped ${name || path} into the scene`, 'info', 'project');
+  }
+
+  parentOf(index) {
+    try { return this.bridge.pieceParent(index); } catch (error) { return -1; }
+  }
+
+  // Reparent through the engine, which refuses a cycle.
+  async setParent(index, parentIndex) {
+    const before = this.bridge.applied();
+    if (!this.bridge.setParent(index, parentIndex)) {
+      this.toast('The engine refused that parent', 'error');
+      return false;
+    }
+    await waitForApply(this.bridge, before, { timeoutMs: 5000 });
+    const refused = this.bridge.placeResult() !== 1;
+    if (refused) {
+      this.toast(this.bridge.placeError() || 'That would make a node its own ancestor', 'error');
+      return false;
+    }
+    this.markDirty();
+    this.log(`moved piece ${index + 1} under ${parentIndex >= 0 ? `piece ${parentIndex + 1}` : 'the root'}`, 'info', 'editor');
+    return true;
+  }
+
+  // A field edit applies to every selected piece. The delta between the old and
+  // the new value is what moves each one, so three pieces at different places
+  // all move by the same amount rather than collapsing onto one spot.
   async setTransform(index, x, z, turn, scale) {
     const before = this.bridge.applied();
     this.pushHistory();
-    if (!this.bridge.setTransform(index, x, z, turn, scale)) {
-      this.toast('That piece is not there any more', 'error');
-      return;
+    const indices = this.selectionSet.has(index) ? this.selectedIndices() : [index];
+    const anchor = this.piece(index);
+    if (!anchor) { this.toast('That piece is not there any more', 'error'); return; }
+    const dx = x - anchor.x;
+    const dz = z - anchor.z;
+    const dTurn = turn - anchor.turn;
+    let moved = 0;
+    for (const i of indices) {
+      const piece = this.piece(i);
+      if (!piece) continue;
+      const targetScale = scale > 0 ? scale : piece.scale;
+      if (this.bridge.setTransform(i, piece.x + dx, piece.z + dz, piece.turn + dTurn, targetScale)) moved += 1;
     }
+    if (moved === 0) { this.toast('That piece is not there any more', 'error'); return; }
     await this.afterChange(before, { select: index });
     this.markDirty();
   }
@@ -405,15 +583,21 @@ export class EditorApp {
   }
 
   async deleteSelection() {
-    const index = this.selectionIndex;
-    if (index < 0) { this.toast('Select a piece first', 'error'); return; }
+    const indices = this.selectedIndices();
+    if (indices.length === 0) { this.toast('Select a piece first', 'error'); return; }
     const before = this.bridge.applied();
     this.pushHistory();
-    if (!this.bridge.removePiece(index)) { this.toast('The engine refused to remove that piece', 'error'); return; }
+    // Highest index first: removing one shifts everything after it down.
+    let removed = 0;
+    for (const index of [...indices].sort((a, b) => b - a)) {
+      if (this.bridge.removePiece(index)) removed += 1;
+    }
+    if (removed === 0) { this.toast('The engine refused to remove that piece', 'error'); return; }
+    this.selectionSet.clear();
     this.selectionIndex = -1;
     await this.afterChange(before, { select: -1 });
     this.markDirty();
-    this.log(`deleted piece ${index + 1}`, 'warning', 'editor');
+    this.log(`deleted ${removed} piece(s)`, 'warning', 'editor');
   }
 
   copy() {
@@ -457,6 +641,7 @@ export class EditorApp {
     }
     await waitForApply(this.bridge, before, { timeoutMs: 8000 });
     this.selectionIndex = -1;
+    this.selectionSet.clear();
     this.markDirty();
   }
 
@@ -632,8 +817,36 @@ export class EditorApp {
   rebuildDock() {
     if (!this.dockHost) return;
     this.resetPanelListeners();
-    buildDock(this, this.dockHost);
+    if (this.isPhone()) {
+      // The scene stays mounted underneath whatever panel is on top: the engine
+      // draws into one canvas, and a panel switch must not take the viewport
+      // away from it.
+      this.dockHost.textContent = '';
+      const sceneLayer = el('div', { class: 'pane tabs phone-pane phone-scene' });
+      const sceneBody = el('div', { class: 'pane-body' });
+      sceneBody.appendChild(this.panelContent('scene'));
+      sceneLayer.appendChild(sceneBody);
+      this.dockHost.appendChild(sceneLayer);
+      if (this.phonePanel !== 'scene') {
+        const panel = el('div', { class: 'pane tabs phone-pane phone-sheet' });
+        const body = el('div', { class: 'pane-body' });
+        const content = this.panelContent(this.phonePanel);
+        if (content) body.appendChild(content);
+        panel.appendChild(body);
+        this.dockHost.appendChild(panel);
+      }
+      this.paintPhoneTabs();
+    } else {
+      buildDock(this, this.dockHost);
+    }
     this.refresh();
+  }
+
+  paintPhoneTabs() {
+    if (!this.phoneTabs) return;
+    for (const button of this.phoneTabs.querySelectorAll('.phone-tab')) {
+      button.classList.toggle('on', button.dataset.panel === this.phonePanel);
+    }
   }
 
   openMenuAt(root, anchor) {
@@ -704,6 +917,19 @@ export class EditorApp {
 
   gameOpen() { return isOpen(this.layout, 'game'); }
 
+  isPhone() { return this.phone; }
+
+  setPhonePanel(panel) {
+    this.phonePanel = panel;
+    this.savePrefs();
+    this.rebuildDock();
+  }
+
+  toggleMenuDrawer() {
+    const bar = this.workspace && this.workspace.querySelector('.menubar');
+    if (bar) bar.classList.toggle('open');
+  }
+
   // ---- projects -----------------------------------------------------------
 
   readProjectStore() {
@@ -765,6 +991,19 @@ export class EditorApp {
   }
 
   async createProject(name, settings) {
+    try {
+      await this.createProjectInner(name, settings);
+    } catch (error) {
+      this.log(`creating ${name} failed part way: ${error.message}`, 'error', 'project');
+      this.toast(`The project was created, but a step failed: ${error.message}`, 'error');
+    } finally {
+      // Whatever happened above, the person asked for a project and gets an
+      // editor. Section 1: New Project creates it and opens the workspace.
+      this.openWorkspace();
+    }
+  }
+
+  async createProjectInner(name, settings) {
     const store = this.readProjectStore();
     store.byName[name] = {
       name, schemaVersion: 2, pieces: [], savedAt: this.now(), settings,
@@ -776,14 +1015,13 @@ export class EditorApp {
     // A new project has nothing to place, so there is nothing to wait for:
     // clearing the pieces is the engine's own call and it returns when it is done.
     this.bridge.clearPieces();
+    this.selectionSet.clear();
     this.selectionIndex = -1;
     this.dirty = false;
     this.undoStack.length = 0;
     this.redoStack.length = 0;
-    this.openWorkspace();
     this.log(`created project ${name} (${settings.template}, ${settings.units}, ${settings.renderer})`, 'info', 'project');
     this.welcomeTour();
-    this.refresh();
   }
 
   openProjectDialog() {
@@ -803,6 +1041,16 @@ export class EditorApp {
   }
 
   async openProject(name) {
+    try {
+      await this.openProjectInner(name);
+    } catch (error) {
+      this.log(`opening ${name} failed part way: ${error.message}`, 'error', 'project');
+      this.toast(`That project opened with a fault: ${error.message}`, 'error');
+      this.openWorkspace();
+    }
+  }
+
+  async openProjectInner(name) {
     const store = this.readProjectStore();
     const project = store.byName[name];
     if (!project) { this.toast(`No project called "${name}"`, 'error'); return; }
@@ -964,6 +1212,59 @@ export class EditorApp {
       return;
     }
     leave();
+  }
+
+  // The context menu section 7 lists, on an asset in the project panel. An item
+  // the browser cannot do is disabled with the reason rather than left out.
+  assetContextMenu(anchor, entry) {
+    const rect = anchor.getBoundingClientRect();
+    const items = [
+      ['Rename', true, () => {
+        const next = window.prompt('Asset name', entry.name);
+        if (next !== null) this.renameAsset(entry.name, next);
+      }, 'The name this session knows the file by'],
+      ['Duplicate (place a copy)', !!entry.path, () => this.placeKindByLabel(entry.path || entry.name), 'Place another copy in front of the camera'],
+      ['Reimport', true, () => { this.reimportAll(); }, 'Re-read the file you imported'],
+      ['Copy path', true, () => { this.copyText(entry.path || entry.name); }, 'Copy the asset path'],
+      ['Delete', entry.imported === true, () => this.deleteAsset(entry.name), entry.imported ? 'Remove it from this session' : 'A piece from the build cannot be deleted from the page'],
+      ['Reveal in File Manager', false, () => {}, 'A browser page cannot open a file manager'],
+    ];
+    const menu = el('div', { class: 'menu-panel', role: 'menu', style: `left:${Math.round(rect.left)}px;top:${Math.round(rect.bottom + 2)}px` });
+    for (const [label, enabled, run, reason] of items) {
+      menu.appendChild(el('button', {
+        class: `menu-item${enabled ? '' : ' disabled'}`, role: 'menuitem', 'aria-disabled': enabled ? 'false' : 'true',
+        title: enabled ? '' : reason,
+        onclick: (event) => {
+          event.stopPropagation();
+          if (!enabled) { this.toast(reason, 'error'); return; }
+          run();
+          menu.remove();
+        },
+      }, [
+        el('span', { class: 'menu-label', text: label }),
+        enabled ? null : el('span', { class: 'menu-why', text: reason }),
+      ]));
+    }
+    document.body.appendChild(menu);
+    const close = (event) => {
+      if (menu.contains(event.target)) return;
+      menu.remove();
+      document.removeEventListener('click', close, true);
+    };
+    setTimeout(() => document.addEventListener('click', close, true), 0);
+  }
+
+  copyText(text) {
+    try {
+      navigator.clipboard.writeText(text);
+      this.toast(`Copied ${text}`, 'info');
+    } catch (error) { this.toast(`Clipboard refused: ${error.message}`, 'error'); }
+  }
+
+  copySelectedPath() {
+    const piece = this.selection();
+    if (!piece.has) { this.toast('Select a piece first', 'error'); return; }
+    this.copyText(piece.path);
   }
 
   // ---- settings dialogs ---------------------------------------------------
@@ -1371,11 +1672,22 @@ export class EditorApp {
         el('span', { text: `${this.registry.list().length} commands` }),
         el('span', { text: `${this.registry.list().filter((c) => this.registry.shortcutText(c.id)).length} shortcuts` }),
       ]);
-      this.workspace.append(buildTitleBar(this), menuBar, toolbar, this.dockHost, status);
+      this.phoneTabs = el('div', { class: 'phone-tabs', role: 'tablist' }, [
+        ['scene', 'المشهد'], ['hierarchy', 'العناصر'], ['inspector', 'الخصائص'],
+        ['project', 'المشروع'], ['console', 'السجل'], ['game', 'اللعبة'],
+      ].map(([panel, label]) => el('button', {
+        class: 'phone-tab', 'data-panel': panel, role: 'tab', text: label,
+        onclick: () => this.setPhonePanel(panel),
+      })));
+      this.workspace.append(buildTitleBar(this), menuBar, toolbar, this.phoneTabs, this.dockHost, status);
       this.installKeyboard();
       this.installStatsLoop();
       this.rebuildDock();
-      window.addEventListener('resize', () => this.resizeCanvas());
+      window.addEventListener('resize', () => {
+        const phone = window.innerWidth <= 760;
+        if (phone !== this.phone) { this.phone = phone; this.rebuildDock(); }
+        this.resizeCanvas();
+      });
       window.addEventListener('beforeunload', () => {
         this.layoutStore.flush();
         this.prefsStore.flush();

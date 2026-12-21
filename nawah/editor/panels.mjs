@@ -60,34 +60,87 @@ export function renderHierarchy(ctx) {
     'aria-label': 'Search the hierarchy',
     oninput: () => { state.filter = search.value.toLowerCase(); paint(); },
   });
-  const tree = el('div', { class: 'tree', role: 'tree', 'aria-label': 'Scene hierarchy' });
+  const tree = el('div', { class: 'tree', role: 'tree', 'aria-label': 'Scene hierarchy', tabindex: '-1' });
   const footer = el('div', { class: 'panel-foot' });
   root.append(search, tree, footer);
-  const state = { filter: '' };
+  const state = { filter: '', dragging: null };
 
-  function matches(text) {
-    return state.filter === '' || String(text).toLowerCase().includes(state.filter);
+  const matches = (text) => state.filter === '' || String(text).toLowerCase().includes(state.filter);
+  const iconForPath = (path) => {
+    const p = String(path).toLowerCase();
+    if (p.includes('road')) return 'road';
+    if (p.includes('pavement') || p.includes('kerb')) return 'pavement';
+    if (p.includes('marking')) return 'markings';
+    if (p.includes('car') || p.includes('sedan') || p.includes('vehicle') || p.includes('kit')) return 'car';
+    if (p.includes('lamp') || p.includes('light')) return 'light';
+    if (p.includes('house') || p.includes('building') || p.includes('store')) return 'building';
+    return 'mesh';
+  };
+
+  function row(piece, depth) {
+    const name = ctx.pieceName(piece.index);
+    if (!matches(name) && !matches(piece.path)) return null;
+    const selected = ctx.selectedIndices().includes(piece.index);
+    const focused = ctx.selection().index === piece.index;
+    const hasChildren = ctx.pieces().some((p) => p.index !== piece.index && ctx.parentOf(p.index) === piece.index);
+    const node = el('div', {
+      class: `tree-row child${selected ? ' selected' : ''}${focused ? ' focused' : ''}`,
+      role: 'treeitem', 'aria-selected': selected ? 'true' : 'false', tabindex: '0',
+      style: `padding-left:${8 + depth * 14}px`, draggable: 'true',
+      onclick: (event) => {
+        if (event.ctrlKey || event.metaKey) ctx.select(piece.index, { additive: true });
+        else if (event.shiftKey) ctx.select(piece.index, { range: true });
+        else ctx.select(piece.index);
+      },
+      onkeydown: (event) => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); ctx.select(piece.index); }
+        if (event.key === 'Delete') { event.preventDefault(); ctx.deleteSelection(); }
+      },
+      ondragstart: (event) => {
+        state.dragging = piece.index;
+        event.dataTransfer.setData('application/x-nawah-piece', String(piece.index));
+        event.dataTransfer.effectAllowed = 'move';
+      },
+      ondragend: () => { state.dragging = null; },
+      ondragover: (event) => {
+        if (state.dragging === null || state.dragging === piece.index) return;
+        event.preventDefault();
+        node.classList.add('drop-target');
+      },
+      ondragleave: () => node.classList.remove('drop-target'),
+      ondrop: (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        node.classList.remove('drop-target');
+        const dragged = Number(event.dataTransfer.getData('application/x-nawah-piece'));
+        if (Number.isFinite(dragged)) ctx.setParent(dragged, piece.index);
+        state.dragging = null;
+      },
+    }, [
+      el('span', { class: 'twisty', html: hasChildren ? icon('chevron-down', { size: 11 }) : '' }),
+      el('span', { class: 'ic-wrap', html: icon(iconForPath(piece.path), { size: 14 }) }),
+      el('span', { class: 'row-label', text: name }),
+      el('span', { class: 'row-note', text: `${fmt(piece.x, 1)}, ${fmt(piece.z, 1)}` }),
+    ]);
+    return node;
   }
 
   function paint() {
     tree.textContent = '';
-    const sceneName = ctx.sceneName() || 'scene';
-    const sceneRow = el('div', { class: 'tree-row root', role: 'treeitem' }, [
+    tree.appendChild(el('div', { class: 'tree-row root', role: 'treeitem' }, [
       el('span', { class: 'twisty', html: icon('chevron-down', { size: 12 }) }),
       el('span', { class: 'ic-wrap', html: icon('scene', { size: 14 }) }),
-      el('span', { class: 'row-label', text: sceneName }),
+      el('span', { class: 'row-label', text: ctx.sceneName() || 'scene' }),
       el('span', { class: 'row-note', text: 'scene' }),
-    ]);
-    tree.appendChild(sceneRow);
+    ]));
 
-    // The scene file's own nodes come first and are read-only: they belong to
-    // the file, not to the person editing.
     const nodeCount = ctx.nodeCount();
     for (let i = 0; i < nodeCount; i += 1) {
       const name = ctx.nodeName(i);
       if (!matches(name)) continue;
       tree.appendChild(el('div', {
-        class: 'tree-row child locked', role: 'treeitem', title: 'A node the scene file placed; the editor does not own it',
+        class: 'tree-row child locked', role: 'treeitem', style: 'padding-left:22px',
+        title: 'A node the scene file placed; the editor does not own it',
       }, [
         el('span', { class: 'twisty' }),
         el('span', { class: 'ic-wrap', html: icon('mesh', { size: 14 }) }),
@@ -100,49 +153,45 @@ export function renderHierarchy(ctx) {
     if (pieces.length === 0) {
       tree.appendChild(el('div', { class: 'empty' }, [
         el('div', { text: 'Nothing placed yet.' }),
-        el('button', {
-          class: 'btn primary', onclick: () => ctx.execute('gameobject.street.road'),
-          text: 'Create First Object',
-        }),
+        el('button', { class: 'btn primary', onclick: () => ctx.execute('gameobject.street.road'), text: 'Create First Object' }),
       ]));
     }
+
+    // Children hang under their parent, whatever order the list is in, and the
+    // walk is guarded so a parent loop can never be drawn even if one existed.
+    const drawn = new Set();
+    const walk = (parent, depth) => {
+      for (const piece of pieces) {
+        if (ctx.parentOf(piece.index) !== parent) continue;
+        if (drawn.has(piece.index)) continue;
+        drawn.add(piece.index);
+        const node = row(piece, depth);
+        if (node) tree.appendChild(node);
+        if (depth < 12) walk(piece.index, depth + 1);
+      }
+    };
+    walk(-1, 0);
     for (const piece of pieces) {
-      const name = pieceName(piece);
-      if (!matches(name) && !matches(piece.path)) continue;
-      const selected = ctx.selectedIndex() === piece.index;
-      tree.appendChild(el('div', {
-        class: `tree-row child${selected ? ' selected' : ''}`,
-        role: 'treeitem', 'aria-selected': selected ? 'true' : 'false', tabindex: '0',
-        onclick: () => ctx.select(piece.index),
-        onkeydown: (event) => {
-          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); ctx.select(piece.index); }
-        },
-      }, [
-        el('span', { class: 'twisty' }),
-        el('span', { class: 'ic-wrap', html: icon(iconForPath(piece.path), { size: 14 }) }),
-        el('span', { class: 'row-label', text: name }),
-        el('span', { class: 'row-note', text: `${fmt(piece.x, 1)}, ${fmt(piece.z, 1)}` }),
-      ]));
+      if (drawn.has(piece.index)) continue;
+      const node = row(piece, 0);
+      if (node) tree.appendChild(node);
     }
   }
 
-  function iconForPath(path) {
-    const p = String(path).toLowerCase();
-    if (p.includes('road')) return 'road';
-    if (p.includes('pavement') || p.includes('kerb')) return 'pavement';
-    if (p.includes('marking')) return 'markings';
-    if (p.includes('car') || p.includes('vehicle') || p.includes('kit')) return 'car';
-    if (p.includes('lamp') || p.includes('light')) return 'light';
-    if (p.includes('house') || p.includes('building') || p.includes('store')) return 'building';
-    return 'mesh';
-  }
+  // A drop on the empty part of the tree makes the piece a root again.
+  tree.addEventListener('dragover', (event) => { if (state.dragging !== null) event.preventDefault(); });
+  tree.addEventListener('drop', (event) => {
+    if (event.target.closest('.tree-row.child')) return;
+    event.preventDefault();
+    const dragged = Number(event.dataTransfer.getData('application/x-nawah-piece'));
+    if (Number.isFinite(dragged)) ctx.setParent(dragged, -1);
+    state.dragging = null;
+  });
 
   footer.append(
     el('button', { class: 'btn', onclick: () => ctx.openMenuAt('GameObject', footer), text: '+ Create' }),
-    el('button', {
-      class: 'btn', title: 'Delete the selected piece (Delete)',
-      onclick: () => ctx.execute('edit.delete'), text: 'Delete',
-    }),
+    el('button', { class: 'btn', title: 'Delete the selection (Delete)', onclick: () => ctx.execute('edit.delete'), text: 'Delete' }),
+    el('button', { class: 'btn', title: 'Select every placed piece (Ctrl+A)', onclick: () => ctx.execute('edit.selectAll'), text: 'All' }),
   );
 
   paint();
@@ -154,114 +203,27 @@ export function renderHierarchy(ctx) {
 
 export function renderInspector(ctx) {
   const root = el('div', { class: 'panel-body inspector' });
-  let focused = null;
 
-  function numberField(label, value, { step = 0.5, unit = 'm', onCommit, title }) {
+  // A numeric field with a unit, a step and optional bounds. A value outside the
+  // bounds is refused with the reason, not clamped silently: a scale of zero
+  // makes a piece vanish and the person has to know why.
+  function numberField(label, value, { step = 0.5, unit = 'm', min = null, max = null, title, onCommit }) {
     const input = el('input', {
       class: 'num', type: 'number', step: String(step), value: fmt(value, 3),
-      'aria-label': `${label} ${unit}`, title: title || `${label} in ${unit}`,
+      'aria-label': `${label} (${unit})`, title: title || `${label} in ${unit}`,
       onchange: () => {
         const parsed = Number(input.value);
-        if (!Number.isFinite(parsed)) { input.value = fmt(value, 3); ctx.toast(`That is not a number: ${input.value}`, 'error'); return; }
+        const bad = !Number.isFinite(parsed) ? 'that is not a number'
+          : (min !== null && parsed < min) ? `the smallest value is ${min}`
+            : (max !== null && parsed > max) ? `the largest value is ${max}` : null;
+        if (bad) { input.value = fmt(value, 3); ctx.toast(`${label}: ${bad}`, 'error'); return; }
         onCommit(parsed);
       },
       onkeydown: (event) => { if (event.key === 'Enter') input.blur(); },
     });
     return el('label', { class: 'field' }, [
-      el('span', { class: 'field-label', text: label }),
-      input,
-      el('span', { class: 'field-unit', text: unit }),
+      el('span', { class: 'field-label', text: label }), input, el('span', { class: 'field-unit', text: unit }),
     ]);
-  }
-
-  function paint() {
-    root.textContent = '';
-    const index = ctx.selectedIndex();
-    if (index < 0) {
-      root.appendChild(el('div', { class: 'empty' }, [
-        el('div', { text: 'No piece selected.' }),
-        el('div', { class: 'hint', text: 'Pick one in the hierarchy or click it in the scene.' }),
-      ]));
-      return;
-    }
-    const piece = ctx.piece(index);
-    if (!piece) { root.appendChild(el('div', { class: 'empty', text: 'That piece is gone.' })); return; }
-
-    // Header: name, active box, options.
-    const nameInput = el('input', {
-      class: 'name-input', type: 'text', value: pieceName(piece), 'aria-label': 'Piece name',
-      title: 'The name shown in the hierarchy. The engine names a piece by its file, so this renames it here only.',
-      onchange: () => ctx.renamePiece(index, nameInput.value),
-    });
-    const active = el('input', {
-      type: 'checkbox', checked: true, disabled: true,
-      title: 'A piece is always active; visibility is the ghost mode, set under Mesh Renderer',
-      'aria-label': 'Active',
-    });
-    root.appendChild(el('div', { class: 'insp-head' }, [
-      el('span', { class: 'ic-wrap', html: icon('mesh', { size: 15 }) }),
-      nameInput,
-      el('label', { class: 'chk', title: 'Pieces are always active; use ghost mode to hide one from collision' }, [active, el('span', { text: 'Active' })]),
-    ]));
-
-    // Transform
-    const transform = card('Transform', 'transform', [
-      el('div', { class: 'vec' }, [
-        numberField('Position X', piece.x, {
-          onCommit: (value) => ctx.setTransform(index, value, piece.z, piece.turn, piece.scale),
-        }),
-        numberField('Position Z', piece.z, {
-          onCommit: (value) => ctx.setTransform(index, piece.x, value, piece.turn, piece.scale),
-        }),
-      ]),
-      el('div', { class: 'vec' }, [
-        numberField('Rotation Y', piece.turn, {
-          step: ctx.angleStep(), unit: '°',
-          onCommit: (value) => ctx.setTransform(index, piece.x, piece.z, ctx.snapAngle(value), piece.scale),
-        }),
-        numberField('Scale', piece.scale, {
-          step: 0.1, unit: '×',
-          onCommit: (value) => ctx.setTransform(index, piece.x, piece.z, piece.turn, value > 0 ? value : piece.scale),
-        }),
-      ]),
-      el('div', { class: 'row-actions' }, [
-        el('button', { class: 'btn', text: 'Snap to grid', title: 'Put the piece on the half-metre grid', onclick: () => ctx.snapSelected() }),
-        el('button', { class: 'btn', text: 'Focus (F)', onclick: () => ctx.execute('toolbar.focusSelection') }),
-      ]),
-    ]);
-    root.appendChild(transform);
-
-    // Mesh renderer: the model and the three looks the engine has.
-    const modes = el('div', { class: 'seg', role: 'group', 'aria-label': 'Piece mode' }, ['solid', 'ghost', 'physical'].map((mode) =>
-      el('button', {
-        class: `seg-btn${piece.mode === mode ? ' on' : ''}`, text: mode,
-        title: mode === 'ghost' ? 'Ghost: drawn see-through and left out of collision' : mode === 'physical' ? 'Physical: the walker can push it' : 'Solid: bolted down',
-        onclick: () => ctx.setMode(index, mode),
-      })));
-    root.appendChild(card('Mesh Renderer', 'mesh', [
-      el('div', { class: 'kv' }, [el('span', { text: 'Mesh' }), el('b', { text: baseName(piece.path) })]),
-      el('div', { class: 'kv' }, [el('span', { text: 'Material' }), el('b', { text: 'from the .glb' })]),
-      modes,
-    ]));
-
-    root.appendChild(card('Collider', 'collider', [
-      unavailableRow('Collision uses the model\'s own bounds; there is no collider to size yet (section 6.3)', 'Capsule / Box'),
-    ]));
-    root.appendChild(card('Script', 'script', [
-      unavailableRow('Lua scripts run at scene level; per-piece scripts are not wired yet', 'Script'),
-    ]));
-
-    root.appendChild(el('div', { class: 'add-component' }, [
-      el('button', {
-        class: 'btn wide', text: '+ Add Component',
-        onclick: (event) => ctx.openMenuAt('Component', event.currentTarget),
-      }),
-    ]));
-
-    if (focused) {
-      const target = root.querySelector(`[data-focus="${focused}"]`);
-      if (target) target.scrollIntoView({ block: 'nearest' });
-    }
   }
 
   function card(title, iconName, children) {
@@ -280,9 +242,143 @@ export function renderInspector(ctx) {
     ]);
   }
 
+  function paint() {
+    root.textContent = '';
+    const selection = ctx.selection();
+    if (!selection.has) {
+      root.appendChild(el('div', { class: 'empty' }, [
+        el('div', { text: 'No piece selected.' }),
+        el('div', { class: 'hint', text: 'Pick one in the hierarchy or click it in the scene. Ctrl-click adds to the selection, Shift-click takes a range.' }),
+      ]));
+      return;
+    }
+
+    // ---- more than one: what is shared, and what acts on the set ----------
+    if (selection.count > 1) {
+      const centre = ctx.selectionCentre();
+      root.appendChild(el('div', { class: 'insp-head' }, [
+        el('span', { class: 'ic-wrap', html: icon('select-all', { size: 15 }) }),
+        el('span', { class: 'row-label', text: `${selection.count} pieces selected` }),
+      ]));
+      root.appendChild(card('Selection', 'select-all', [
+        el('div', { class: 'kv' }, [el('span', { text: 'Centre' }), el('b', { text: `${fmt(centre.x, 2)}, ${fmt(centre.z, 2)}` })]),
+        el('div', { class: 'vec' }, [
+          numberField('Move all X', centre.x, {
+            step: 0.5, onCommit: (value) => {
+              const first = ctx.piece(selection.indices[0]);
+              ctx.setTransform(selection.indices[0], first.x + (value - centre.x), first.z, first.turn, first.scale);
+            },
+          }),
+          numberField('Move all Z', centre.z, {
+            step: 0.5, onCommit: (value) => {
+              const first = ctx.piece(selection.indices[0]);
+              ctx.setTransform(selection.indices[0], first.x, first.z + (value - centre.z), first.turn, first.scale);
+            },
+          }),
+        ]),
+        el('div', { class: 'row-actions' }, [
+          el('button', {
+            class: `btn${ctx.pivotMode() === 'center' ? ' on' : ''}`, text: 'Turn around centre',
+            title: 'Pivot mode: a rotation applies around the selection centre instead of each piece',
+            onclick: () => ctx.togglePivot(),
+          }),
+          el('button', { class: 'btn', text: 'Delete all', onclick: () => ctx.deleteSelection() }),
+        ]),
+        el('p', { class: 'hint', text: 'Fields here move the set together; the single-piece fields below edit the focused piece.' }),
+      ]));
+      return;
+    }
+
+    // ---- one piece --------------------------------------------------------
+    const index = selection.index;
+    const piece = ctx.piece(index);
+    if (!piece) { root.appendChild(el('div', { class: 'empty', text: 'That piece is gone.' })); return; }
+
+    const nameInput = el('input', {
+      class: 'name-input', type: 'text', value: ctx.pieceName(index), 'aria-label': 'Piece name',
+      title: 'The name shown in the hierarchy. The engine names a piece by its file, so this renames it here only.',
+      onchange: () => ctx.renamePiece(index, nameInput.value),
+    });
+    root.appendChild(el('div', { class: 'insp-head' }, [
+      el('span', { class: 'ic-wrap', html: icon('mesh', { size: 15 }) }),
+      nameInput,
+      el('label', { class: 'chk', title: 'Pieces are always active; ghost mode takes one out of collision' }, [
+        el('input', { type: 'checkbox', checked: true, disabled: true, 'aria-label': 'Active' }), el('span', { text: 'Active' }),
+      ]),
+    ]));
+
+    root.appendChild(card('Transform', 'transform', [
+      el('div', { class: 'vec' }, [
+        numberField('Position X', piece.x, { step: 0.5, onCommit: (v) => ctx.setTransform(index, v, piece.z, piece.turn, piece.scale) }),
+        numberField('Position Z', piece.z, { step: 0.5, onCommit: (v) => ctx.setTransform(index, piece.x, v, piece.turn, piece.scale) }),
+        numberField('Rotation Y', piece.turn, {
+          step: ctx.angleStep(), unit: '°',
+          onCommit: (v) => ctx.setTransform(index, piece.x, piece.z, ctx.snapAngle(v), piece.scale),
+        }),
+        numberField('Scale', piece.scale, {
+          step: 0.1, unit: '×', min: 0.01, max: 100,
+          title: 'Uniform scale. A piece cannot be scaled to nothing.',
+          onCommit: (v) => ctx.setTransform(index, piece.x, piece.z, piece.turn, v),
+        }),
+      ]),
+      el('div', { class: 'row-actions' }, [
+        el('button', { class: 'btn', text: 'Snap to grid', onclick: () => ctx.snapSelected() }),
+        el('button', { class: 'btn', text: 'Focus (F)', onclick: () => ctx.execute('toolbar.focusSelection') }),
+      ]),
+    ]));
+
+    root.appendChild(card('Mesh Renderer', 'mesh', [
+      // Asset reference: the file the piece was made from, with a Ping that
+      // shows it in the project panel.
+      el('div', { class: 'kv' }, [el('span', { text: 'Mesh' }), el('b', { text: baseName(piece.path) })]),
+      el('div', { class: 'row-actions' }, [
+        el('button', {
+          class: 'btn small', text: 'Ping',
+          title: 'Show this asset in the project panel',
+          onclick: () => ctx.pingAsset(piece.path),
+        }),
+        el('button', {
+          class: 'btn small', text: 'Copy path', title: 'Copy the asset path',
+          onclick: () => ctx.copySelectedPath(),
+        }),
+      ]),
+      el('div', { class: 'kv' }, [el('span', { text: 'Material' }), el('b', { text: 'from the .glb' })]),
+      // Enum: the three looks the renderer has.
+      el('div', { class: 'seg', role: 'group', 'aria-label': 'Piece mode' }, ['solid', 'ghost', 'physical'].map((mode) =>
+        el('button', {
+          class: `seg-btn${piece.mode === mode ? ' on' : ''}`, text: mode,
+          title: mode === 'ghost' ? 'Ghost: drawn see-through and left out of collision' : mode === 'physical' ? 'Physical: the walker can push it' : 'Solid: bolted down',
+          onclick: () => ctx.setMode(index, mode),
+        }))),
+    ]));
+
+    root.appendChild(card('Identity', 'script', [
+      el('div', { class: 'kv' }, [el('span', { text: 'Index' }), el('b', { text: String(index + 1) })]),
+      el('div', { class: 'kv' }, [el('span', { text: 'Parent' }), el('b', { text: parentLabel(ctx, index) })]),
+      el('div', { class: 'kv' }, [el('span', { text: 'Tag / Layer' }), el('b', { text: '—' })]),
+      unavailableRow('Tags and layers are not in the engine: nothing filters by them yet (section 6.1)', 'Tag, Layer'),
+    ]));
+
+    root.appendChild(card('Collider', 'collider', [
+      unavailableRow('Collision uses the model\'s own bounds; there is no collider to size yet (section 6.3)', 'Capsule / Box'),
+    ]));
+    root.appendChild(card('Appearance', 'material', [
+      unavailableRow('Colour, curves and layer masks have no engine field behind them: a .glb brings its own material and there is no curve or mask to edit', 'Colour, Curve, Layer Mask'),
+    ]));
+
+    root.appendChild(el('div', { class: 'add-component' }, [
+      el('button', { class: 'btn wide', text: '+ Add Component', onclick: (event) => ctx.openMenuAt('Component', event.currentTarget) }),
+    ]));
+  }
+
   paint();
   ctx.on('change', paint);
   return root;
+}
+
+function parentLabel(ctx, index) {
+  const parent = ctx.parentOf(index);
+  return parent >= 0 ? ctx.pieceName(parent) : 'scene root';
 }
 
 // ---- Project browser -------------------------------------------------------
@@ -319,8 +415,14 @@ export function renderProject(ctx) {
     body.appendChild(el('div', { class: 'group-title', text: 'Street pieces' }));
     for (const kind of catalogue) {
       body.appendChild(el('div', {
-        class: 'asset', tabindex: '0', title: `${kind.path} — click to place in front of the camera`,
+        class: 'asset', tabindex: '0', draggable: 'true',
+        title: `${kind.path} — click to place in front of the camera, or drag it into the viewport`,
         onclick: () => ctx.placeKindByLabel(kind.label),
+        ondragstart: (event) => {
+          event.dataTransfer.setData('application/x-nawah-asset', JSON.stringify({ path: kind.path, name: kind.label, imported: false }));
+          event.dataTransfer.effectAllowed = 'copy';
+        },
+        oncontextmenu: (event) => { event.preventDefault(); ctx.assetMenu(event.currentTarget, { path: kind.path, name: kind.label, imported: false }); },
       }, [
         el('span', { class: 'ic-wrap', html: icon('mesh', { size: 14 }) }),
         el('span', { class: 'row-label', text: kind.label }),
@@ -334,7 +436,15 @@ export function renderProject(ctx) {
       body.appendChild(el('div', { class: 'hint', text: 'Nothing imported. Import Assets… adds a .glb to this project.' }));
     }
     for (const asset of assets) {
-      body.appendChild(el('div', { class: 'asset', tabindex: '0', title: asset.name, onclick: () => ctx.placeAsset(asset) }, [
+      body.appendChild(el('div', {
+        class: 'asset', tabindex: '0', draggable: 'true', title: asset.name,
+        onclick: () => ctx.placeAsset(asset),
+        ondragstart: (event) => {
+          event.dataTransfer.setData('application/x-nawah-asset', JSON.stringify({ path: asset.url, name: asset.name, imported: true }));
+          event.dataTransfer.effectAllowed = 'copy';
+        },
+        oncontextmenu: (event) => { event.preventDefault(); ctx.assetMenu(event.currentTarget, { path: asset.url, name: asset.name, imported: true }); },
+      }, [
         el('span', { class: 'ic-wrap', html: icon('import', { size: 14 }) }),
         el('span', { class: 'row-label', text: asset.name }),
         el('span', { class: 'row-note', text: `${Math.round(asset.size / 1024)} KB` }),
@@ -513,6 +623,26 @@ export function renderScene(ctx) {
   const host = el('div', { class: 'viewport-host', 'aria-label': 'Scene view' });
   root.appendChild(host);
   ctx.attachCanvas(host);
+
+  // An asset dragged out of the project panel lands in front of the camera: the
+  // engine places by request, not by screen point, so the drop says which piece
+  // and the engine decides where a click would have put it.
+  root.addEventListener('dragover', (event) => {
+    if (!event.dataTransfer.types.includes('application/x-nawah-asset')) return;
+    event.preventDefault();
+    root.classList.add('drop-target');
+  });
+  root.addEventListener('dragleave', () => root.classList.remove('drop-target'));
+  root.addEventListener('drop', (event) => {
+    const raw = event.dataTransfer.getData('application/x-nawah-asset');
+    root.classList.remove('drop-target');
+    if (!raw) return;
+    event.preventDefault();
+    try {
+      const asset = JSON.parse(raw);
+      ctx.placeAssetPath(asset.path, asset.name);
+    } catch (error) { /* not ours */ }
+  });
   const overlay = el('div', { class: 'view-overlay' });
   root.appendChild(overlay);
   function paint() {

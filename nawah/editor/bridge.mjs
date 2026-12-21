@@ -162,6 +162,10 @@ export function createBridge(getModule) {
     setPaused(on) { if (has('NawahSetPaused')) num('NawahSetPaused', on ? 1 : 0); },
     stepOnce() { return has('NawahStepOnce') ? num('NawahStepOnce') : 0; },
     focusSelected() { return has('NawahFocusSelected') ? num('NawahFocusSelected') : 0; },
+    setParent(index, parentIndex) {
+      return has('NawahSetPieceParent') ? num('NawahSetPieceParent', index, parentIndex) : 0;
+    },
+    pieceParent(index) { return has('NawahPieceParent') ? num('NawahPieceParent', index) : -1; },
     recenter() { if (has('NawahInputRecenter')) num('NawahInputRecenter'); },
 
     // ---- the project file ------------------------------------------------

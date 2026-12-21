@@ -14,7 +14,14 @@ export function buildTitleBar(app) {
   const project = ctx.project();
   const scene = ctx.sceneName() || 'untitled scene';
   const dirty = ctx.dirty();
+  // On a phone the menus live in a drawer, so the button that opens it is part
+  // of the title bar and is rebuilt with it.
+  const drawer = ctx.isPhone ? el('button', {
+    class: 'drawer-btn', 'aria-label': 'Menus', title: 'Menus', text: '\u2630',
+    onclick: () => ctx.toggleMenuDrawer(),
+  }) : null;
   return el('div', { class: 'titlebar', role: 'banner' }, [
+    drawer,
     el('span', { class: 'brand-mark', html: icon('entity-new', { size: 15 }) }),
     el('span', { class: 'app-name', text: 'Nawah' }),
     el('span', { class: 'divider' }),
@@ -29,7 +36,8 @@ export function buildTitleBar(app) {
     el('span', { class: 'title-note', text: ctx.engineReady() ? ctx.frameRateText() : 'engine loading' }),
     el('span', { class: 'divider' }),
     el('button', {
-      class: 'btn ghost small', text: 'Reset Layout', title: 'Put the panels back the way they started',
+      class: 'btn ghost small', title: 'Put the panels back the way they started',
+      text: ctx.isPhone && ctx.isPhone() ? 'ترتيب افتراضي' : 'Reset Layout',
       onclick: () => ctx.execute('window.resetLayout'),
     }),
   ]);
