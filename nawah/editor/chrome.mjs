@@ -1,0 +1,422 @@
+// The chrome: the title bar, the menu bar, the toolbar, the dock and the
+// windows that sit over them.
+//
+// Nothing here decides what a command means. It draws the registry and asks it
+// for state; a click becomes registry.execute(id). That is what keeps a menu
+// item, a toolbar button and a key press the same command with the same rules.
+
+import { icon } from './icons.mjs';
+import { el } from './panels.mjs';
+import { findPanel } from './layout.mjs';
+
+export function buildTitleBar(app) {
+  const ctx = app.ctx;
+  const project = ctx.project();
+  const scene = ctx.sceneName() || 'untitled scene';
+  const dirty = ctx.dirty();
+  return el('div', { class: 'titlebar', role: 'banner' }, [
+    el('span', { class: 'brand-mark', html: icon('entity-new', { size: 15 }) }),
+    el('span', { class: 'app-name', text: 'Nawah' }),
+    el('span', { class: 'divider' }),
+    el('span', {
+      class: 'title-project', title: project.path || 'not saved yet',
+      text: project.name || 'untitled project',
+    }),
+    el('span', { class: 'title-sep', text: '·' }),
+    el('span', { class: 'title-scene', text: scene }),
+    dirty ? el('span', { class: 'dirty', title: 'Unsaved changes', text: '*' }) : null,
+    el('span', { class: 'grow' }),
+    el('span', { class: 'title-note', text: ctx.engineReady() ? ctx.frameRateText() : 'engine loading' }),
+    el('span', { class: 'divider' }),
+    el('button', {
+      class: 'btn ghost small', text: 'Reset Layout', title: 'Put the panels back the way they started',
+      onclick: () => ctx.execute('window.resetLayout'),
+    }),
+  ]);
+}
+
+// ---- menu bar --------------------------------------------------------------
+
+export function buildMenuBar(app) {
+  const ctx = app.ctx;
+  const bar = el('div', { class: 'menubar', role: 'menubar', 'aria-label': 'Main menu' });
+  const roots = app.registry.menuRoots();
+  let openRoot = null;
+  let openMenu = null;
+
+  const close = () => {
+    if (openMenu) { openMenu.remove(); openMenu = null; }
+    for (const button of bar.querySelectorAll('.menu-root')) button.setAttribute('aria-expanded', 'false');
+    openRoot = null;
+  };
+
+  const openMenuFor = (rootName, anchor) => {
+    close();
+    openRoot = rootName;
+    anchor.setAttribute('aria-expanded', 'true');
+    const menu = buildMenuPanel(app, rootName, { onDone: close });
+    menu.classList.add('menu-panel');
+    const rect = anchor.getBoundingClientRect();
+    menu.style.left = `${Math.round(rect.left)}px`;
+    menu.style.top = `${Math.round(rect.bottom + 2)}px`;
+    document.body.appendChild(menu);
+    openMenu = menu;
+    const firstEnabled = menu.querySelector('.menu-item:not(.disabled)');
+    if (firstEnabled) firstEnabled.focus();
+  };
+
+  for (const root of roots) {
+    const button = el('button', {
+      class: 'menu-root', role: 'menuitem', 'aria-haspopup': 'true', 'aria-expanded': 'false', text: root,
+      onclick: (event) => {
+        event.stopPropagation();
+        if (openRoot === root) close(); else openMenuFor(root, event.currentTarget);
+      },
+      onmouseenter: (event) => { if (openRoot && openRoot !== root) openMenuFor(root, event.currentTarget); },
+    });
+    bar.appendChild(button);
+  }
+
+  bar.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { close(); return; }
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const buttons = [...bar.querySelectorAll('.menu-root')];
+    const at = buttons.indexOf(document.activeElement);
+    if (at < 0) return;
+    event.preventDefault();
+    const next = buttons[(at + (event.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length];
+    next.focus();
+    if (openRoot) openMenuFor(next.textContent, next);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (openMenu && !openMenu.contains(event.target) && !bar.contains(event.target)) close();
+  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
+  app.closeMenus = close;
+  return bar;
+}
+
+function buildMenuPanel(app, rootName, { onDone }) {
+  const ctx = app.ctx;
+  const panel = el('div', { class: 'menu-panel', role: 'menu', 'aria-label': rootName });
+  const submenus = app.registry.submenus(rootName);
+  const direct = app.registry.inMenu([rootName]);
+  const lastGroup = { value: null };
+
+  const addItem = (command, { into = panel, withSubmenu = false } = {}) => {
+    const state = app.registry.state(command.id, ctx);
+    const shortcut = app.registry.shortcutText(command.id);
+    const item = el('button', {
+      class: `menu-item${state.enabled ? '' : ' disabled'}${withSubmenu ? ' has-sub' : ''}`,
+      role: 'menuitem', 'aria-disabled': state.enabled ? 'false' : 'true',
+      title: state.enabled ? '' : state.reason,
+      onclick: (event) => {
+        event.stopPropagation();
+        if (!state.enabled) { ctx.toast(state.reason, 'error'); return; }
+        const result = app.registry.execute(command.id, ctx);
+        if (!result.ok && result.reason) ctx.toast(result.reason, 'error');
+        onDone();
+      },
+    }, [
+      el('span', { class: 'ic-wrap', html: icon(command.icon, { size: 14 }) }),
+      el('span', { class: 'menu-label', text: command.label }),
+      state.enabled ? null : el('span', { class: 'menu-why', text: state.reason }),
+      shortcut ? el('span', { class: 'menu-shortcut', text: shortcut }) : null,
+      withSubmenu ? el('span', { class: 'menu-arrow', html: icon('chevron-right', { size: 12 }) }) : null,
+    ]);
+    into.appendChild(item);
+    return item;
+  };
+
+  for (const command of direct) {
+    if (command.group && command.group !== lastGroup.value) {
+      if (lastGroup.value !== null) panel.appendChild(el('div', { class: 'menu-sep' }));
+      lastGroup.value = command.group;
+    }
+    // A command that owns a list (recent projects, scenes) gets its entries
+    // under it, built when the menu opens so it cannot go stale.
+    const list = listFor(app, command.id);
+    if (list) {
+      const holder = el('div', { class: 'menu-sub' });
+      addItem(command, { withSubmenu: true });
+      for (const entry of list) {
+        holder.appendChild(el('button', {
+          class: 'menu-item sub', role: 'menuitem',
+          onclick: (event) => { event.stopPropagation(); entry.run(); onDone(); },
+        }, [
+          el('span', { class: 'menu-label', text: entry.label }),
+          entry.note ? el('span', { class: 'menu-note', text: entry.note }) : null,
+        ]));
+      }
+      panel.appendChild(holder);
+      continue;
+    }
+    addItem(command);
+  }
+
+  for (const sub of submenus) {
+    panel.appendChild(el('div', { class: 'menu-sep' }));
+    panel.appendChild(el('div', { class: 'menu-group-title', text: sub }));
+    for (const command of app.registry.inMenu([rootName, sub])) addItem(command);
+  }
+
+  panel.addEventListener('keydown', (event) => {
+    const items = [...panel.querySelectorAll('.menu-item')];
+    const at = items.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      const next = items[(at + delta + items.length) % items.length];
+      if (next) next.focus();
+    }
+  });
+  return panel;
+}
+
+// The dynamic lists a menu item can own.
+function listFor(app, commandId) {
+  const ctx = app.ctx;
+  if (commandId === 'file.openRecent') {
+    const recent = ctx.recentProjects();
+    if (recent.length === 0) return null;
+    return recent.slice(0, 8).map((project) => ({
+      label: project.name,
+      note: project.when ? new Date(project.when).toLocaleString() : '',
+      run: () => ctx.openProject(project.name),
+    }));
+  }
+  if (commandId === 'file.openScene') {
+    return ctx.scenes().map((scene) => ({
+      label: scene.name,
+      note: scene.current ? 'open' : (scene.path || ''),
+      run: () => ctx.openScene(scene),
+    }));
+  }
+  return null;
+}
+
+// ---- toolbar ---------------------------------------------------------------
+
+export function buildToolbar(app) {
+  const ctx = app.ctx;
+  const bar = el('div', { class: 'toolbar', role: 'toolbar', 'aria-label': 'Tools' });
+  const commands = app.registry.list().filter((c) => c.toolbar);
+  let lastGroup = null;
+  for (const command of commands) {
+    if (lastGroup !== null && command.group !== lastGroup) bar.appendChild(el('span', { class: 'tb-sep' }));
+    lastGroup = command.group;
+    const state = app.registry.state(command.id, ctx);
+    const active = typeof command.active === 'function' ? !!command.active(ctx) : false;
+    const badge = typeof command.badge === 'function' ? command.badge(ctx) : '';
+    const button = el('button', {
+      class: `tb-btn${active ? ' on' : ''}${state.enabled ? '' : ' disabled'}`,
+      'aria-pressed': String(active), 'aria-disabled': state.enabled ? 'false' : 'true',
+      title: state.enabled ? `${command.label}${app.registry.shortcutText(command.id) ? ' (' + app.registry.shortcutText(command.id) + ')' : ''}` : state.reason,
+      onclick: () => {
+        const result = app.registry.execute(command.id, ctx);
+        if (!result.ok && result.reason) ctx.toast(result.reason, 'error');
+      },
+    }, [
+      el('span', { class: 'ic-wrap', html: icon(command.icon, { size: 16 }) }),
+      badge ? el('span', { class: 'tb-badge', text: badge }) : null,
+    ]);
+    bar.appendChild(button);
+  }
+  return bar;
+}
+
+// ---- dock ------------------------------------------------------------------
+
+const PANEL_TITLES = {
+  scene: 'Scene', game: 'Game', hierarchy: 'Hierarchy', inspector: 'Inspector',
+  project: 'Project', console: 'Console', profiler: 'Profiler', documentation: 'Documentation',
+};
+
+export function buildDock(app, host) {
+  const layout = app.layout;
+  const render = (node) => {
+    if (!node) return el('div');
+    if (node.type === 'tabs') return renderTabs(app, node);
+    const wrap = el('div', { class: `split ${node.dir}` });
+    node.children.forEach((child, index) => {
+      if (index > 0) wrap.appendChild(makeSplitter(app, node, index));
+      const pane = render(child);
+      pane.style.flex = `${node.sizes[index] || 1 / node.children.length} 1 0`;
+      wrap.appendChild(pane);
+    });
+    return wrap;
+  };
+  host.textContent = '';
+  host.appendChild(render(layout.root));
+  for (const float of layout.floats || []) host.appendChild(renderFloat(app, float));
+}
+
+function renderTabs(app, node) {
+  const ctx = app.ctx;
+  const wrap = el('div', { class: 'pane tabs' });
+  const header = el('div', { class: 'tabbar', role: 'tablist' });
+  const body = el('div', { class: 'pane-body' });
+
+  for (const panel of node.panels) {
+    const active = node.active === panel;
+    const tab = el('button', {
+      class: `tab${active ? ' on' : ''}`, role: 'tab', 'aria-selected': String(active),
+      draggable: 'true', 'data-panel': panel,
+      onclick: () => { node.active = panel; app.refresh(); },
+      ondragstart: (event) => { event.dataTransfer.setData('text/plain', panel); },
+    }, [
+      el('span', { class: 'tab-label', text: PANEL_TITLES[panel] || panel }),
+      el('span', {
+        class: 'tab-close', html: icon('close', { size: 11 }), title: `Close ${PANEL_TITLES[panel] || panel}`,
+        onclick: (event) => { event.stopPropagation(); app.togglePanel(panel); },
+      }),
+    ]);
+    header.appendChild(tab);
+  }
+  const floatBtn = el('button', {
+    class: 'tab-tool', title: 'Float this panel in its own window', html: icon('float', { size: 12 }),
+    onclick: () => app.floatPanel(node.active),
+  });
+  header.appendChild(el('span', { class: 'grow' }));
+  header.appendChild(floatBtn);
+  wrap.append(header, body);
+
+  const active = node.active || node.panels[0];
+  const content = app.panelContent(active);
+  if (content) body.appendChild(content);
+  else body.appendChild(el('div', { class: 'hint', text: 'This panel has no content yet.' }));
+
+  // Drop target: an edge splits, the middle joins the tabs.
+  const showEdge = (edge) => {
+    body.dataset.edge = edge;
+  };
+  wrap.addEventListener('dragover', (event) => {
+    if (!event.dataTransfer.types.includes('text/plain')) return;
+    event.preventDefault();
+    const rect = body.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    const edge = Math.min(x, y, 1 - x, 1 - y) > 0.25 ? 'center'
+      : (x < 0.25 ? 'left' : (x > 0.75 ? 'right' : (y < 0.25 ? 'top' : 'bottom')));
+    showEdge(edge);
+  });
+  wrap.addEventListener('dragleave', () => { delete body.dataset.edge; });
+  wrap.addEventListener('drop', (event) => {
+    const panel = event.dataTransfer.getData('text/plain');
+    const edge = body.dataset.edge || 'center';
+    delete body.dataset.edge;
+    if (!panel) return;
+    event.preventDefault();
+    app.movePanel(panel, active, edge);
+  });
+  return wrap;
+}
+
+function renderFloat(app, float) {
+  const wrap = el('div', {
+    class: 'pane floating', style: `left:${float.x}px;top:${float.y}px;width:${float.w}px;height:${float.h}px`,
+  });
+  const header = el('div', { class: 'tabbar' }, [
+    el('span', { class: 'tab-label', text: PANEL_TITLES[float.panel] || float.panel }),
+    el('span', { class: 'grow' }),
+    el('button', {
+      class: 'tab-tool', title: 'Dock this panel back into the layout', html: icon('panel', { size: 12 }),
+      onclick: () => app.dockFloating(float.panel),
+    }),
+    el('button', {
+      class: 'tab-tool', title: 'Close', html: icon('close', { size: 12 }),
+      onclick: () => app.togglePanel(float.panel),
+    }),
+  ]);
+  const body = el('div', { class: 'pane-body' });
+  const content = app.panelContent(float.panel);
+  if (content) body.appendChild(content);
+  wrap.append(header, body);
+
+  let drag = null;
+  header.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('button')) return;
+    drag = { x: event.clientX - float.x, y: event.clientY - float.y };
+    header.setPointerCapture(event.pointerId);
+  });
+  header.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    float.x = Math.max(0, event.clientX - drag.x);
+    float.y = Math.max(0, event.clientY - drag.y);
+    wrap.style.left = `${float.x}px`;
+    wrap.style.top = `${float.y}px`;
+  });
+  header.addEventListener('pointerup', () => { drag = null; app.saveLayout(); });
+  return wrap;
+}
+
+function makeSplitter(app, node, index) {
+  const handle = el('div', { class: `splitter ${node.dir}`, role: 'separator', tabindex: '0', 'aria-label': 'Resize panels' });
+  let start = null;
+  handle.addEventListener('pointerdown', (event) => {
+    start = { pos: node.dir === 'row' ? event.clientX : event.clientY, sizes: node.sizes.slice() };
+    handle.setPointerCapture(event.pointerId);
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (!start) return;
+    const host = handle.parentElement.getBoundingClientRect();
+    const total = node.dir === 'row' ? host.width : host.height;
+    const now = node.dir === 'row' ? event.clientX : event.clientY;
+    const delta = (now - start.pos) / (total || 1);
+    const a = Math.max(0.08, start.sizes[index - 1] - delta);
+    const b = Math.max(0.08, start.sizes[index] + delta);
+    const sum = start.sizes.reduce((acc, s) => acc + s, 0);
+    node.sizes[index - 1] = a;
+    node.sizes[index] = b;
+    const scale = sum / (a + b);
+    node.sizes[index - 1] = a * scale;
+    node.sizes[index] = b * scale;
+    app.refreshDockOnly();
+  });
+  const finish = () => { if (start) { start = null; app.saveLayout(); } };
+  handle.addEventListener('pointerup', finish);
+  handle.addEventListener('pointercancel', finish);
+  return handle;
+}
+
+// ---- toast and modal -------------------------------------------------------
+
+export function showToast(host, message, kind = 'info') {
+  const node = el('div', { class: `toast ${kind}`, role: 'status' }, [
+    el('span', { class: 'ic-wrap', html: icon(kind === 'error' ? 'warning' : 'info', { size: 13 }) }),
+    el('span', { text: message }),
+  ]);
+  host.appendChild(node);
+  setTimeout(() => { node.classList.add('gone'); setTimeout(() => node.remove(), 300); }, kind === 'error' ? 6000 : 3200);
+}
+
+export function openModal(app, { title, body, actions = [], wide = false }) {
+  const backdrop = el('div', { class: 'modal-backdrop' });
+  const dialog = el('div', { class: `modal${wide ? ' wide' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title });
+  const close = () => { backdrop.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (event) => { if (event.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+
+  const header = el('header', {}, [
+    el('h2', { text: title }),
+    el('button', { class: 'btn ghost small', html: icon('close', { size: 13 }), title: 'Close', onclick: close }),
+  ]);
+  const content = el('div', { class: 'modal-body' }, body);
+  const footer = el('footer', {});
+  for (const action of actions) {
+    footer.appendChild(el('button', {
+      class: `btn ${action.kind || ''}`, text: action.label, title: action.title || '',
+      onclick: () => { const keep = action.run ? action.run() : undefined; if (keep !== false) close(); },
+    }));
+  }
+  dialog.append(header, content, footer);
+  backdrop.appendChild(dialog);
+  backdrop.addEventListener('click', (event) => { if (event.target === backdrop) close(); });
+  app.modalHost.appendChild(backdrop);
+  const first = dialog.querySelector('input, select, button.btn');
+  if (first) first.focus();
+  return { close, dialog };
+}
+
+export { PANEL_TITLES };

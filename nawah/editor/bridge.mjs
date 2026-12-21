@@ -1,0 +1,190 @@
+// The one place that talks to the engine.
+//
+// The page and the phone both reach the engine through the C functions in
+// api/Nawah.h; this wraps the same calls for the editor so no panel has to know
+// an export name. Everything here returns plain data, which is what lets the
+// panels be tested without a browser: pass a stand-in module and the same code
+// runs.
+//
+// A request that changes the scene is a request the engine applies between
+// frames (see api/Nawah.h): the caller waits for NawahApplied() to move before
+// reading the result back, so the interface never shows a position the engine
+// has not taken yet.
+
+export function createBridge(getModule) {
+  const module = () => {
+    const m = getModule();
+    if (!m) throw new Error('the engine module is not loaded');
+    return m;
+  };
+
+  const has = (name) => {
+    try {
+      const m = getModule();
+      return !!m && typeof m[`_${name}`] === 'function';
+    } catch (error) {
+      return false;
+    }
+  };
+
+  const num = (name, ...args) => {
+    const m = module();
+    const fn = m[`_${name}`];
+    if (typeof fn !== 'function') throw new Error(`the engine does not export ${name}`);
+    return fn(...args);
+  };
+
+  const str = (name, ...args) => {
+    const m = module();
+    if (typeof m.ccall === 'function') {
+      return m.ccall(name, 'string', args.map((a) => (typeof a === 'number' ? 'number' : 'string')), args);
+    }
+    const fn = m[`_${name}`];
+    return typeof fn === 'function' ? fn(...args) : '';
+  };
+
+  // A string argument cannot go straight into an export: the C side wants a
+  // pointer, and ccall is what turns a JavaScript string into one. Every call
+  // that passes a path goes through here.
+  const call = (name, ret, types, args) => {
+    const m = module();
+    if (typeof m.ccall !== 'function') throw new Error('the engine module has no ccall');
+    return m.ccall(name, ret, types, args);
+  };
+
+  const statsBuffer = { ptr: 0 };
+
+  return {
+    has,
+    ready() { return has('NawahReady') ? num('NawahReady') === 1 : false; },
+    sceneName() { return has('NawahSceneName') ? str('NawahSceneName') : ''; },
+    lastError() { return has('NawahLastError') ? str('NawahLastError') : ''; },
+    missingCount() { return has('NawahMissingCount') ? num('NawahMissingCount') : 0; },
+    missingReport() { return has('NawahMissingReport') ? str('NawahMissingReport') : ''; },
+
+    // Twelve numbers, in the order api/Nawah.h and FillStats agree on.
+    stats() {
+      if (!has('NawahStats')) return null;
+      const m = module();
+      if (!statsBuffer.ptr) statsBuffer.ptr = num('NawahStatsBuffer');
+      const count = num('NawahStats', statsBuffer.ptr, 12);
+      if (count < 12 || !m.HEAPF64) return null;
+      const base = statsBuffer.ptr >> 3;
+      const at = (i) => m.HEAPF64[base + i];
+      return {
+        fps: at(0), loadMs: at(1), triangles: at(2), drawCalls: at(3), vertices: at(4),
+        textures: at(5), camera: [at(6), at(7), at(8)], sun: [at(9), at(10), at(11)],
+      };
+    },
+
+    // ---- the pieces the scene holds -------------------------------------
+    pieceCount() { return has('NawahPieceCount') ? num('NawahPieceCount') : 0; },
+    piece(index) {
+      if (!has('NawahPiecePath')) return null;
+      return {
+        index,
+        path: str('NawahPiecePath', index),
+        mode: has('NawahPieceMode') ? str('NawahPieceMode', index) : 'solid',
+        x: has('NawahPieceX') ? num('NawahPieceX', index) : 0,
+        z: has('NawahPieceZ') ? num('NawahPieceZ', index) : 0,
+        turn: has('NawahPieceTurn') ? num('NawahPieceTurn', index) : 0,
+        scale: has('NawahPieceScale') ? num('NawahPieceScale', index) : 1,
+      };
+    },
+    pieces() {
+      const out = [];
+      const count = this.pieceCount();
+      for (let i = 0; i < count; i += 1) {
+        const piece = this.piece(i);
+        if (piece) out.push(piece);
+      }
+      return out;
+    },
+
+    // The scene file's own nodes, which the editor shows but does not own.
+    nodeCount() { return has('NawahNodeCount') ? num('NawahNodeCount') : 0; },
+    nodeName(index) { return has('NawahNodeName') ? str('NawahNodeName', index) : ''; },
+
+    catalogue() {
+      if (!has('NawahPieceKindCount')) return [];
+      const count = num('NawahPieceKindCount');
+      const out = [];
+      for (let i = 0; i < count; i += 1) {
+        out.push({ kind: i, label: str('NawahPieceKindLabel', i), path: str('NawahPieceKindPath', i) });
+      }
+      return out;
+    },
+
+    // ---- selection -------------------------------------------------------
+    selected() { return has('NawahSelected') ? num('NawahSelected') - 1 : -1; },
+    select(index) {
+      if (has('NawahSelectIndex')) return num('NawahSelectIndex', index) - 1;
+      if (has('NawahSelectByName')) {
+        const piece = this.piece(index);
+        return piece ? num('NawahSelectByName', piece.path) - 1 : -1;
+      }
+      return -1;
+    },
+    deselect() { if (has('NawahDeselect')) num('NawahDeselect'); },
+
+    // ---- changing what is selected or any piece --------------------------
+    removePiece(index) { return has('NawahRemovePiece') ? num('NawahRemovePiece', index) : 0; },
+    setTransform(index, x, z, turn, scale) {
+      return has('NawahSetPieceTransform') ? num('NawahSetPieceTransform', index, x, z, turn, scale) : 0;
+    },
+    nudge(dx, dz) { return has('NawahNudge') ? num('NawahNudge', dx, dz) : 0; },
+    turn(degrees) { return has('NawahTurn') ? num('NawahTurn', degrees) : 0; },
+    snapSelected() { return has('NawahSnapSelected') ? num('NawahSnapSelected') : 0; },
+    setSnap(on) { return has('NawahSetSnap') ? num('NawahSetSnap', on ? 1 : 0) : 0; },
+    snap() { return has('NawahSnap') ? num('NawahSnap') === 1 : false; },
+    setMode(path, mode) {
+      return has('NawahSetNodeMode') ? call('NawahSetNodeMode', 'number', ['string', 'string'], [path, mode]) : 0;
+    },
+    nodeMode(path) { return has('NawahNodeMode') ? str('NawahNodeMode', path) : 'solid'; },
+
+    // ---- placing ---------------------------------------------------------
+    placeKind(kind) { return has('NawahPlaceKind') ? num('NawahPlaceKind', kind, 0, 0, 0, 0) : 0; },
+    placePath(path) {
+      return has('NawahPlaceInFront') ? call('NawahPlaceInFront', 'number', ['string'], [path]) : 0;
+    },
+    placeAt(path, x, z, turn, scale, mode) {
+      return has('NawahPlaceAt')
+        ? call('NawahPlaceAt', 'number', ['string', 'number', 'number', 'number', 'number', 'string'],
+               [path, x, z, turn, scale, mode || 'solid'])
+        : 0;
+    },
+    applied() { return has('NawahApplied') ? num('NawahApplied') : 0; },
+    placeResult() { return has('NawahPlaceResult') ? num('NawahPlaceResult') : 0; },
+    placeError() { return has('NawahPlaceError') ? str('NawahPlaceError') : ''; },
+    clearPieces() { if (has('NawahClearPieces')) num('NawahClearPieces'); },
+
+    // ---- the run ---------------------------------------------------------
+    setPaused(on) { if (has('NawahSetPaused')) num('NawahSetPaused', on ? 1 : 0); },
+    stepOnce() { return has('NawahStepOnce') ? num('NawahStepOnce') : 0; },
+    focusSelected() { return has('NawahFocusSelected') ? num('NawahFocusSelected') : 0; },
+    recenter() { if (has('NawahInputRecenter')) num('NawahInputRecenter'); },
+
+    // ---- the project file ------------------------------------------------
+    streetName() { return has('NawahStreetName') ? str('NawahStreetName') : ''; },
+    setStreetName(name) { if (has('NawahSetStreetName')) call('NawahSetStreetName', null, ['string'], [name]); },
+    saveStreet(path) { return has('NawahSaveStreet') ? call('NawahSaveStreet', 'number', ['string'], [path]) : 0; },
+    loadStreet(path) { return has('NawahLoadStreet') ? call('NawahLoadStreet', 'number', ['string'], [path]) : 0; },
+    streetError() { return has('NawahStreetError') ? str('NawahStreetError') : ''; },
+  };
+}
+
+// Wait until the engine has applied a request. `before` is NawahApplied() read
+// just before the request; the promise settles when it moves or the deadline
+// passes, so a slow frame is waited for and a dead engine is reported rather
+// than waited on forever.
+export function waitForApply(bridge, before, { timeoutMs = 4000, step = 16, now = () => Date.now() } = {}) {
+  const started = now();
+  return new Promise((resolve) => {
+    const poll = () => {
+      if (bridge.applied() !== before) { resolve(true); return; }
+      if (now() - started > timeoutMs) { resolve(false); return; }
+      setTimeout(poll, step);
+    };
+    poll();
+  });
+}

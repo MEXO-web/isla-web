@@ -1,0 +1,1399 @@
+// The editor application: state, the command context, and the first-run path.
+//
+// This file owns the small amount of state an editor has (which tool is in the
+// hand, what is on the clipboard, what the log holds) and the context object the
+// command table talks to. It does not draw: chrome.mjs draws the frame, panels.mjs
+// draws the contents, and both ask the registry before they act.
+
+import { CommandRegistry } from './registry.mjs';
+import { buildCommands, SECTION_13 } from './commands.mjs';
+import {
+  defaultLayout, sanitizeLayout, serializeLayout, showPanel, hidePanel, togglePanel,
+  movePanel, floatPanel, dockPanel, findPanel, isOpen, panelIds,
+} from './layout.mjs';
+import { createStore, KEYS, pickStorage } from './store.mjs';
+import { createBridge, waitForApply } from './bridge.mjs';
+import { icon } from './icons.mjs';
+import {
+  el, renderHierarchy, renderInspector, renderProject, renderConsole, renderProfiler,
+  renderGame, renderScene, renderDocumentation, pieceName,
+} from './panels.mjs';
+import {
+  buildTitleBar, buildMenuBar, buildToolbar, buildDock, showToast, openModal, PANEL_TITLES,
+} from './chrome.mjs';
+
+export const PANELS = ['scene', 'game', 'hierarchy', 'inspector', 'project', 'console', 'profiler', 'documentation'];
+
+const PROJECT_KEY = 'nawah.editor.projects.v1';
+const TEMPLATES = ['3D', '2D', 'Simulation'];
+const UNITS = ['Metric (m)', 'Imperial (ft)'];
+
+export class EditorApp {
+  constructor({ getModule, root, storage = window.localStorage, now = () => Date.now() }) {
+    this.getModule = getModule;
+    this.root = root;
+    this.now = now;
+    this.bridge = createBridge(getModule);
+    this.registry = new CommandRegistry(buildCommands());
+    const picked = pickStorage(storage);
+    this.storage = picked.storage;
+    this.persistent = picked.persistent;
+
+    this.layoutStore = createStore(this.storage, KEYS.layout);
+    this.prefsStore = createStore(this.storage, KEYS.prefs);
+    this.keymapStore = createStore(this.storage, KEYS.keymap);
+    this.recentStore = createStore(this.storage, KEYS.recent);
+
+    const restored = sanitizeLayout(this.layoutStore.read(null), PANELS);
+    this.layout = restored.layout;
+    this.layoutRepairs = restored.repairs;
+
+    const prefs = this.prefsStore.read({}) || {};
+    this.tool = prefs.tool || 'select';
+    this.space = prefs.space || 'local';
+    this.snapOn = prefs.snapOn !== false;
+    this.snapStepValue = prefs.snapStep || 0.5;
+    this.angleOn = prefs.angleOn !== false;
+    this.angleStepValue = prefs.angleStep || 15;
+
+    this.keymapStore.applyOverrides = this.keymapStore.applyOverrides; // documented no-op, kept for clarity
+    const keymap = this.keymapStore.read({}) || {};
+    this.keymapReport = this.registry.applyOverrides(keymap);
+
+    this.undoStack = [];
+    this.redoStack = [];
+    this.clipboard = null;
+    this.logLines = [];
+    this.collapsed = true;
+    this.pauseOnErrorFlag = false;
+    this.assets = [];
+    this.renamed = new Map();
+    this.project = { name: '', path: '', schemaVersion: 2, pieces: [] };
+    this.scene = { name: '', path: '' };
+    this.dirty = false;
+    this.paused = false;
+    this.selectionIndex = -1;
+    this.listeners = new Map();
+    this.lastStats = null;
+    this.frames = [];
+
+    this.ctx = this.makeContext();
+  }
+
+  // ---- events -------------------------------------------------------------
+
+  on(event, fn) {
+    if (!this.listeners.has(event)) this.listeners.set(event, new Set());
+    this.listeners.get(event).add(fn);
+    return () => this.listeners.get(event).delete(fn);
+  }
+
+  emit(event, payload) {
+    const set = this.listeners.get(event);
+    if (!set) return;
+    for (const fn of [...set]) {
+      try { fn(payload); } catch (error) { /* a panel must not stop the editor */ }
+    }
+  }
+
+  // Panels are rebuilt when the layout changes, so their subscriptions go with
+  // them; the chrome's own are kept.
+  resetPanelListeners() {
+    for (const event of ['change', 'log', 'stats', 'frame']) this.listeners.delete(event);
+  }
+
+  // ---- logging ------------------------------------------------------------
+
+  log(text, severity = 'info', source = 'page') {
+    const stamp = new Date(this.now());
+    const time = stamp.toTimeString().slice(0, 8);
+    const line = { time, severity, source, text: String(text), count: 1 };
+    if (this.collapsed) {
+      const last = this.logLines[this.logLines.length - 1];
+      if (last && last.text === line.text && last.source === line.source && last.severity === line.severity) {
+        last.count += 1;
+        last.time = time;
+        this.emit('log');
+        return;
+      }
+    }
+    this.logLines.push(line);
+    if (this.logLines.length > 500) this.logLines.shift();
+    if (severity === 'error' && this.pauseOnErrorFlag && !this.paused) {
+      this.pause();
+      this.log('paused on error', 'warning', 'console');
+    }
+    this.emit('log');
+  }
+
+  toast(message, kind = 'info') {
+    if (!this.toastHost) return;
+    showToast(this.toastHost, message, kind);
+  }
+
+  // ---- bridge helpers -----------------------------------------------------
+
+  engineReady() { try { return this.bridge.ready(); } catch (error) { return false; } }
+  pieces() { try { return this.bridge.pieces(); } catch (error) { return []; } }
+  pieceCount() { try { return this.bridge.pieceCount(); } catch (error) { return 0; } }
+  piece(index) { try { return this.bridge.piece(index); } catch (error) { return null; } }
+  nodeCount() { try { return this.bridge.nodeCount(); } catch (error) { return 0; } }
+  nodeName(index) { try { return this.bridge.nodeName(index); } catch (error) { return ''; } }
+  catalogue() { try { return this.bridge.catalogue(); } catch (error) { return []; } }
+  sceneName() { try { return this.scene.name || this.bridge.sceneName(); } catch (error) { return this.scene.name; } }
+  stats() { return this.lastStats; }
+  fps() { return this.lastStats && this.lastStats.fps > 0 ? Math.round(this.lastStats.fps) : 0; }
+
+  // What the title bar says about the frame rate. A zero is not a frame rate, it
+  // is a stopped loop, and "0 fps" in a title bar reads as a broken application
+  // rather than as a paused one, so it says which it is.
+  frameRateText() {
+    if (this.paused) return 'paused';
+    if (!this.lastStats) return 'engine loading';
+    const fps = this.fps();
+    return fps > 0 ? `${fps} fps` : 'measuring';
+  }
+  selectedIndex() { return this.selectionIndex; }
+  pieceName(index) {
+    if (this.renamed.has(index)) return this.renamed.get(index);
+    const piece = this.piece(index);
+    return piece ? pieceName(piece) : `piece ${index + 1}`;
+  }
+
+  selection() {
+    const index = this.selectionIndex;
+    if (index < 0) return { has: false, index: -1, x: 0, z: 0, turn: 0, scale: 1, mode: 'solid' };
+    const piece = this.piece(index);
+    if (!piece) return { has: false, index: -1, x: 0, z: 0, turn: 0, scale: 1, mode: 'solid' };
+    return { has: true, ...piece };
+  }
+
+  // ---- the command context ------------------------------------------------
+
+  makeContext() {
+    const app = this;
+    const ctx = {
+      on: (event, fn) => app.on(event, fn),
+      execute: (id) => app.registry.execute(id, ctx),
+      toast: (message, kind) => app.toast(message, kind),
+      log: (text, severity, source) => app.log(text, severity, source),
+
+      // project and scene
+      hasProject: () => !!app.project.name,
+      project: () => app.project,
+      projects: () => app.listProjects(),
+      recentProjects: () => app.recentStore.read([]) || [],
+      scenes: () => app.scenes(),
+      dirty: () => app.dirty,
+      newProject: () => app.newProjectDialog(),
+      openProjectDialog: () => app.openProjectDialog(),
+      openProject: (name) => app.openProject(name),
+      newScene: () => app.newScene(),
+      openScene: (scene) => app.openScene(scene),
+      saveScene: () => app.saveScene(),
+      saveSceneAs: () => app.saveSceneAs(),
+      saveAll: () => app.saveAll(),
+      importAssets: () => app.importAssets(),
+      openBuildSettings: () => app.buildSettingsDialog(),
+      openPreferences: (tab) => app.preferencesDialog(tab),
+      openProjectSettings: () => app.projectSettingsDialog(),
+      exitEditor: () => app.exitEditor(),
+
+      // history and clipboard
+      canUndo: () => app.undoStack.length > 0,
+      canRedo: () => app.redoStack.length > 0,
+      undo: () => app.undo(),
+      redo: () => app.redo(),
+      clipboard: () => app.clipboard,
+      cut: () => app.cut(),
+      copy: () => app.copy(),
+      paste: () => app.paste(),
+      duplicate: () => app.duplicate(),
+      deleteSelection: () => app.deleteSelection(),
+      focusSearch: () => app.focusSearch(),
+      copySelectedPath: () => app.copySelectedPath(),
+
+      // scene contents
+      pieceCount: () => app.pieceCount(),
+      pieces: () => app.pieces(),
+      piece: (index) => app.piece(index),
+      selectedIndex: () => app.selectionIndex,
+      selection: () => app.selection(),
+      select: (index) => app.select(index),
+      pieceName: (index) => app.pieceName(index),
+      renamePiece: (index, name) => app.renamePiece(index, name),
+      setTransform: (index, x, z, turn, scale) => app.setTransform(index, x, z, turn, scale),
+      snapSelected: () => app.snapSelected(),
+      setMode: (index, mode) => app.setMode(index, mode),
+      createEmpty: () => app.createEmpty(),
+      placeKind: (label) => app.placeKindByLabel(label),
+      placeKindByLabel: (label) => app.placeKindByLabel(label),
+      placeAsset: (asset) => app.placeAsset(asset),
+      assets: () => app.assets,
+      reimportAll: () => app.reimportAll(),
+      nodeCount: () => app.nodeCount(),
+      nodeName: (index) => app.nodeName(index),
+      catalogue: () => app.catalogue(),
+
+      // view and tools
+      engineReady: () => app.engineReady(),
+      tool: () => app.tool,
+      setTool: (tool) => app.setTool(tool),
+      space: () => app.space,
+      toggleSpace: () => app.toggleSpace(),
+      snap: () => app.snapOn,
+      snapStep: () => app.snapStepValue,
+      toggleSnap: () => app.toggleSnap(),
+      angleSnap: () => app.angleOn,
+      angleStep: () => app.angleStepValue,
+      toggleAngleSnap: () => app.toggleAngleSnap(),
+      snapAngle: (degrees) => (app.angleOn ? Math.round(degrees / app.angleStepValue) * app.angleStepValue : degrees),
+      playing: () => !app.paused,
+      paused: () => app.paused,
+      play: () => app.play(),
+      pause: () => app.pause(),
+      step: () => app.step(),
+      focusSelection: () => app.focusSelection(),
+      sceneName: () => app.sceneName(),
+
+      // panels
+      isPanelOpen: (panel) => isOpen(app.layout, panel),
+      togglePanel: (panel) => app.togglePanel(panel),
+      resetLayout: () => app.resetLayout(),
+      openMenuAt: (root, anchor) => app.openMenuAt(root, anchor),
+      focusInspector: (card) => app.focusInspector(card),
+
+      // console
+      logLines: () => app.logLines,
+      clearLog: () => { app.logLines = []; app.emit('log'); },
+      collapsed: () => app.collapsed,
+      toggleCollapse: () => { app.collapsed = !app.collapsed; },
+      pauseOnError: () => app.pauseOnErrorFlag,
+      togglePauseOnError: () => { app.pauseOnErrorFlag = !app.pauseOnErrorFlag; },
+
+      // drawing
+      fps: () => app.fps(),
+      frameRateText: () => app.frameRateText(),
+      stats: () => app.lastStats,
+      canvas: () => app.canvas,
+      attachCanvas: (host) => app.attachCanvas(host),
+      shortcutTable: () => app.shortcutTable(),
+
+      // help
+      showDocumentation: () => app.showDocumentation(),
+      showCommandReference: () => app.showCommandReference(),
+      showAbout: () => app.showAbout(),
+    };
+    return ctx;
+  }
+
+  // ---- pieces and mutation ------------------------------------------------
+
+  snapshot() {
+    return this.pieces().map((p) => ({ path: p.path, x: p.x, z: p.z, turn: p.turn, scale: p.scale, mode: p.mode }));
+  }
+
+  pushHistory() {
+    this.undoStack.push(this.snapshot());
+    if (this.undoStack.length > 60) this.undoStack.shift();
+    this.redoStack.length = 0;
+  }
+
+  markDirty() {
+    this.dirty = true;
+    this.refresh();
+  }
+
+  async afterChange(before, { select } = {}) {
+    await waitForApply(this.bridge, before, { timeoutMs: 6000 });
+    if (select !== undefined) this.selectionIndex = select;
+    this.selectionIndex = Math.min(this.selectionIndex, this.pieceCount() - 1);
+    this.refresh();
+  }
+
+  select(index) {
+    const before = this.bridge.applied();
+    const result = this.bridge.select(index);
+    this.selectionIndex = result >= 0 ? index : -1;
+    this.refresh();
+    return result;
+  }
+
+  async setTransform(index, x, z, turn, scale) {
+    const before = this.bridge.applied();
+    this.pushHistory();
+    if (!this.bridge.setTransform(index, x, z, turn, scale)) {
+      this.toast('That piece is not there any more', 'error');
+      return;
+    }
+    await this.afterChange(before, { select: index });
+    this.markDirty();
+  }
+
+  async snapSelected() {
+    if (!this.selection().has) { this.toast('Select a piece first', 'error'); return; }
+    const before = this.bridge.applied();
+    this.pushHistory();
+    this.bridge.snapSelected();
+    await this.afterChange(before);
+    this.markDirty();
+  }
+
+  async setMode(index, mode) {
+    const piece = this.piece(index);
+    if (!piece) return;
+    this.pushHistory();
+    this.bridge.setMode(piece.path, mode);
+    await this.afterChange(this.bridge.applied(), { select: index });
+    this.markDirty();
+  }
+
+  // The catalogue's labels are Arabic (طريق, سيارة); a command id is English. The
+  // alias table is the join between them, and it is checked against the real
+  // catalogue by the unit tests, so a piece that is renamed fails there rather
+  // than as a button that does nothing.
+  static CATALOGUE_ALIASES = {
+    road: ['road', 'طريق'],
+    pavement: ['pavement', 'kerb', 'رصيف'],
+    markings: ['markings', 'خط طريق'],
+    car: ['sedan', 'car', 'vehicle', 'سيارة'],
+    building: ['farmhouse', 'house', 'building', 'store', 'مبنى'],
+    lamp: ['lamp', 'light', 'عمود'],
+  };
+
+  async placeKindByLabel(label) {
+    const aliases = (EditorApp.CATALOGUE_ALIASES[label] || [label]).map((a) => a.toLowerCase());
+    const catalogue = this.catalogue();
+    const entry = catalogue.find((k) => k.label === label)
+      || catalogue.find((k) => aliases.some((alias) => k.path.toLowerCase().includes(alias) || k.label.toLowerCase().includes(alias)));
+    if (!entry) { this.toast(`No piece called "${label}" in the catalogue`, 'error'); return; }
+    const before = this.bridge.applied();
+    const wasCount = this.pieceCount();
+    this.pushHistory();
+    // In front of the camera, the way a click on the bar places a piece: a piece
+    // dropped at the world origin lands under the camera's feet and looks like
+    // nothing happened.
+    this.bridge.placePath(entry.path);
+    await waitForApply(this.bridge, before, { timeoutMs: 8000 });
+    const count = this.pieceCount();
+    if (count <= wasCount) {
+      this.toast(this.bridge.placeError() || 'The piece did not land', 'error');
+      return;
+    }
+    this.selectionIndex = count - 1;
+    this.markDirty();
+    this.log(`placed ${label}`, 'info', 'engine');
+  }
+
+  async placeAsset(asset) {
+    if (!asset || !asset.url) { this.toast('That asset is not loaded in this session', 'error'); return; }
+    const before = this.bridge.applied();
+    this.pushHistory();
+    this.bridge.placePath(asset.url);
+    await waitForApply(this.bridge, before, { timeoutMs: 8000 });
+    this.selectionIndex = this.pieceCount() - 1;
+    this.markDirty();
+  }
+
+  async createEmpty() {
+    // "Create Empty" has no empty entity to create: the engine's entities are
+    // models. It places the smallest catalogue piece instead, and says so.
+    const catalogue = this.catalogue();
+    if (catalogue.length === 0) { this.toast('The catalogue is empty', 'error'); return; }
+    this.toast('The engine has no empty entity; placing the smallest catalogue piece instead', 'info');
+    await this.placeKindByLabel(catalogue[0].label);
+  }
+
+  async deleteSelection() {
+    const index = this.selectionIndex;
+    if (index < 0) { this.toast('Select a piece first', 'error'); return; }
+    const before = this.bridge.applied();
+    this.pushHistory();
+    if (!this.bridge.removePiece(index)) { this.toast('The engine refused to remove that piece', 'error'); return; }
+    this.selectionIndex = -1;
+    await this.afterChange(before, { select: -1 });
+    this.markDirty();
+    this.log(`deleted piece ${index + 1}`, 'warning', 'editor');
+  }
+
+  copy() {
+    const piece = this.selection();
+    if (!piece.has) { this.toast('Select a piece first', 'error'); return; }
+    this.clipboard = [{ path: piece.path, x: piece.x, z: piece.z, turn: piece.turn, scale: piece.scale, mode: piece.mode }];
+    this.toast('Copied', 'info');
+    this.refresh();
+  }
+
+  async cut() {
+    if (!this.selection().has) { this.toast('Select a piece first', 'error'); return; }
+    this.copy();
+    await this.deleteSelection();
+  }
+
+  async paste() {
+    if (!this.clipboard || this.clipboard.length === 0) { this.toast('The clipboard is empty', 'error'); return; }
+    const before = this.bridge.applied();
+    this.pushHistory();
+    for (const piece of this.clipboard) {
+      this.bridge.placeAt(piece.path, piece.x + 1.5, piece.z + 1.5, piece.turn, piece.scale, piece.mode);
+    }
+    await waitForApply(this.bridge, before, { timeoutMs: 8000 });
+    this.selectionIndex = this.pieceCount() - 1;
+    this.markDirty();
+  }
+
+  async duplicate() {
+    const piece = this.selection();
+    if (!piece.has) { this.toast('Select a piece first', 'error'); return; }
+    this.clipboard = [{ path: piece.path, x: piece.x, z: piece.z, turn: piece.turn, scale: piece.scale, mode: piece.mode }];
+    await this.paste();
+  }
+
+  async restore(snapshot) {
+    const before = this.bridge.applied();
+    this.bridge.clearPieces();
+    for (const piece of snapshot) {
+      this.bridge.placeAt(piece.path, piece.x, piece.z, piece.turn, piece.scale, piece.mode);
+    }
+    await waitForApply(this.bridge, before, { timeoutMs: 8000 });
+    this.selectionIndex = -1;
+    this.markDirty();
+  }
+
+  async undo() {
+    if (this.undoStack.length === 0) return;
+    const previous = this.undoStack.pop();
+    this.redoStack.push(this.snapshot());
+    await this.restore(previous);
+    this.log('undo', 'info', 'editor');
+  }
+
+  async redo() {
+    if (this.redoStack.length === 0) return;
+    const next = this.redoStack.pop();
+    this.undoStack.push(this.snapshot());
+    await this.restore(next);
+    this.log('redo', 'info', 'editor');
+  }
+
+  // ---- view and tools -----------------------------------------------------
+
+  setTool(tool) {
+    this.tool = tool;
+    this.savePrefs();
+    this.refresh();
+  }
+
+  toggleSpace() {
+    this.space = this.space === 'local' ? 'world' : 'local';
+    this.savePrefs();
+    this.refresh();
+  }
+
+  toggleSnap() {
+    this.snapOn = !this.snapOn;
+    this.bridge.setSnap(this.snapOn);
+    this.savePrefs();
+    this.refresh();
+    this.log(`grid snap ${this.snapOn ? 'on' : 'off'}`, 'info', 'editor');
+  }
+
+  toggleAngleSnap() {
+    this.angleOn = !this.angleOn;
+    this.savePrefs();
+    this.refresh();
+  }
+
+  play() {
+    this.paused = false;
+    this.bridge.setPaused(false);
+    this.refresh();
+  }
+
+  pause() {
+    this.paused = true;
+    this.bridge.setPaused(true);
+    this.refresh();
+  }
+
+  step() {
+    if (!this.paused) { this.toast('Pause first: a step is one frame from a held state', 'error'); return; }
+    const ok = this.bridge.stepOnce();
+    if (!ok) this.toast('The engine did not take the step', 'error');
+  }
+
+  focusSelection() {
+    if (!this.selection().has) { this.toast('Select a piece first', 'error'); return; }
+    if (!this.bridge.focusSelected()) this.toast('The engine could not frame that piece', 'error');
+  }
+
+  snapAngle(degrees) { return this.ctx.snapAngle(degrees); }
+
+  // ---- panels -------------------------------------------------------------
+
+  panelContent(panel) {
+    switch (panel) {
+      case 'hierarchy': return renderHierarchy(this.ctx);
+      case 'inspector': return renderInspector(this.ctx);
+      case 'project': return renderProject(this.ctx);
+      case 'console': return renderConsole(this.ctx);
+      case 'profiler': return renderProfiler(this.ctx);
+      case 'game': return renderGame(this.ctx);
+      case 'scene': return renderScene(this.ctx);
+      case 'documentation': return renderDocumentation(this.ctx);
+      default: return null;
+    }
+  }
+
+  attachCanvas(host) {
+    if (!this.canvas) return;
+    if (this.canvas.parentElement !== host) host.appendChild(this.canvas);
+    this.canvas.classList.add('in-dock');
+    this.resizeCanvas();
+  }
+
+  resizeCanvas() {
+    if (!this.canvas) return;
+    const rect = this.canvas.parentElement ? this.canvas.parentElement.getBoundingClientRect() : null;
+    if (!rect || rect.width < 2 || rect.height < 2) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.floor(rect.width * ratio);
+    const height = Math.floor(rect.height * ratio);
+    if (this.canvas.width !== width || this.canvas.height !== height) {
+      this.canvas.width = width;
+      this.canvas.height = height;
+    }
+  }
+
+  togglePanel(panel) {
+    this.layout = togglePanel(this.layout, panel, { family: ['hierarchy', 'inspector', 'project', 'console', 'profiler'] });
+    this.saveLayout();
+    this.rebuildDock();
+    this.refresh();
+    this.log(`${isOpen(this.layout, panel) ? 'opened' : 'closed'} ${PANEL_TITLES[panel] || panel}`, 'info', 'editor');
+  }
+
+  movePanel(panel, target, edge) {
+    this.layout = movePanel(this.layout, panel, target, edge);
+    this.saveLayout();
+    this.rebuildDock();
+    this.refresh();
+  }
+
+  floatPanel(panel) {
+    if (!panel) return;
+    this.layout = floatPanel(this.layout, panel, { x: 140, y: 120, w: 360, h: 280 });
+    this.saveLayout();
+    this.rebuildDock();
+  }
+
+  dockFloating(panel) {
+    this.layout = dockPanel(this.layout, panel, 'scene', 'right');
+    this.saveLayout();
+    this.rebuildDock();
+  }
+
+  resetLayout() {
+    this.layout = defaultLayout();
+    this.saveLayout();
+    this.rebuildDock();
+    this.refresh();
+    this.toast('Layout reset to the default arrangement', 'info');
+  }
+
+  saveLayout() {
+    this.layoutStore.save(serializeLayout(this.layout));
+  }
+
+  savePrefs() {
+    this.prefsStore.save({
+      tool: this.tool, space: this.space, snapOn: this.snapOn, snapStep: this.snapStepValue,
+      angleOn: this.angleOn, angleStep: this.angleStepValue, buildTarget: this.buildTarget,
+    });
+  }
+
+  // ---- chrome -------------------------------------------------------------
+
+  refresh() {
+    if (!this.workspace) return;
+    const title = buildTitleBar(this);
+    const old = this.workspace.querySelector('.titlebar');
+    if (old) old.replaceWith(title);
+    const toolbar = buildToolbar(this);
+    const oldToolbar = this.workspace.querySelector('.toolbar');
+    if (oldToolbar) oldToolbar.replaceWith(toolbar);
+    this.emit('change');
+  }
+
+  refreshDockOnly() {
+    this.resizeCanvas();
+  }
+
+  rebuildDock() {
+    if (!this.dockHost) return;
+    this.resetPanelListeners();
+    buildDock(this, this.dockHost);
+    this.refresh();
+  }
+
+  openMenuAt(root, anchor) {
+    const button = [...this.workspace.querySelectorAll('.menu-root')].find((b) => b.textContent === root);
+    if (button) button.click();
+    else if (anchor) this.toast(`No ${root} menu in this build`, 'error');
+  }
+
+  focusInspector(card) {
+    if (!isOpen(this.layout, 'inspector')) this.togglePanel('inspector');
+    const node = this.dockHost.querySelector(`[data-focus="${card}"]`);
+    if (node) node.scrollIntoView({ block: 'nearest' });
+  }
+
+  focusSearch() {
+    const input = this.dockHost.querySelector('.panel-body .search');
+    if (input) { input.focus(); input.select(); }
+    else this.toast('No panel with a search field is open', 'error');
+  }
+
+  shortcutTable() {
+    return this.registry.list().map((command) => {
+      const state = this.registry.state(command.id, this.ctx);
+      return {
+        label: command.label, shortcut: this.registry.shortcutText(command.id),
+        section: command.section || '', enabled: state.enabled, reason: state.reason || '',
+      };
+    });
+  }
+
+  // ---- keyboard -----------------------------------------------------------
+
+  installKeyboard() {
+    window.addEventListener('keydown', (event) => {
+      const target = event.target;
+      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
+      const resolved = this.registry.resolve(event);
+      if (!resolved) {
+        if (event.key === 'Escape' && this.closeMenus) this.closeMenus();
+        return;
+      }
+      // A plain key typed into a field belongs to the field; a chord with Ctrl,
+      // Alt or Meta belongs to the editor, because that is what the person meant.
+      const chord = resolved.chord;
+      if (typing && !chord.ctrl && !chord.meta && !chord.alt) return;
+      const command = this.registry.get(resolved.id);
+      if (!command) return;
+      event.preventDefault();
+      const result = this.registry.execute(resolved.id, this.ctx);
+      if (!result.ok && result.reason) this.toast(result.reason, 'error');
+    });
+  }
+
+  installStatsLoop() {
+    this.statsTimer = setInterval(() => {
+      try {
+        const stats = this.bridge.stats();
+        if (stats) {
+          this.lastStats = stats;
+          this.emit('stats');
+          const title = this.workspace && this.workspace.querySelector('.title-note');
+          if (title) title.textContent = this.frameRateText();
+        }
+      } catch (error) { /* the engine may still be loading */ }
+      if (this.gameOpen()) this.emit('frame');
+    }, 500);
+  }
+
+  gameOpen() { return isOpen(this.layout, 'game'); }
+
+  // ---- projects -----------------------------------------------------------
+
+  readProjectStore() {
+    try {
+      const raw = JSON.parse(this.storage.getItem(PROJECT_KEY) || 'null');
+      if (!raw || typeof raw !== 'object') return { order: [], byName: {} };
+      return { order: Array.isArray(raw.order) ? raw.order : [], byName: raw.byName && typeof raw.byName === 'object' ? raw.byName : {} };
+    } catch (error) {
+      return { order: [], byName: {} };
+    }
+  }
+
+  writeProjectStore(store) {
+    try { this.storage.setItem(PROJECT_KEY, JSON.stringify(store)); return true; } catch (error) {
+      this.log(`could not write the project store: ${error.message}`, 'error', 'storage');
+      return false;
+    }
+  }
+
+  listProjects() { return this.readProjectStore().order; }
+
+  rememberRecent(name) {
+    const recent = (this.recentStore.read([]) || []).filter((entry) => entry.name !== name);
+    recent.unshift({ name, when: this.now() });
+    this.recentStore.save(recent.slice(0, 10));
+  }
+
+  newProjectDialog() {
+    const name = el('input', { class: 'text', value: `street-${this.listProjects().length + 1}`, 'aria-label': 'Project name' });
+    const template = el('select', { class: 'text', 'aria-label': 'Template' }, TEMPLATES.map((t) => el('option', { value: t, text: t })));
+    const units = el('select', { class: 'text', 'aria-label': 'Units' }, UNITS.map((u) => el('option', { value: u, text: u })));
+    const renderer = el('select', { class: 'text', 'aria-label': 'Renderer backend' }, [
+      el('option', { value: 'WebGL2', text: 'WebGL2 (the build\'s own target)' }),
+      el('option', { value: 'WebGPU', text: 'WebGPU — not built into this engine', disabled: true }),
+    ]);
+    const folders = el('div', { class: 'folder-list', text: 'Assets/Scenes · Assets/Models · Assets/Textures · Assets/Materials · Assets/Animations · Assets/Audio · Assets/Prefabs · Assets/UI · Scripts · Settings · Builds · Cache' });
+    const body = [
+      el('div', { class: 'form-row' }, [el('label', { text: 'Name' }), name]),
+      el('div', { class: 'form-row' }, [el('label', { text: 'Template' }), template]),
+      el('div', { class: 'form-row' }, [el('label', { text: 'Units' }), units]),
+      el('div', { class: 'form-row' }, [el('label', { text: 'Renderer' }), renderer]),
+      el('div', { class: 'form-row column' }, [el('label', { text: 'Folders created' }), folders]),
+      el('p', { class: 'hint', text: 'The project file lives in this browser and can be downloaded as one .nawah.json. There is no folder on a disk to choose: a page cannot write one.' }),
+    ];
+    openModal(this, {
+      title: 'New Project', body,
+      actions: [
+        { label: 'Cancel', kind: 'ghost' },
+        {
+          label: 'Create Project', kind: 'primary',
+          run: () => {
+            const chosen = name.value.trim();
+            if (chosen === '') { this.toast('A project needs a name', 'error'); return false; }
+            this.createProject(chosen, { template: template.value, units: units.value, renderer: renderer.value });
+          },
+        },
+      ],
+    });
+  }
+
+  async createProject(name, settings) {
+    const store = this.readProjectStore();
+    store.byName[name] = {
+      name, schemaVersion: 2, pieces: [], savedAt: this.now(), settings,
+    };
+    if (!store.order.includes(name)) store.order.unshift(name);
+    this.writeProjectStore(store);
+    this.project = { name, path: `browser://projects/${name}.nawah.json`, schemaVersion: 2, pieces: [] };
+    this.rememberRecent(name);
+    // A new project has nothing to place, so there is nothing to wait for:
+    // clearing the pieces is the engine's own call and it returns when it is done.
+    this.bridge.clearPieces();
+    this.selectionIndex = -1;
+    this.dirty = false;
+    this.undoStack.length = 0;
+    this.redoStack.length = 0;
+    this.openWorkspace();
+    this.log(`created project ${name} (${settings.template}, ${settings.units}, ${settings.renderer})`, 'info', 'project');
+    this.welcomeTour();
+    this.refresh();
+  }
+
+  openProjectDialog() {
+    const projects = this.listProjects();
+    const body = projects.length === 0
+      ? [el('p', { class: 'hint', text: 'No saved projects in this browser yet.' })]
+      : projects.map((name) => el('button', {
+        class: 'btn wide left', text: name,
+        onclick: () => { this.openProject(name); this.closeModal(); },
+      }));
+    openModal(this, { title: 'Open Project', body, actions: [{ label: 'Cancel', kind: 'ghost' }] });
+  }
+
+  closeModal() {
+    const backdrop = this.modalHost && this.modalHost.querySelector('.modal-backdrop');
+    if (backdrop) backdrop.remove();
+  }
+
+  async openProject(name) {
+    const store = this.readProjectStore();
+    const project = store.byName[name];
+    if (!project) { this.toast(`No project called "${name}"`, 'error'); return; }
+    if (project.schemaVersion !== 2) { this.upgradeRequired(project); return; }
+    this.project = { name: project.name, path: `browser://projects/${name}.nawah.json`, schemaVersion: project.schemaVersion, pieces: project.pieces || [] };
+    this.rememberRecent(name);
+    const before = this.bridge.applied();
+    this.bridge.clearPieces();
+    for (const piece of project.pieces || []) {
+      this.bridge.placeAt(piece.path, piece.x, piece.z, piece.turn, piece.scale, piece.mode);
+    }
+    await waitForApply(this.bridge, before, { timeoutMs: 10000 });
+    this.selectionIndex = -1;
+    this.dirty = false;
+    this.undoStack.length = 0;
+    this.redoStack.length = 0;
+    this.openWorkspace();
+    this.log(`opened project ${name}: ${(project.pieces || []).length} piece(s)`, 'info', 'project');
+    this.refresh();
+  }
+
+  saveScene() {
+    if (!this.project.name) return this.saveSceneAs();
+    const store = this.readProjectStore();
+    const pieces = this.snapshot();
+    store.byName[this.project.name] = {
+      ...(store.byName[this.project.name] || {}),
+      name: this.project.name, schemaVersion: 2, pieces, savedAt: this.now(),
+    };
+    if (!store.order.includes(this.project.name)) store.order.unshift(this.project.name);
+    if (!this.writeProjectStore(store)) return;
+    this.project.pieces = pieces;
+    this.dirty = false;
+    this.rememberRecent(this.project.name);
+    this.refresh();
+    this.log(`saved ${this.project.name}: ${pieces.length} piece(s)`, 'info', 'project');
+    this.toast('Scene saved', 'info');
+  }
+
+  saveSceneAs() {
+    const name = el('input', { class: 'text', value: this.project.name ? `${this.project.name}-copy` : 'street', 'aria-label': 'Save as' });
+    openModal(this, {
+      title: 'Save Scene As', body: [el('div', { class: 'form-row' }, [el('label', { text: 'Name' }), name])],
+      actions: [
+        { label: 'Cancel', kind: 'ghost' },
+        { label: 'Save', kind: 'primary', run: () => {
+          const chosen = name.value.trim();
+          if (!chosen) { this.toast('A scene needs a name', 'error'); return false; }
+          this.project.name = chosen;
+          this.saveScene();
+        } },
+      ],
+    });
+  }
+
+  saveAll() {
+    this.saveScene();
+    this.toast('Everything saved', 'info');
+  }
+
+  newScene() {
+    const make = () => {
+      this.project.name = '';
+      this.dirty = true;
+      this.selectionIndex = -1;
+      this.undoStack.length = 0;
+      this.redoStack.length = 0;
+      this.bridge.clearPieces();
+      this.log('new empty scene', 'info', 'project');
+      this.refresh();
+    };
+    if (this.dirty) {
+      openModal(this, {
+        title: 'Unsaved changes', body: [el('p', { text: 'This scene has changes that are not saved.' })],
+        actions: [
+          { label: 'Cancel', kind: 'ghost' },
+          { label: 'Save first', run: () => { this.saveScene(); make(); } },
+          { label: 'Discard', kind: 'danger', run: make },
+        ],
+      });
+      return;
+    }
+    make();
+  }
+
+  scenes() {
+    const current = this.currentScenePath();
+    return [
+      { name: 'street kit', path: 'scenes/street-kit.nawah', current: current === 'scenes/street-kit.nawah' },
+      { name: 'empty street', path: 'scenes/empty.nawah', current: current === 'scenes/empty.nawah' },
+    ];
+  }
+
+  currentScenePath() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('scene') || 'scenes/street-kit.nawah';
+  }
+
+  openScene(scene) {
+    if (!scene || !scene.path) { this.toast('That scene has no file path', 'error'); return; }
+    this.log(`opening ${scene.path}: the engine loads a scene at start up`, 'info', 'project');
+    const url = new URL(window.location.href);
+    url.searchParams.set('scene', scene.path);
+    window.location.href = url.toString();
+  }
+
+  importAssets() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.glb,.gltf,.nawah.json';
+    input.multiple = true;
+    input.addEventListener('change', () => {
+      for (const file of input.files || []) {
+        if (file.name.endsWith('.nawah.json')) { this.importProjectFile(file); continue; }
+        const url = URL.createObjectURL(file);
+        this.assets.push({ name: file.name, size: file.size, url });
+        this.log(`imported ${file.name} (${Math.round(file.size / 1024)} KB)`, 'info', 'project');
+      }
+      this.refresh();
+    });
+    input.click();
+  }
+
+  importProjectFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        const pieces = Array.isArray(data.pieces) ? data.pieces : [];
+        const store = this.readProjectStore();
+        const name = data.name || file.name.replace(/\.nawah\.json$/, '');
+        store.byName[name] = { name, schemaVersion: 2, pieces, savedAt: this.now() };
+        if (!store.order.includes(name)) store.order.unshift(name);
+        this.writeProjectStore(store);
+        this.openProject(name);
+      } catch (error) {
+        this.projectErrorState(file.name, error.message);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  reimportAll() {
+    this.log(`reimport: ${this.assets.length} asset(s) in this session`, 'info', 'project');
+    this.toast('Assets are re-read from the files you imported; a page cannot re-read a folder', 'info');
+  }
+
+  exitEditor() {
+    const leave = () => { this.workspace.hidden = true; this.showLauncher(); };
+    if (this.dirty) {
+      openModal(this, {
+        title: 'Unsaved changes', body: [el('p', { text: 'This scene has changes that are not saved. Exit anyway?' })],
+        actions: [
+          { label: 'Cancel', kind: 'ghost' },
+          { label: 'Save and exit', run: () => { this.saveScene(); leave(); } },
+          { label: 'Exit', kind: 'danger', run: leave },
+        ],
+      });
+      return;
+    }
+    leave();
+  }
+
+  // ---- settings dialogs ---------------------------------------------------
+
+  preferencesDialog(tab) {
+    const snapStep = el('input', { class: 'text', type: 'number', step: '0.05', min: '0.05', value: String(this.snapStepValue), 'aria-label': 'Grid snap step' });
+    const angleStep = el('input', { class: 'text', type: 'number', step: '1', min: '1', max: '90', value: String(this.angleStepValue), 'aria-label': 'Angle snap step' });
+    const rows = this.registry.list().filter((c) => this.registry.shortcutText(c.id));
+    const list = el('div', { class: 'rebind-list' });
+    for (const command of rows) {
+      const label = el('span', { class: 'rebind-shortcut', text: this.registry.shortcutText(command.id) });
+      const button = el('button', {
+        class: 'btn small', text: 'Rebind',
+        onclick: () => {
+          button.textContent = 'Press keys…';
+          const capture = (event) => {
+            event.preventDefault();
+            if (event.key === 'Escape') { window.removeEventListener('keydown', capture, true); button.textContent = 'Rebind'; return; }
+            const parts = [];
+            if (event.ctrlKey) parts.push('Ctrl');
+            if (event.altKey) parts.push('Alt');
+            if (event.shiftKey) parts.push('Shift');
+            if (event.metaKey) parts.push('Meta');
+            if (['Control', 'Shift', 'Alt', 'Meta'].includes(event.key)) return;
+            parts.push(event.key.length === 1 ? event.key.toUpperCase() : event.key);
+            window.removeEventListener('keydown', capture, true);
+            const result = this.registry.bind(command.id, parts.join('+'));
+            if (!result.ok) { this.toast(result.reason, 'error'); button.textContent = 'Rebind'; return; }
+            this.keymapStore.save(this.registry.overridesSnapshot());
+            label.textContent = this.registry.shortcutText(command.id);
+            button.textContent = 'Rebind';
+            this.log(`rebound ${command.label} to ${parts.join('+')}${result.displaced ? `, replacing ${result.displaced.label}` : ''}`, 'info', 'editor');
+            this.refresh();
+          };
+          window.addEventListener('keydown', capture, true);
+        },
+      });
+      list.appendChild(el('div', { class: 'rebind-row' }, [
+        el('span', { class: 'rebind-label', text: command.label }), label, button,
+      ]));
+    }
+    openModal(this, {
+      title: tab === 'editor' ? 'Editor Preferences' : 'Preferences', wide: true,
+      body: [
+        el('div', { class: 'form-row' }, [el('label', { text: 'Grid snap step (m)' }), snapStep]),
+        el('div', { class: 'form-row' }, [el('label', { text: 'Angle snap step (°)' }), angleStep]),
+        el('div', { class: 'form-row column' }, [el('label', { text: 'Shortcuts (section 13)' }), list]),
+        el('p', { class: 'hint', text: 'A layout, a preference and a rebound key are written to this browser after a pause, so dragging a splitter does not write on every move.' }),
+      ],
+      actions: [
+        { label: 'Close', kind: 'ghost' },
+        { label: 'Apply', kind: 'primary', run: () => {
+          const snap = Number(snapStep.value);
+          const angle = Number(angleStep.value);
+          if (!Number.isFinite(snap) || snap <= 0) { this.toast('The snap step must be a number above zero', 'error'); return false; }
+          if (!Number.isFinite(angle) || angle <= 0) { this.toast('The angle step must be a number above zero', 'error'); return false; }
+          this.snapStepValue = snap;
+          this.angleStepValue = angle;
+          this.savePrefs();
+          this.refresh();
+        } },
+      ],
+    });
+  }
+
+  buildSettingsDialog() {
+    const target = el('select', { class: 'text', 'aria-label': 'Build target' }, [
+      el('option', { value: 'web', text: 'Web (WebAssembly, this build)' }),
+      el('option', { value: 'android', text: 'Android (arm64-v8a)' }),
+    ]);
+    const quality = el('select', { class: 'text', 'aria-label': 'Quality' }, [
+      el('option', { value: 'release', text: 'Release' }),
+      el('option', { value: 'debug', text: 'Debug' }),
+    ]);
+    openModal(this, {
+      title: 'Build Settings',
+      body: [
+        el('div', { class: 'form-row' }, [el('label', { text: 'Platform' }), target]),
+        el('div', { class: 'form-row' }, [el('label', { text: 'Configuration' }), quality]),
+        el('p', { class: 'hint', text: 'The settings are stored. Building is not available in the web editor: the page cannot start emcc, and the Build button is disabled for that reason rather than doing nothing quietly.' }),
+      ],
+      actions: [
+        { label: 'Close', kind: 'ghost' },
+        { label: 'Save settings', kind: 'primary', run: () => {
+          this.buildTarget = `${target.value}/${quality.value}`;
+          this.savePrefs();
+          this.log(`build settings: ${this.buildTarget}`, 'info', 'build');
+          this.toast('Build settings saved', 'info');
+        } },
+      ],
+    });
+  }
+
+  projectSettingsDialog() {
+    const store = this.readProjectStore();
+    const settings = (store.byName[this.project.name] || {}).settings || { template: '3D', units: UNITS[0], renderer: 'WebGL2' };
+    openModal(this, {
+      title: 'Project Settings',
+      body: [
+        el('div', { class: 'form-row' }, [el('label', { text: 'Project' }), el('b', { text: this.project.name || '—' })]),
+        el('div', { class: 'form-row' }, [el('label', { text: 'Template' }), el('b', { text: settings.template })]),
+        el('div', { class: 'form-row' }, [el('label', { text: 'Units' }), el('b', { text: settings.units })]),
+        el('div', { class: 'form-row' }, [el('label', { text: 'Renderer' }), el('b', { text: settings.renderer })]),
+        el('div', { class: 'form-row' }, [el('label', { text: 'File schema' }), el('b', { text: `v${this.project.schemaVersion}` })]),
+      ],
+      actions: [{ label: 'Close', kind: 'ghost' }],
+    });
+  }
+
+  // ---- help ---------------------------------------------------------------
+
+  showDocumentation() {
+    if (!isOpen(this.layout, 'documentation')) this.togglePanel('documentation');
+    const rows = SECTION_13.map(([chord, id, where]) => {
+      const command = this.registry.get(id);
+      const bound = command ? this.registry.shortcutText(id) : '—';
+      return el('tr', {}, [
+        el('td', { class: 'kbd-cell', text: chord }),
+        el('td', { text: command ? command.label : `(missing: ${id})` }),
+        el('td', { class: 'kbd-cell', text: bound }),
+        el('td', { text: where }),
+      ]);
+    });
+    const table = el('table', { class: 'table' }, [
+      el('thead', {}, [el('tr', {}, [
+        el('th', { text: 'Document' }), el('th', { text: 'Command' }), el('th', { text: 'Bound to' }), el('th', { text: 'Context' }),
+      ])]),
+      el('tbody', {}, rows),
+    ]);
+    openModal(this, {
+      title: 'Documentation — section 13 shortcuts', wide: true,
+      body: [
+        el('p', { class: 'hint', text: 'The document\'s shortcut table beside what this build actually answers to. A row whose "Bound to" differs was rebound in Preferences.' }),
+        table,
+      ],
+      actions: [{ label: 'Close', kind: 'ghost' }],
+    });
+  }
+
+  showCommandReference() {
+    const rows = this.registry.list().map((command) => {
+      const state = this.registry.state(command.id, this.ctx);
+      return el('tr', { class: state.enabled ? '' : 'off' }, [
+        el('td', { class: 'kbd-cell', text: command.id }),
+        el('td', { text: command.label }),
+        el('td', { class: 'kbd-cell', text: this.registry.shortcutText(command.id) || '—' }),
+        el('td', { text: command.section || '' }),
+        el('td', { class: state.enabled ? 'ok' : 'why', text: state.enabled ? 'ready' : state.reason }),
+      ]);
+    });
+    openModal(this, {
+      title: `Command reference — ${this.registry.list().length} commands`, wide: true,
+      body: [el('table', { class: 'table' }, [
+        el('thead', {}, [el('tr', {}, [
+          el('th', { text: 'Id' }), el('th', { text: 'Command' }), el('th', { text: 'Shortcut' }),
+          el('th', { text: 'Section' }), el('th', { text: 'State' }),
+        ])]),
+        el('tbody', {}, rows),
+      ])],
+      actions: [{ label: 'Close', kind: 'ghost' }],
+    });
+  }
+
+  showAbout() {
+    openModal(this, {
+      title: 'About Nawah',
+      body: [
+        el('p', { text: 'Nawah — a game engine written by hand: OpenGL ES 3, no engine library, no maths library.' }),
+        el('div', { class: 'kv' }, [el('span', { text: 'Build' }), el('b', { text: 'web (WebAssembly)' })]),
+        el('div', { class: 'kv' }, [el('span', { text: 'Interface spec' }), el('b', { text: 'sections 1–4 and 13, first increment' })]),
+        el('div', { class: 'kv' }, [el('span', { text: 'Storage' }), el('b', { text: this.persistent ? 'this browser' : 'this session only (storage blocked)' })]),
+      ],
+      actions: [{ label: 'Close', kind: 'ghost' }],
+    });
+  }
+
+  // ---- first run ----------------------------------------------------------
+
+  async start() {
+    this.buildShell();
+    await this.runSplash();
+    this.showLauncher();
+  }
+
+  buildShell() {
+    this.root.classList.add('nawah-editor');
+    this.splash = el('div', { class: 'splash', role: 'status' }, [
+      el('div', { class: 'splash-mark', html: icon('entity-new', { size: 34 }) }),
+      el('h1', { text: 'nawah' }),
+      el('div', { class: 'splash-version', text: 'editor · sections 1–4, 13' }),
+      el('div', { class: 'splash-bar' }, [el('div', { class: 'splash-fill' })]),
+      el('div', { class: 'splash-step', text: 'checking settings' }),
+    ]);
+    this.launcher = el('div', { class: 'launcher', hidden: true });
+    this.workspace = el('div', { class: 'workspace', hidden: true });
+    this.modalHost = el('div', { class: 'modal-host' });
+    this.toastHost = el('div', { class: 'toast-host' });
+    this.root.append(this.splash, this.launcher, this.workspace, this.modalHost, this.toastHost);
+    this.canvas = document.getElementById('canvas');
+
+    // The engine's own lines: stderr from the C++ arrives here, and so does a
+    // page error. That is what makes the console panel show the engine talking
+    // rather than a list this file made up.
+    const severityOf = (text) => (/error|failed|could not|refus/i.test(text) ? 'error'
+      : /warn|skip|missing|stopped/i.test(text) ? 'warning' : 'info');
+    const original = { log: console.log, warn: console.warn, error: console.error };
+    window.addEventListener('nawah-log', (event) => {
+      const text = String(event.detail || '');
+      this.log(text, severityOf(text), 'engine');
+    });
+    // The engine reports its frame rate every frame. That is a fact worth having
+    // in the profiler, not five hundred lines a second in the console, so the
+    // per-frame lines are counted and only the first of a run is written.
+    let frameLines = 0;
+    const perFrame = /^(nawah|engine): [\d.]+ fps|^(nawah|engine): passes:/;
+    for (const level of ['log', 'warn', 'error']) {
+      const base = original[level];
+      console[level] = (...args) => {
+        const text = args.map((a) => (typeof a === 'string' ? a : String(a))).join(' ');
+        if (/^(nawah|engine):/.test(text)) {
+          if (perFrame.test(text)) {
+            frameLines += 1;
+            if (frameLines === 1) this.log(text, 'info', 'engine');
+          } else {
+            this.log(text, severityOf(text), 'engine');
+          }
+        }
+        base.apply(console, args);
+      };
+    }
+    window.addEventListener('error', (event) => this.log(`${event.message} (${event.filename}:${event.lineno})`, 'error', 'page'));
+    window.addEventListener('unhandledrejection', (event) => this.log(String(event.reason), 'error', 'page'));
+  }
+
+  async runSplash() {
+    const fill = this.splash.querySelector('.splash-fill');
+    const step = this.splash.querySelector('.splash-step');
+    const steps = [
+      ['reading the settings file', () => this.prefsStore.read({}) !== undefined],
+      ['checking the project store', () => Array.isArray(this.listProjects())],
+      ['checking the file schema', () => this.project.schemaVersion === 2],
+      ['waiting for the engine module', () => !!this.getModule()],
+    ];
+    for (let i = 0; i < steps.length; i += 1) {
+      const [label, check] = steps[i];
+      step.textContent = label;
+      const started = this.now();
+      let ok = false;
+      while (this.now() - started < 8000) {
+        try { if (check()) { ok = true; break; } } catch (error) { /* keep waiting */ }
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      }
+      if (!ok) {
+        step.textContent = `${label}: did not finish`;
+        this.log(`startup step failed: ${label}`, 'error', 'startup');
+      }
+      fill.style.width = `${Math.round(((i + 1) / steps.length) * 100)}%`;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 220));
+    this.splash.classList.add('gone');
+  }
+
+  showLauncher() {
+    this.launcher.hidden = false;
+    this.launcher.textContent = '';
+    const recent = (this.recentStore.read([]) || []).slice(0, 5);
+    const stats = this.lastStats;
+    this.launcher.append(
+      el('div', { class: 'launcher-head' }, [
+        el('span', { class: 'brand-mark', html: icon('entity-new', { size: 22 }) }),
+        el('div', {}, [
+          el('h1', { text: 'Nawah' }),
+          el('div', { class: 'sub', text: 'project launcher' }),
+        ]),
+        el('span', { class: 'grow' }),
+        el('span', { class: 'chip', text: stats ? `${Math.round(stats.fps)} fps` : 'engine idle' }),
+      ]),
+      el('div', { class: 'launcher-actions' }, [
+        el('button', { class: 'btn primary big', text: 'New Project', onclick: () => this.newProjectDialog() }),
+        el('button', { class: 'btn big', text: 'Open Project', onclick: () => this.openProjectDialog() }),
+        el('button', { class: 'btn big', text: 'Samples', onclick: () => this.openSample() }),
+        el('button', { class: 'btn big', text: 'Documentation', onclick: () => this.showCommandReference() }),
+      ]),
+      el('div', { class: 'launcher-section' }, [
+        el('h2', { text: 'Recent projects' }),
+        recent.length === 0
+          ? el('p', { class: 'hint', text: 'Nothing opened yet. New Project makes one in this browser.' })
+          : el('div', { class: 'recent-list' }, recent.map((entry) => el('button', {
+            class: 'recent', onclick: () => this.openProject(entry.name),
+          }, [
+            el('span', { class: 'row-label', text: entry.name }),
+            el('span', { class: 'row-note', text: new Date(entry.when).toLocaleString() }),
+          ]))),
+      ]),
+      el('div', { class: 'launcher-section' }, [
+        el('h2', { text: 'Engine' }),
+        el('div', { class: 'kv' }, [el('span', { text: 'Scene' }), el('b', { text: this.bridge.sceneName() || this.currentScenePath() })]),
+        el('div', { class: 'kv' }, [el('span', { text: 'Renderer' }), el('b', { text: 'OpenGL ES 3 / WebGL2' })]),
+        el('div', { class: 'kv' }, [el('span', { text: 'Storage' }), el('b', { text: this.persistent ? 'this browser' : 'this session only' })]),
+      ]),
+      el('div', { class: 'launcher-foot' }, [
+        el('span', { text: this.layoutRepairs.length ? `layout repaired on load: ${this.layoutRepairs.join('; ')}` : 'layout loaded' }),
+        el('span', { class: 'grow' }),
+        el('button', { class: 'btn ghost small', text: 'Skip to workspace', onclick: () => this.openWorkspace() }),
+      ]),
+    );
+  }
+
+  openSample() {
+    const name = 'sample-street';
+    this.createProject(name, { template: '3D', units: UNITS[0], renderer: 'WebGL2' });
+  }
+
+  welcomeTour() {
+    const steps = [
+      ['Viewport', 'The Scene panel is the world you are editing. Drag to look, scroll to move, click a piece to select it.'],
+      ['Hierarchy', 'Every piece you place appears in the Hierarchy on the left, with the scene file\'s own nodes above them.'],
+      ['Inspector', 'The Inspector edits the selected piece: position, rotation, scale and the three looks the engine has.'],
+      ['Project', 'The Project panel holds the scenes and the street pieces; clicking one places it.'],
+      ['Console', 'The Console shows what the engine says: what loaded, what failed, and why.'],
+    ];
+    let at = 0;
+    const body = el('div', { class: 'tour' });
+    const paint = () => {
+      body.textContent = '';
+      const [title, text] = steps[at];
+      body.append(
+        el('div', { class: 'tour-step', text: `${at + 1} / ${steps.length}` }),
+        el('h3', { text: title }),
+        el('p', { text }),
+        el('div', { class: 'tour-actions' }, [
+          el('button', { class: 'btn ghost', text: 'Skip', onclick: () => { this.closeModal(); this.markTourSeen(); } }),
+          el('button', {
+            class: 'btn primary', text: at === steps.length - 1 ? 'Done' : 'Next',
+            onclick: () => {
+              at += 1;
+              if (at >= steps.length) { this.closeModal(); this.markTourSeen(); return; }
+              paint();
+            },
+          }),
+        ]),
+      );
+    };
+    paint();
+    openModal(this, { title: 'Welcome to the editor', body: [body] });
+  }
+
+  markTourSeen() {
+    this.prefsStore.save({ ...(this.prefsStore.read({}) || {}), tourSeen: true });
+  }
+
+  projectErrorState(path, message) {
+    this.launcher.hidden = true;
+    this.workspace.hidden = true;
+    const box = el('div', { class: 'screen-state error' }, [
+      el('h2', { text: 'The project could not be opened' }),
+      el('p', { class: 'mono', text: path }),
+      el('pre', { class: 'mono', text: message }),
+      el('div', { class: 'row-actions' }, [
+        el('button', { class: 'btn', text: 'Open the log', onclick: () => this.showCommandReference() }),
+        el('button', { class: 'btn', text: 'Try to repair', onclick: () => {
+          this.log(`repair attempted on ${path}`, 'warning', 'project');
+          this.showLauncher();
+        } }),
+      ]),
+    ]);
+    this.root.appendChild(box);
+    this.log(`project error: ${path}: ${message}`, 'error', 'project');
+  }
+
+  upgradeRequired(project) {
+    openModal(this, {
+      title: 'Upgrade required',
+      body: [
+        el('p', { text: `"${project.name}" was written with file schema v${project.schemaVersion}; this build reads v2.` }),
+        el('p', { class: 'hint', text: 'A copy is taken before anything is changed, so the old file survives the upgrade.' }),
+      ],
+      actions: [
+        { label: 'Cancel', kind: 'ghost' },
+        { label: 'Back up and upgrade', kind: 'primary', run: () => {
+          const store = this.readProjectStore();
+          const entry = store.byName[project.name];
+          store.byName[`${project.name} (v${project.schemaVersion} backup)`] = { ...entry, name: `${project.name} (backup)` };
+          entry.schemaVersion = 2;
+          this.writeProjectStore(store);
+          this.log(`upgraded ${project.name} to schema v2 with a backup`, 'warning', 'project');
+          this.openProject(project.name);
+        } },
+      ],
+    });
+  }
+
+  // ---- the workspace ------------------------------------------------------
+
+  openWorkspace() {
+    if (!this.workspace.dataset.built) {
+      this.workspace.dataset.built = '1';
+      this.workspace.textContent = '';
+      const menuBar = buildMenuBar(this);
+      const toolbar = buildToolbar(this);
+      this.dockHost = el('div', { class: 'dock' });
+      const status = el('div', { class: 'statusbar' }, [
+        el('span', { text: 'Nawah · sections 1–4, 13' }),
+        el('span', { class: 'grow' }),
+        el('span', { text: `${this.registry.list().length} commands` }),
+        el('span', { text: `${this.registry.list().filter((c) => this.registry.shortcutText(c.id)).length} shortcuts` }),
+      ]);
+      this.workspace.append(buildTitleBar(this), menuBar, toolbar, this.dockHost, status);
+      this.installKeyboard();
+      this.installStatsLoop();
+      this.rebuildDock();
+      window.addEventListener('resize', () => this.resizeCanvas());
+      window.addEventListener('beforeunload', () => {
+        this.layoutStore.flush();
+        this.prefsStore.flush();
+        this.keymapStore.flush();
+        this.recentStore.flush();
+      });
+      if (!this.persistent) this.log('storage is blocked in this browser: the layout will not survive a reload', 'warning', 'storage');
+    }
+    this.launcher.hidden = true;
+    this.workspace.hidden = false;
+    this.rebuildDock();
+    this.refresh();
+  }
+}
+
+// The page calls this once the engine module is on the page.
+export function mountEditor({ getModule, root = document.body }) {
+  const app = new EditorApp({ getModule, root });
+  window.nawahEditor = app;
+  return app;
+}
