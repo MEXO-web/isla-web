@@ -20,6 +20,11 @@ model scenes/packed/models/junction-4way.glb at 0 0 43.5
 model scenes/street/markings-zebra.glb at 0 0 7.0
 model scenes/street/drain-manhole.glb at 2.4 0 9.0
 
+# The walker's body: nothing draws the walker unless a scene carries a node with
+# this name. It is ghost so the walker never collides with the body it stands in,
+# and the page keeps it invisible until the الماشي button asks for it.
+model scenes/player/body.glb at 0 0 6 name player-body mode ghost
+
 camera.position 0.9 1.65 -3.0
 camera.target 0 0.7 18
 camera.fov 58
