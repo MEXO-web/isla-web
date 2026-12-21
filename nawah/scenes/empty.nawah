@@ -10,10 +10,10 @@ camera.position 0 1.65 -9
 camera.target 0 1.2 20
 camera.fov 62
 
-light.direction 0.68 -0.68 0.28
-light.intensity 2.4
+light.direction 0.66 -0.62 -0.30
+light.intensity 2.8
 
 sky.zenith 0.58 0.69 0.80
 sky.horizon 0.86 0.87 0.85
 sky.ground 0.86 0.87 0.85
-sky.fog 0.0022
+sky.fog 0.006
