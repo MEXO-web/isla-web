@@ -16,4 +16,4 @@ light.intensity 2.4
 sky.zenith 0.58 0.69 0.80
 sky.horizon 0.86 0.87 0.85
 sky.ground 0.86 0.87 0.85
-sky.fog 0.012
+sky.fog 0.0022
