@@ -356,6 +356,9 @@ export function renderInspector(ctx) {
           el('button', { class: 'btn', text: 'حذف الكل', onclick: () => ctx.deleteSelection() }),
         ]),
         el('p', { class: 'hint', text: 'الحقول هنا تحرّك المجموعة كلها؛ وحقول القطعة الواحدة أسفلها تحرّر القطعة المحددة.' }),
+        el('p', { class: 'hint', text: ctx.pivotMode() === 'center'
+          ? 'أداة التدوير تلفّ المجموعة حول مركزها الآن.'
+          : 'أداة التدوير تلفّ كل قطعة حول محورها الآن؛ اضغط الزر أعلاه للدوران حول المركز.' }),
       ]));
       return;
     }

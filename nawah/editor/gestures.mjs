@@ -18,6 +18,57 @@
 const TAP_SLOP = 8;          // px of travel still counted as a tap
 const DRAG_SLOP = 3;         // px before a finger counts as dragging
 
+// Turn what is selected. With the pivot on its own axis the engine turns the
+// focused piece where it stands. With the pivot at the centre the whole selection
+// turns about the middle of the selection: every piece swings round that point and
+// turns with it. The swing uses the engine's own Y rotation, so a piece orbits the
+// same way its own front turns, and the two never fight each other.
+export function rotateSelection(bridge, app, degrees) {
+  const b = bridge;
+  const indices = app && app.selectionSet ? [...app.selectionSet] : [];
+  const aboutCentre = app && app.pivotMode === 'center' && indices.length > 1 && b.setTransform;
+  if (!aboutCentre) {
+    // Each selected piece turns where it stands. One piece is the engine's own
+    // turn; a group is the same turn written piece by piece, so a multi-selection
+    // is not silently only the focused piece.
+    if (indices.length > 1 && b.setTransform) {
+      for (const index of indices) {
+        const piece = b.piece ? b.piece(index) : null;
+        if (!piece) continue;
+        b.setTransform(index, piece.x, piece.z, piece.turn + degrees, piece.scale);
+      }
+      return 'axis-group';
+    }
+    if (b.turn) b.turn(degrees);
+    return 'axis';
+  }
+  let cx = 0;
+  let cz = 0;
+  let n = 0;
+  for (const index of indices) {
+    const piece = b.piece ? b.piece(index) : null;
+    if (!piece) continue;
+    cx += piece.x;
+    cz += piece.z;
+    n += 1;
+  }
+  if (n < 2) { if (b.turn) b.turn(degrees); return 'axis'; }
+  cx /= n;
+  cz /= n;
+  const radians = (degrees * Math.PI) / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  for (const index of indices) {
+    const piece = b.piece ? b.piece(index) : null;
+    if (!piece) continue;
+    const ox = piece.x - cx;
+    const oz = piece.z - cz;
+    // The engine's Mat4::RotationY: x' = x cos + z sin, z' = -x sin + z cos.
+    b.setTransform(index, cx + ox * cos + oz * sin, cz - ox * sin + oz * cos, piece.turn + degrees, piece.scale);
+  }
+  return 'centre';
+}
+
 export function attachSceneGestures(app) {
   const canvas = app.canvas;
   if (!canvas) return null;
@@ -189,7 +240,8 @@ export function attachSceneGestures(app) {
     if (mode === 'piece' && moved && app.tool === 'rotate') {
       const b = bridge();
       const dx = event.clientX - prev.x;
-      if (dx && b.turn) { b.turn(dx * 0.6); }
+      const degrees = dx * 0.6;
+      if (degrees) rotateSelection(b, app, degrees);
       debug('rotate ' + dx);
       if (app.refresh) app.refresh();
       event.preventDefault();
