@@ -269,8 +269,22 @@ export function attachSceneGestures(app) {
       return;
     }
 
-    // mode 'idle': one finger on the scene with nothing selected does nothing.
-    if (mode === 'idle' && moved) event.preventDefault();
+    // mode 'idle': one finger on empty ground moves the camera. This is the
+    // gesture a person tries before any button, and until now it did nothing at
+    // all. It is the same anchored pan two fingers use: the ground under the
+    // finger travels with the finger, so the world sticks to the hand.
+    if (mode === 'idle' && moved) {
+      const b = bridge();
+      if (b.panNdc) {
+        const was = ndc(prev.x, prev.y);
+        const now = ndc(event.clientX, event.clientY);
+        b.panNdc(was.x, was.y, now.x - was.x, now.y - was.y);
+        debug('pan ' + (event.clientX - prev.x).toFixed(0) + ',' + (event.clientY - prev.y).toFixed(0));
+      }
+      if (app.refresh) app.refresh();
+      event.preventDefault();
+      return;
+    }
   };
 
   const onUp = (event) => {
