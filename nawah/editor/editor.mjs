@@ -1687,7 +1687,14 @@ export class EditorApp {
     this.pendingTour = !(this.prefsStore.read({}) || {}).tourSeen;
     if (this.pendingTour) {
       this.pendingTour = false;
-      setTimeout(() => this.welcomeTour(), 400);
+      // Deferred, so the launcher is on screen before a dialog covers it. The
+      // guard matters: a person who taps "new project" inside those 400 ms must
+      // not get the tour over the street they just made.
+      this.tourTimer = setTimeout(() => {
+        this.tourTimer = 0;
+        if (this.launcher.hidden) return;
+        this.welcomeTour();
+      }, 400);
     }
     this.launcher.textContent = '';
     const recent = (this.recentStore.read([]) || []).slice(0, 5);
@@ -1826,6 +1833,8 @@ export class EditorApp {
   // ---- the workspace ------------------------------------------------------
 
   openWorkspace() {
+    if (this.tourTimer) { clearTimeout(this.tourTimer); this.tourTimer = 0; }
+    this.pendingTour = false;
     if (!this.workspace.dataset.built) {
       this.workspace.dataset.built = '1';
       this.workspace.textContent = '';
