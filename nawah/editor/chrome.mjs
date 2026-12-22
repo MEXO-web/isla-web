@@ -33,7 +33,10 @@ export function buildTitleBar(app) {
     el('span', { class: 'title-scene', text: scene }),
     dirty ? el('span', { class: 'dirty', title: 'تغييرات غير محفوظة', text: '*' }) : null,
     el('span', { class: 'grow' }),
-    el('span', { class: 'title-note', text: ctx.engineReady() ? ctx.frameRateText() : 'جارٍ تحميل المحرك' }),
+    // Not the frame rate: a stranger opening this link should not meet a number
+    // that depends on the machine they happen to have. The real figure is in the
+    // الأرقام panel.
+    el('span', { class: 'title-note', text: ctx.engineReady() ? 'جاهز' : 'جارٍ تحميل المحرك' }),
     el('span', { class: 'divider' }),
     el('button', {
       class: 'btn ghost small', title: 'أعد اللوحات كما بدأت',
