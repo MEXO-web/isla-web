@@ -972,6 +972,10 @@ export class EditorApp {
       if (!path) { keep.push(item); continue; }
       try {
         await this.placeAssetPath(path, item.name);
+        // Name it what the shop called it, not the uuid of its file: a piece
+        // called "c0e96faa 80e9 422f" tells the person nothing.
+        const at = this.pieceCount() - 1;
+        if (item.name && at >= 0 && this.renamePiece) this.renamePiece(at, item.name);
         this.toast(`من المتجر: ${item.name || path}`, 'info');
       } catch (error) { keep.push(item); }
     }
