@@ -15,8 +15,13 @@ body{-webkit-font-smoothing:antialiased}
 h1{font-size:26px;margin:0;letter-spacing:-.2px}
 .sub{margin:6px 0 14px;color:var(--muted);font-size:13px}
 .search{display:flex;gap:8px}
-.search input{flex:1;background:#171c1f;border:1px solid var(--line);color:var(--ink);
+/* flex:1 without min-width:0 lets the input's placeholder set its min-content
+   width, and in RTL that pushed the search row 48px past the screen: the page's
+   layout viewport came out 422 wide in a 390 window and the بحث button sat off
+   the edge. min-width:0 lets the input shrink to the space it is given. */
+.search input{flex:1;min-width:0;background:#171c1f;border:1px solid var(--line);color:var(--ink);
   border-radius:14px;padding:13px 14px;font-size:15px;font-family:inherit}
+.search{min-width:0}
 .search input::placeholder{color:#6d777c}
 .search input:focus{outline:none;border-color:#3b4a50;background:#1b2125}
 .go,.primary,.ghost,.more,.chip{font-family:inherit;cursor:pointer}
