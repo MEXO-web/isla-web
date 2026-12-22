@@ -20,7 +20,7 @@ import {
   renderGame, renderScene, renderDocumentation, pieceName,
 } from './panels.mjs';
 import {
-  buildTitleBar, buildMenuBar, buildToolbar, buildDock, showToast, openModal, PANEL_TITLES,
+  buildTitleBar, buildStatusLine, buildMenuBar, buildToolbar, buildDock, showToast, openModal, PANEL_TITLES,
 } from './chrome.mjs';
 
 export const PANELS = ['scene', 'game', 'hierarchy', 'inspector', 'project', 'console', 'profiler', 'documentation'];
@@ -1873,7 +1873,7 @@ export class EditorApp {
         if (!this.isPhone()) return;
         if (event.target.closest('.phone-tab, .tb-btn')) setTimeout(() => this.closeDrawer(), 0);
       });
-      this.workspace.append(buildTitleBar(this), menuBar, this.topChrome, this.dockHost, status);
+      this.workspace.append(buildTitleBar(this), buildStatusLine(), menuBar, this.topChrome, this.dockHost, status);
       this.placeTopChrome();
       this.installKeyboard();
       this.installStatsLoop();

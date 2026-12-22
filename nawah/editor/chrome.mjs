@@ -43,6 +43,24 @@ export function buildTitleBar(app) {
   ]);
 }
 
+// A stranger who opens the link from his CV lands in the editor, not on the hub,
+// so the one line that says what this thing can do has to live in the editor's
+// own header. Short enough to read at 390 without wrapping.
+export function buildStatusLine() {
+  return el('div', {
+    class: 'status-line', role: 'status',
+    title: 'المرحلة ٢: القطعة تسقط وتستقر، والصلب والشفاف يحجبان، والمحرر يعمل',
+  }, [
+    el('span', { class: 'status-line-phase', text: 'المرحلة ٢' }),
+    el('span', { class: 'status-line-sep', text: '·' }),
+    el('span', { class: 'status-line-item', text: 'الفيزياء حيّة: القطعة تسقط وتستقر' }),
+    el('span', { class: 'status-line-sep', text: '·' }),
+    el('span', { class: 'status-line-item', text: 'الصلب والشفاف يحجبان' }),
+    el('span', { class: 'status-line-sep', text: '·' }),
+    el('span', { class: 'status-line-item', text: 'المحرر يعمل' }),
+  ]);
+}
+
 // ---- menu bar --------------------------------------------------------------
 
 export function buildMenuBar(app) {
