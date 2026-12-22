@@ -538,7 +538,10 @@ export class EditorApp {
     const piece = this.piece(index);
     if (!piece) return;
     this.pushHistory();
-    this.bridge.setMode(piece.path, mode);
+    // By index first: the path-keyed call only finds a node whose name is exactly
+    // that path, which stops being true once two instances share a model.
+    const byIndex = this.bridge.setModeAt ? this.bridge.setModeAt(index, mode) : 0;
+    if (!byIndex) this.bridge.setMode(piece.path, mode);
     await this.afterChange(this.bridge.applied(), { select: index });
     this.markDirty();
   }

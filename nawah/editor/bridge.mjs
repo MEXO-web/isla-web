@@ -157,6 +157,15 @@ export function createBridge(getModule) {
     setMode(path, mode) {
       return has('NawahSetNodeMode') ? call('NawahSetNodeMode', 'number', ['string', 'string'], [path, mode]) : 0;
     },
+    // By index, because a path is not an identity: two pieces of the same model
+    // share it, and a piece added from the shop is placed by path. The name-keyed
+    // call stays for the shell's own buttons.
+    setModeAt(index, mode) {
+      // call, not num: the second argument is a string, and the numeric helper
+      // coerces it to a number, which the engine then reads as an empty mode.
+      return has('NawahSetPieceMode') ? call('NawahSetPieceMode', 'number', ['number', 'string'], [index, mode]) : 0;
+    },
+    modeAt(index) { return has('NawahPieceMode') ? str('NawahPieceMode', index) : 'solid'; },
     nodeMode(path) { return has('NawahNodeMode') ? str('NawahNodeMode', path) : 'solid'; },
 
     // ---- placing ---------------------------------------------------------
