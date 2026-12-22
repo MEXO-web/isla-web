@@ -169,13 +169,16 @@
 .nawah-editor .tree, .nawah-editor .project-body, .nawah-editor .log { flex: 1 1 auto; overflow: auto; }
 /* A list that ends exactly at the panel edge slices its last row in half, which
    reads as broken. A short fade says there is more below instead. */
+/* A list that ends flush with its edge reads as a sliced row: the last row is
+   whole, but there is nothing under it to say so. 28px of run-out plus matching
+   scroll padding, on every scrolling list rather than one panel at a time. */
+.nawah-editor .tree, .nawah-editor .project-body, .nawah-editor .log, .nawah-editor .pane-body, .nawah-editor .recent-list, .nawah-editor .rebind-list {
+  padding-bottom: 28px;
+  scroll-padding-block-end: 28px;
+}
 .nawah-editor .project-body, .nawah-editor .tree, .nawah-editor .log {
   mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent 100%);
-  /* Room to scroll the last row clear of the fade: one full row (22px) plus the
-     6px gap, so the list never comes to rest with a row cut through. */
-  padding-bottom: 28px;
-  scroll-padding-block-end: 28px;
 }
 .nawah-editor .tree-row {
   display: flex; align-items: center; gap: 6px; padding: 3px 5px; border-radius: 4px;
@@ -472,11 +475,11 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
      panels stop above it rather than running underneath: a panel footer that
      sits under the bar is a control the person can see and cannot press. The
      height comes from shell.html, which publishes it as --nawah-placebar. */
-  .nawah-editor .dock { padding-bottom: calc(var(--nawah-placebar, 210px) + 6px); }
+  .nawah-editor .dock { padding-bottom: calc(var(--nawah-bottom-chrome, var(--nawah-placebar, 100px)) + 6px); }
   .nawah-editor .phone-pane { border: 0; }
   .nawah-editor .dock { position: relative; }
-  .nawah-editor .phone-scene { position: absolute; inset: 0; }
-  .nawah-editor .phone-sheet { position: absolute; inset: 0 0 var(--nawah-placebar, 0px) 0; background: var(--ed-panel-2); }
+  .nawah-editor .phone-scene { position: absolute; left: 0; right: 0; top: 0; bottom: var(--nawah-bottom-chrome, var(--nawah-placebar, 100px)); }
+  .nawah-editor .phone-sheet { position: absolute; inset: 0 0 var(--nawah-bottom-chrome, var(--nawah-placebar, 0px)) 0; background: var(--ed-panel-2); }
 
   /* the inspector's fields are already one per row; give them room */
   .nawah-editor .field { grid-template-columns: 92px 1fr 20px; }

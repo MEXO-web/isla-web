@@ -460,6 +460,38 @@ function parentLabel(ctx, index) {
 
 // ---- Project browser -------------------------------------------------------
 
+// A finger has no right-click. A press that has not moved for 500 ms is the
+// touch equivalent of one, and the click it would otherwise fire is swallowed so
+// a long press does not also place the asset. A mouse keeps the real menu, and a
+// finger that moves first is scrolling, not pressing.
+export function onLongPress(node, handler) {
+  let timer = 0;
+  let startX = 0;
+  let startY = 0;
+  let fired = false;
+  const cancel = () => { if (timer) { clearTimeout(timer); timer = 0; } };
+  node.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse') return;
+    startX = event.clientX;
+    startY = event.clientY;
+    fired = false;
+    cancel();
+    timer = setTimeout(() => { timer = 0; fired = true; handler(event); }, 500);
+  });
+  node.addEventListener('pointermove', (event) => {
+    if (!timer) return;
+    if (Math.hypot(event.clientX - startX, event.clientY - startY) > 10) cancel();
+  });
+  node.addEventListener('pointerup', cancel);
+  node.addEventListener('pointercancel', cancel);
+  node.addEventListener('click', (event) => {
+    if (!fired) return;
+    fired = false;
+    event.stopPropagation();
+    event.preventDefault();
+  }, true);
+}
+
 export function renderProject(ctx) {
   const root = el('div', { class: 'panel-body project' });
   const search = el('input', {
@@ -504,7 +536,7 @@ export function renderProject(ctx) {
     const catalogue = ctx.catalogue().filter((k) => k.label.toLowerCase().includes(filter) || k.path.toLowerCase().includes(filter));
     body.appendChild(el('div', { class: 'group-title', text: 'قطع الشارع' }));
     for (const kind of catalogue) {
-      body.appendChild(el('div', {
+      const row = el('div', {
         class: 'asset', tabindex: '0', draggable: 'true',
         title: `${kind.path} — click to place in front of the camera, or drag it into the viewport`,
         onclick: () => ctx.placeKindByLabel(kind.label),
@@ -517,7 +549,9 @@ export function renderProject(ctx) {
         el('span', { class: 'ic-wrap', html: icon('mesh', { size: 14 }) }),
         el('span', { class: 'row-label', text: kind.label }),
         el('span', { class: 'row-note', text: baseName(kind.path) }),
-      ]));
+      ]);
+      onLongPress(row, () => ctx.assetMenu(row, { path: kind.path, name: kind.label, imported: false }));
+      body.appendChild(row);
     }
 
     const assets = ctx.assets().filter((a) => a.name.toLowerCase().includes(filter));
@@ -526,7 +560,7 @@ export function renderProject(ctx) {
       body.appendChild(el('div', { class: 'hint', text: 'لا شيء مستورد. «استيراد أصول…» يضيف ملف .glb إلى هذا المشروع.' }));
     }
     for (const asset of assets) {
-      body.appendChild(el('div', {
+      const row = el('div', {
         class: 'asset', tabindex: '0', draggable: 'true', title: asset.name,
         onclick: () => ctx.placeAsset(asset),
         ondragstart: (event) => {
@@ -538,7 +572,9 @@ export function renderProject(ctx) {
         el('span', { class: 'ic-wrap', html: icon('import', { size: 14 }) }),
         el('span', { class: 'row-label', text: asset.name }),
         el('span', { class: 'row-note', text: `${Math.round(asset.size / 1024)} KB` }),
-      ]));
+      ]);
+      onLongPress(row, () => ctx.assetMenu(row, { path: asset.url, name: asset.name, imported: true }));
+      body.appendChild(row);
     }
   }
 
