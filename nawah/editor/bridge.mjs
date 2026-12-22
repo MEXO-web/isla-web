@@ -249,6 +249,25 @@ export function createBridge(getModule) {
     zoomAt(ndcX, ndcY, factor) { return has('NawahZoomAt') ? num('NawahZoomAt', ndcX, ndcY, factor) : 0; },
     panNdc(ndcX, ndcY, dxNdc, dyNdc) { return has('NawahPanNdc') ? num('NawahPanNdc', ndcX, ndcY, dxNdc, dyNdc) : 0; },
     inputLook(dx, dy) { if (has('NawahInputLook')) num('NawahInputLook', dx, dy); },
+    // The view's angles in degrees, and how far it may tip. A drag on the ground
+    // turns the camera; the limits keep the horizon in the frame.
+    cameraAngles() {
+      if (!has('NawahCameraAngles') || !has('NawahCameraAngleBuffer')) return null;
+      const m = module();
+      if (!m || !m.HEAPF64) return null;
+      const ptr = num('NawahCameraAngleBuffer');
+      if (!ptr) return null;
+      if (!num('NawahCameraAngles')) return null;
+      const base = ptr >> 3;
+      return { yaw: m.HEAPF64[base], pitch: m.HEAPF64[base + 1] };
+    },
+    setPitchLimits(minDegrees, maxDegrees) {
+      if (has('NawahSetPitchLimits')) call('NawahSetPitchLimits', null, ['number', 'number'], [minDegrees, maxDegrees]);
+    },
+    // What is under a point, without selecting it: a touch-down only has to know
+    // whether this finger is on the piece or on the ground.
+    pickTest(ndcX, ndcY) { return has('NawahPickTest') ? num('NawahPickTest', ndcX, ndcY) : 0; },
+
     // The person walking, and where they ended up. The arrow chips use these when
     // nothing is selected.
     walkMove(forward, right) { if (has('NawahWalkMove')) call('NawahWalkMove', null, ['number', 'number'], [forward, right]); },

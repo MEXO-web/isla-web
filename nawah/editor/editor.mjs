@@ -371,7 +371,14 @@ export class EditorApp {
   pauseOnceReady() {
     if (this.pausedOnce || !this.engineReady()) return;
     this.pausedOnce = true;
-    if (this.bridge.setPaused) this.bridge.setPaused(true);
+    // The engine is NOT paused here. Pausing stops the frame's input and request
+    // work as well as physics, so a paused editor is an editor where a drag does
+    // nothing and a field does nothing: that was a real regression. Physics is
+    // frozen by play/stop when play/stop ships, not by a blanket pause.
+    // How far a finger may tip the view: 40 degrees down, 55 up. At 40 the ground
+    // ahead is still in frame and the horizon has not gone; straight down is a
+    // camera with nothing to build against.
+    if (this.bridge.setPitchLimits) this.bridge.setPitchLimits(-40, 55);
   }
 
   markDirty() {

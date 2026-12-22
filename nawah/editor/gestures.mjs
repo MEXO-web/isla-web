@@ -86,6 +86,20 @@ export function attachSceneGestures(app) {
     return { x: ((clientX - box.left) / w) * 2 - 1, y: 1 - ((clientY - box.top) / h) * 2 };
   };
 
+  // A finger high on a tall piece is above the horizon, where a ray never meets
+  // the ground: dragging the top half of a lamp moved nothing at all. The sample
+  // is taken from the nearest pixel that does meet the ground, so the hand
+  // movement still moves the piece, a little compressed rather than not at all.
+  const groundSample = (bridgeNow, clientX, clientY) => {
+    const box = rect();
+    const lowest = box.top + box.height * 0.94;
+    const horizonGuard = box.top + box.height * 0.58;
+    const y = clientY < horizonGuard ? horizonGuard : Math.min(clientY, lowest);
+    const n = ndc(clientX, y);
+    const g = bridgeNow.groundAt ? bridgeNow.groundAt(n.x, n.y) : null;
+    return g ? { x: g.x, z: g.z, clamped: y !== clientY } : null;
+  };
+
   let fingers = new Map();     // pointerId -> {x, y}
   let mode = null;             // 'piece' | 'pinch' | 'idle' | null
   let start = null;            // first finger's down point
@@ -165,15 +179,24 @@ export function attachSceneGestures(app) {
       moved = false;
       // The whole rule: a piece is already chosen, so this finger moves it.
       const sel = bridge().selected ? bridge().selected() : -1;
+      // The decision is made here, on touch-down, and never halfway through a
+      // drag: a finger that lands on the piece being held moves it, a finger that
+      // lands on the ground turns the camera. A drag on empty ground moving the
+      // piece somewhere nobody pointed at is how a person loses their work.
+      const onThePiece = sel >= 0 && (() => {
+        const b = bridge();
+        if (!b.pickTest) return true;
+        const p = ndc(event.clientX, event.clientY);
+        return b.pickTest(p.x, p.y) === sel + 1;
+      })();
       // While the simulation runs the scene belongs to the engine: a finger on a
       // piece is not a drag, and a tool that cannot act must not pretend to.
-      if (sel >= 0 && !app.playing) {
+      if (sel >= 0 && onThePiece && !app.playing) {
         mode = 'piece';
         const at = selectedCssPoint();
         grab = at ? { dx: at.x - event.clientX, dy: at.y - event.clientY } : { dx: 0, dy: 0 };
         const b = bridge();
-        const g0 = b.groundAt ? b.groundAt(ndc(event.clientX, event.clientY).x,
-                                           ndc(event.clientX, event.clientY).y) : null;
+        const g0 = groundSample(b, event.clientX, event.clientY);
         const piece = b.piece ? b.piece(sel) : null;
         drag = (g0 && piece)
           ? { g0, x0: Number(piece.x), z0: Number(piece.z), turn: Number(piece.turn), scale: Number(piece.scale), index: sel }
@@ -254,8 +277,7 @@ export function attachSceneGestures(app) {
       // No pick, and no jumping to the finger: the piece moves by how far the
       // ground point under the finger has travelled since the drag started.
       const b = bridge();
-      const p = ndc(event.clientX, event.clientY);
-      const g1 = b.groundAt ? b.groundAt(p.x, p.y) : null;
+      const g1 = groundSample(b, event.clientX, event.clientY);
       if (g1) {
         const x = drag.x0 + (g1.x - drag.g0.x);
         const z = drag.z0 + (g1.z - drag.g0.z);
@@ -269,18 +291,16 @@ export function attachSceneGestures(app) {
       return;
     }
 
-    // mode 'idle': one finger on empty ground moves the camera. This is the
-    // gesture a person tries before any button, and until now it did nothing at
-    // all. It is the same anchored pan two fingers use: the ground under the
-    // finger travels with the finger, so the world sticks to the hand.
+    // mode 'idle': one finger on the scene turns the camera. This is the gesture a
+    // person tries before any button. Horizontal drag yaws, vertical drag pitches,
+    // and the pitch stops well short of straight down so the horizon never leaves
+    // the frame. The engine's own look is 0.0022 rad per pixel, which is a mouse's
+    // figure; the gain here is what makes the same drag feel like a phone.
     if (mode === 'idle' && moved) {
       const b = bridge();
-      if (b.panNdc) {
-        const was = ndc(prev.x, prev.y);
-        const now = ndc(event.clientX, event.clientY);
-        b.panNdc(was.x, was.y, now.x - was.x, now.y - was.y);
-        debug('pan ' + (event.clientX - prev.x).toFixed(0) + ',' + (event.clientY - prev.y).toFixed(0));
-      }
+      const gain = 1.7;
+      if (b.inputLook) b.inputLook((event.clientX - prev.x) * gain, (event.clientY - prev.y) * gain);
+      debug('look ' + (event.clientX - prev.x).toFixed(0) + ',' + (event.clientY - prev.y).toFixed(0));
       if (app.refresh) app.refresh();
       event.preventDefault();
       return;
