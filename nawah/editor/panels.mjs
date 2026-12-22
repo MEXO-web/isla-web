@@ -288,9 +288,12 @@ export function renderInspector(ctx) {
           : (min !== null && parsed < min) ? `the smallest value is ${min}`
             : (max !== null && parsed > max) ? `the largest value is ${max}` : null;
         if (bad) { input.value = fmt(value, 3); ctx.toast(`${label}: ${bad}`, 'error'); return; }
+        delete input.dataset.dirty;
         onCommit(parsed);
       },
       onkeydown: (event) => { if (event.key === 'Enter') input.blur(); },
+      oninput: () => { input.dataset.dirty = '1'; },
+      onblur: () => { delete input.dataset.dirty; },
     });
     return el('label', { class: 'field' }, [
       el('span', { class: 'field-label', text: label }), input, el('span', { class: 'field-unit', text: unit }),
@@ -313,7 +316,17 @@ export function renderInspector(ctx) {
     ]);
   }
 
+  // A refresh rebuilds this panel, which takes every field out of the document. If
+  // that happens while a number is half typed, the typing is gone and the phone's
+  // keyboard closes with it. So: a field that has been changed and not committed
+  // holds the repaint off, and any other focused field is put back with its caret.
+  let paintHeld = false;
+  const fieldOf = (node) => (node && root.contains(node) && (node.tagName === 'INPUT' || node.tagName === 'TEXTAREA')) ? node : null;
+
   function paint() {
+    const editing = fieldOf(document.activeElement);
+    if (editing && editing.dataset.dirty === '1') { paintHeld = true; return; }
+    const keep = editing ? { label: editing.getAttribute('aria-label'), start: editing.selectionStart, end: editing.selectionEnd } : null;
     root.textContent = '';
     const selection = ctx.selection();
     if (!selection.has) {
@@ -371,7 +384,9 @@ export function renderInspector(ctx) {
     const nameInput = el('input', {
       class: 'name-input', type: 'text', value: ctx.pieceName(index), 'aria-label': 'Piece name',
       title: 'الاسم الظاهر في قائمة العناصر. المحرك يسمّي القطعة بملفها، فهذا الاسم هنا فقط.',
-      onchange: () => ctx.renamePiece(index, nameInput.value),
+      onchange: () => { delete nameInput.dataset.dirty; ctx.renamePiece(index, nameInput.value); },
+      oninput: () => { nameInput.dataset.dirty = '1'; },
+      onblur: () => { delete nameInput.dataset.dirty; },
     });
     root.appendChild(el('div', { class: 'insp-head' }, [
       el('span', { class: 'ic-wrap', html: icon('mesh', { size: 15 }) }),
@@ -449,8 +464,18 @@ export function renderInspector(ctx) {
     root.appendChild(el('div', { class: 'add-component' }, [
       el('button', { class: 'btn wide', text: '+ إضافة مكوّن', onclick: (event) => ctx.openMenuAt('Component', event.currentTarget) }),
     ]));
+  
+    // Put the field the person was in back where it was, with the caret where it
+    // was, so a refresh from the engine is invisible to someone mid-edit.
+    if (keep && keep.label) {
+      const again = [...root.querySelectorAll('input,textarea')].find((node) => node.getAttribute('aria-label') === keep.label);
+      if (again) {
+        again.focus({ preventScroll: true });
+        try { again.setSelectionRange(keep.start, keep.end); } catch (error) { /* not a text field */ }
+      }
+    }
+    if (paintHeld) paintHeld = false;
   }
-
   paint();
   ctx.on('change', paint);
   return root;
