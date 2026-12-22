@@ -430,6 +430,19 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
   .nawah-editor .menu-root { min-height: 44px; }
   .nawah-editor .tb-badge { font-size: 9px; }
 
+  /* The tabs and the toolbar are not at the top on a phone: they are in the
+     drawer (placeTopChrome moves them), laid out as a list a thumb can hit. */
+  .nawah-editor .top-chrome.in-drawer { display: flex; flex-direction: column; gap: 6px; padding: 0 0 6px; }
+  .nawah-editor .top-chrome.in-drawer .toolbar {
+    display: flex; flex-wrap: wrap; height: auto; overflow: visible; padding: 0; gap: 6px;
+    background: transparent; border: 0;
+  }
+  .nawah-editor .top-chrome.in-drawer .tb-btn { height: 44px; min-width: 44px; }
+  .nawah-editor .top-chrome.in-drawer .phone-tabs {
+    display: flex; flex-direction: column; gap: 6px; padding: 0; background: transparent; border: 0;
+  }
+  .nawah-editor .top-chrome.in-drawer .phone-tab { width: 100%; min-height: 44px; text-align: right; padding: 0 12px; }
+
   /* the panel tabs, and one panel filling what is left */
   .nawah-editor .phone-tabs {
     display: flex; gap: 4px; overflow-x: auto; padding: 6px; background: var(--ed-panel-2);

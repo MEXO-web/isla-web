@@ -831,6 +831,7 @@ export class EditorApp {
   }
 
   rebuildDock() {
+    if (this.placeTopChrome) this.placeTopChrome();
     if (!this.dockHost) return;
     this.resetPanelListeners();
     if (this.isPhone()) {
@@ -934,6 +935,23 @@ export class EditorApp {
   gameOpen() { return isOpen(this.layout, 'game'); }
 
   isPhone() { return this.phone; }
+
+  // On a phone the tab strip and the toolbar live in the side drawer: two rows
+  // of chrome at the top of a 390 px screen is most of the scene gone. Nothing
+  // is dropped - the same buttons, in the drawer, one thumb away.
+  placeTopChrome() {
+    const bar = this.workspace && this.workspace.querySelector('.menubar');
+    if (!bar || !this.topChrome) return;
+    if (this.isPhone()) {
+      if (this.topChrome.parentElement !== bar) bar.prepend(this.topChrome);
+      this.topChrome.classList.add('in-drawer');
+    } else if (this.topChrome.parentElement !== this.workspace) {
+      this.topChrome.classList.remove('in-drawer');
+      this.workspace.insertBefore(this.topChrome, this.dockHost || null);
+    } else {
+      this.topChrome.classList.remove('in-drawer');
+    }
+  }
 
   setPhonePanel(panel) {
     this.phonePanel = panel;
@@ -1711,7 +1729,11 @@ export class EditorApp {
         class: 'phone-tab', 'data-panel': panel, role: 'tab', text: label,
         onclick: () => this.setPhonePanel(panel),
       })));
-      this.workspace.append(buildTitleBar(this), menuBar, toolbar, this.phoneTabs, this.dockHost, status);
+      // The tabs and the toolbar are one block, so a phone can hand the whole
+      // block to the drawer and give the scene the top of the screen back.
+      this.topChrome = el('div', { class: 'top-chrome' }, [toolbar, this.phoneTabs]);
+      this.workspace.append(buildTitleBar(this), menuBar, this.topChrome, this.dockHost, status);
+      this.placeTopChrome();
       this.installKeyboard();
       this.installStatsLoop();
       this.rebuildDock();
