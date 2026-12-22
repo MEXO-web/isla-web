@@ -81,6 +81,11 @@ export function createBridge(getModule) {
     pieceCount() { return has('NawahPieceCount') ? num('NawahPieceCount') : 0; },
     piece(index) {
       if (!has('NawahPiecePath')) return null;
+      // An index with nothing behind it is not a piece standing at the origin:
+      // the engine answers with an empty path, and reporting x 0.00 z 0.00 for it
+      // is what made a stale selection look like a piece dropped on the origin.
+      const piecePath = str('NawahPiecePath', index);
+      if (!piecePath) return null;
       return {
         index,
         path: str('NawahPiecePath', index),
