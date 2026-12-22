@@ -449,8 +449,6 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
   .nawah-editor .top-chrome.in-drawer .phone-tab { width: 100%; min-height: 44px; text-align: right; padding: 0 12px; }
 
   /* the panel tabs, and one panel filling what is left */
-  .nawah-editor .top-chrome:not(.in-drawer) > .toolbar,
-  .nawah-editor .top-chrome:not(.in-drawer) > .phone-tabs { display: none; }
   .nawah-editor .phone-tabs {
     display: flex; gap: 4px; overflow-x: auto; padding: 6px; background: var(--ed-panel-2);
     border-bottom: 1px solid var(--ed-line); flex: 0 0 auto;
@@ -476,3 +474,10 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
   .nawah-editor .statusbar { display: none; }
   .nawah-editor .panel-body { padding: 8px; }
 }
+
+/* The phone's chrome (toolbar and tab strip) belongs to the screen, not to the
+   drawer: when the drawer is open it covers them, and a chrome that draws over
+   the drawer is a drawer you cannot use. The UI agent's tree keeps dropping this
+   rule, so it lives here and gets re-added after every merge. */
+.nawah-editor .top-chrome:not(.in-drawer) > .toolbar,
+.nawah-editor .top-chrome:not(.in-drawer) > .phone-tabs { display: none; }

@@ -422,10 +422,20 @@ export function showToast(host, message, kind = 'info') {
   setTimeout(() => { node.classList.add('gone'); setTimeout(() => node.remove(), 300); }, kind === 'error' ? 6000 : 3200);
 }
 
-export function openModal(app, { title, body, actions = [], wide = false }) {
+export function openModal(app, { title, body, actions = [], wide = false, onClose = null }) {
   const backdrop = el('div', { class: 'modal-backdrop' });
   const dialog = el('div', { class: `modal${wide ? ' wide' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title });
-  const close = () => { backdrop.remove(); document.removeEventListener('keydown', onKey); };
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    backdrop.remove();
+    document.removeEventListener('keydown', onKey);
+    // Every way out of a modal runs this: the ✕, Escape, a tap on the backdrop,
+    // an action button. A caller that needs to know it closed - the tour marks
+    // itself seen - hears about all of them, not only the buttons.
+    if (onClose) { try { onClose(); } catch (error) { /* the caller's problem, not the modal's */ } }
+  };
   const onKey = (event) => { if (event.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
 

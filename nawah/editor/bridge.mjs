@@ -86,6 +86,7 @@ export function createBridge(getModule) {
         path: str('NawahPiecePath', index),
         mode: has('NawahPieceMode') ? str('NawahPieceMode', index) : 'solid',
         x: has('NawahPieceX') ? num('NawahPieceX', index) : 0,
+        y: has('NawahPieceY') ? num('NawahPieceY', index) : 0,
         z: has('NawahPieceZ') ? num('NawahPieceZ', index) : 0,
         turn: has('NawahPieceTurn') ? num('NawahPieceTurn', index) : 0,
         scale: has('NawahPieceScale') ? num('NawahPieceScale', index) : 1,
@@ -132,6 +133,17 @@ export function createBridge(getModule) {
     setTransform(index, x, z, turn, scale) {
       return has('NawahSetPieceTransform') ? num('NawahSetPieceTransform', index, x, z, turn, scale) : 0;
     },
+    // A piece has a height now that physics can drop one. The whole transform
+    // goes through the taller call when the engine has it, and the old call
+    // stays as the fallback so an older build still works.
+    setTransformAt(index, x, y, z, turn, scale) {
+      if (has('NawahSetPieceTransformAt')) return num('NawahSetPieceTransformAt', index, x, y, z, turn, scale);
+      return this.setTransform(index, x, z, turn, scale);
+    },
+    setPieceY(index, y) {
+      return has('NawahSetPieceY') ? num('NawahSetPieceY', index, y) : 0;
+    },
+    pieceY(index) { return has('NawahPieceY') ? num('NawahPieceY', index) : 0; },
     nudge(dx, dz) { return has('NawahNudge') ? num('NawahNudge', dx, dz) : 0; },
     turn(degrees) { return has('NawahTurn') ? num('NawahTurn', degrees) : 0; },
     snapSelected() { return has('NawahSnapSelected') ? num('NawahSnapSelected') : 0; },
@@ -177,6 +189,32 @@ export function createBridge(getModule) {
     },
     pieceParent(index) { return has('NawahPieceParent') ? num('NawahPieceParent', index) : -1; },
     recenter() { if (has('NawahInputRecenter')) num('NawahInputRecenter'); },
+    // ---- scene gestures ---------------------------------------------------
+    // Picking and dragging are the engine's own: NawahPickAt casts a ray from
+    // the camera through a normalised device point, NawahDragTo moves the
+    // selected piece to the ground under one. Both go through ccall, because a
+    // raw export call with a float argument is what gave "no piece named".
+    pickAt(ndcX, ndcY) { return has('NawahPickAt') ? num('NawahPickAt', ndcX, ndcY) : 0; },
+    dragTo(ndcX, ndcY) { return has('NawahDragTo') ? num('NawahDragTo', ndcX, ndcY) : 0; },
+    // Where the selection is on screen, in canvas pixels. The gesture layer
+    // keeps the grab offset from this, so a dragged piece does not jump its
+    // centre to the finger on the first move.
+    // NawahSelectedScreen takes no arguments and answers 1 when the selection is
+    // on screen. Calling it with the buffer and a count - which is what this did
+    // - made the whole thing read as "not visible", and a dragged piece then had
+    // no grab offset and jumped to the finger.
+    selectedScreen() {
+      if (!has('NawahSelectedScreenBuffer') || !has('NawahSelectedScreen')) return null;
+      const m = module();
+      if (!m || !m.HEAPF64) return null;
+      const ptr = num('NawahSelectedScreenBuffer');
+      if (!ptr) return null;
+      const visible = num('NawahSelectedScreen') > 0;
+      const base = ptr >> 3;
+      return { x: m.HEAPF64[base], y: m.HEAPF64[base + 1], onScreen: m.HEAPF64[base + 2] > 0, visible };
+    },
+    inputLook(dx, dy) { if (has('NawahInputLook')) num('NawahInputLook', dx, dy); },
+    inputMove(forward, right, up, sprint) { if (has('NawahInputMove')) num('NawahInputMove', forward, right, up, sprint ? 1 : 0); },
 
     // ---- the project file ------------------------------------------------
     streetName() { return has('NawahStreetName') ? str('NawahStreetName') : ''; },

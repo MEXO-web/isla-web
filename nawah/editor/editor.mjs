@@ -13,6 +13,7 @@ import {
 } from './layout.mjs';
 import { createStore, KEYS, pickStorage } from './store.mjs';
 import { createBridge, waitForApply } from './bridge.mjs';
+import { attachSceneGestures } from './gestures.mjs';
 import { icon } from './icons.mjs';
 import {
   el, renderHierarchy, renderInspector, renderProject, renderConsole, renderProfiler,
@@ -279,6 +280,8 @@ export class EditorApp {
       pieceName: (index) => app.pieceName(index),
       renamePiece: (index, name) => app.renamePiece(index, name),
       setTransform: (index, x, z, turn, scale) => app.setTransform(index, x, z, turn, scale),
+      setPieceY: (index, y) => app.setPieceY(index, y),
+      pieceY: (index) => app.pieceY(index),
       snapSelected: () => app.snapSelected(),
       setMode: (index, mode) => app.setMode(index, mode),
       createEmpty: () => app.createEmpty(),
@@ -348,7 +351,7 @@ export class EditorApp {
   // ---- pieces and mutation ------------------------------------------------
 
   snapshot() {
-    return this.pieces().map((p) => ({ path: p.path, x: p.x, z: p.z, turn: p.turn, scale: p.scale, mode: p.mode }));
+    return this.pieces().map((p) => ({ path: p.path, x: p.x, y: p.y || 0, z: p.z, turn: p.turn, scale: p.scale, mode: p.mode }));
   }
 
   pushHistory() {
@@ -508,6 +511,20 @@ export class EditorApp {
     this.markDirty();
   }
 
+  // The height of a piece, on its own. A piece that fell rests at one, and the
+  // inspector edits it without disturbing X, Z, turn or scale.
+  async setPieceY(index, y) {
+    const before = this.snapshot();
+    if (!this.bridge.setPieceY(index, y)) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
+    await this.afterChange(before, { select: index });
+    this.markDirty();
+  }
+
+  pieceY(index) {
+    const piece = this.piece(index);
+    return piece && typeof piece.y === 'number' ? piece.y : 0;
+  }
+
   async snapSelected() {
     if (!this.selection().has) { this.toast('اختر قطعة أولاً', 'error'); return; }
     const before = this.bridge.applied();
@@ -646,11 +663,19 @@ export class EditorApp {
       this.bridge.placeAtId(piece.path, piece.x, piece.z, piece.turn, piece.scale, piece.mode, last);
     }
     const deadline = this.now() + 15000;
+    let landed = false;
     while (this.now() < deadline) {
-      if (this.bridge.appliedId(last)) return;
+      if (this.bridge.appliedId(last)) { landed = true; break; }
       await new Promise((resolve) => setTimeout(resolve, 40));
     }
-    this.log('a piece did not land while loading the street', 'warning', 'project');
+    if (!landed) this.log('a piece did not land while loading the street', 'warning', 'project');
+    // A piece that fell rests at a height, and the save carries it. Placement
+    // puts everything on the ground, so the height is applied after it lands.
+    const first = this.pieceCount() - list.length;
+    for (let i = 0; i < list.length; i += 1) {
+      const y = Number(list[i].y) || 0;
+      if (y !== 0) this.bridge.setPieceY(first + i, y);
+    }
   }
 
   async restore(snapshot) {
@@ -1081,11 +1106,11 @@ export class EditorApp {
     if (!kinds || kinds.length < 2) return [];
     const pathOf = (i) => (kinds[i] && kinds[i].path) || '';
     const street = [
-      { path: pathOf(0), x: 0, z: 8, turn: 0, scale: 1, mode: 'solid' },
-      { path: pathOf(0), x: 0, z: 28, turn: 0, scale: 1, mode: 'solid' },
-      { path: pathOf(1), x: 5.5, z: 8, turn: 0, scale: 1, mode: 'solid' },
+      { path: pathOf(0), x: 0, y: 0, z: 8, turn: 0, scale: 1, mode: 'solid' },
+      { path: pathOf(0), x: 0, y: 0, z: 28, turn: 0, scale: 1, mode: 'solid' },
+      { path: pathOf(1), x: 5.5, y: 0, z: 8, turn: 0, scale: 1, mode: 'solid' },
     ];
-    if (kinds.length > 5) street.push({ path: pathOf(5), x: -6, z: 18, turn: 0, scale: 1, mode: 'solid' });
+    if (kinds.length > 5) street.push({ path: pathOf(5), x: -6, y: 0, z: 18, turn: 0, scale: 1, mode: 'solid' });
     return street.filter((piece) => piece.path);
   }
 
@@ -1118,7 +1143,8 @@ export class EditorApp {
       this.writeProjectStore(saved);
     }
     this.log(`created project ${name} (${settings.template}, ${settings.units}, ${settings.renderer})`, 'info', 'project');
-    this.welcomeTour();
+    // No tour here. A person who pressed "أنشئ مشروعًا" wants to see the street
+    // they just made, not a slideshow over it.
   }
 
   openProjectDialog() {
@@ -1590,6 +1616,9 @@ export class EditorApp {
     this.toastHost = el('div', { class: 'toast-host' });
     this.root.append(this.splash, this.launcher, this.workspace, this.modalHost, this.toastHost);
     this.canvas = document.getElementById('canvas');
+    // The scene's touch model lives in one place: one finger on a piece moves
+    // it, one finger on the ground pans, two fingers pan and zoom.
+    this.gestures = attachSceneGestures(this);
 
     // The engine's own lines: stderr from the C++ arrives here, and so does a
     // page error. That is what makes the console panel show the engine talking
@@ -1655,6 +1684,11 @@ export class EditorApp {
 
   showLauncher() {
     this.launcher.hidden = false;
+    this.pendingTour = !(this.prefsStore.read({}) || {}).tourSeen;
+    if (this.pendingTour) {
+      this.pendingTour = false;
+      setTimeout(() => this.welcomeTour(), 400);
+    }
     this.launcher.textContent = '';
     const recent = (this.recentStore.read([]) || []).slice(0, 5);
     const stats = this.lastStats;
@@ -1704,7 +1738,12 @@ export class EditorApp {
     this.createProject(name, { template: '3D', units: UNITS[0], renderer: 'WebGL2' });
   }
 
+  // Shown once, ever, and at the launcher rather than over a scene: the first
+  // visit is the only time a person needs it. tourSeen is written when the tour
+  // closes by any route - تخط, تم, the ✕, Escape or a tap outside it.
   welcomeTour() {
+    const prefs = this.prefsStore.read({}) || {};
+    if (prefs.tourSeen) return false;
     const steps = [
       ['المشهد', 'لوحة المشهد هي العالم الذي تعدّله. اسحب للنظر، ومرّر للتحرك، واضغط على قطعة لتحديدها.'],
       ['العناصر', 'كل قطعة تضعها تظهر في قائمة العناصر على اليسار، وفوقها عُقد ملف المشهد نفسه.'],
@@ -1735,7 +1774,8 @@ export class EditorApp {
       );
     };
     paint();
-    openModal(this, { title: 'مرحبًا بك في المحرر', body: [body] });
+    openModal(this, { title: 'مرحبًا بك في المحرر', body: [body], onClose: () => this.markTourSeen() });
+    return true;
   }
 
   markTourSeen() {

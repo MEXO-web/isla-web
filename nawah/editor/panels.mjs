@@ -310,6 +310,12 @@ export function renderInspector(ctx) {
     root.appendChild(card('Transform', 'transform', [
       el('div', { class: 'vec' }, [
         numberField('Position X', piece.x, { step: 0.5, onCommit: (v) => ctx.setTransform(index, v, piece.z, piece.turn, piece.scale) }),
+        // A piece has a height: a physical one falls and rests, and this is
+        // where the height it rests at can be read and typed.
+        numberField('Position Y', ctx.pieceY ? ctx.pieceY(index) : (piece.y || 0), {
+          step: 0.25, title: 'الارتفاع عن الأرض',
+          onCommit: (v) => (ctx.setPieceY ? ctx.setPieceY(index, v) : ctx.setTransform(index, piece.x, piece.z, piece.turn, piece.scale)),
+        }),
         numberField('Position Z', piece.z, { step: 0.5, onCommit: (v) => ctx.setTransform(index, piece.x, v, piece.turn, piece.scale) }),
         numberField('Rotation Y', piece.turn, {
           step: ctx.angleStep(), unit: '°',
