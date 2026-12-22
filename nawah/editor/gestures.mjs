@@ -158,12 +158,24 @@ export function attachSceneGestures(app) {
       const cy = (a.y + b.y) / 2;
       if (pinch) {
         const b0 = bridge();
-        b0.inputLook((cx - pinch.cx) * 0.9, (cy - pinch.cy) * 0.9);
-        // A pinch is a dolly: one step for the change in span, then stop, so the
-        // scene does not keep sliding after the fingers lift.
-        const span = distance - pinch.distance;
-        if (Math.abs(span) > 1) { b0.inputMove(Math.max(-1, Math.min(1, span * 0.02)), 0, 0, 0); stopWalk(); }
-        debug('pinch dolly');
+        const mid = ndc(cx, cy);
+        // Pan first, then zoom, both about the midpoint. Panning takes the ground
+        // point that was under the old midpoint to the new one; zooming then keeps
+        // whatever is under the midpoint on the midpoint. The order matters: the
+        // zoom reads the ground under the midpoint after the pan has moved it.
+        if ((cx !== pinch.cx || cy !== pinch.cy) && b0.panNdc) {
+          const was = ndc(pinch.cx, pinch.cy);
+          b0.panNdc(was.x, was.y, mid.x - was.x, mid.y - was.y);
+        }
+        // The span ratio is the zoom, so the same fingers always give the same
+        // zoom however fast the frames are. A single event that changes the span
+        // a lot is split, so the camera cannot jump past the anchor in one step.
+        if (pinch.distance > 1 && Math.abs(distance - pinch.distance) > 0.5 && b0.zoomAt) {
+          let factor = distance / pinch.distance;
+          factor = Math.max(0.5, Math.min(2, factor));
+          b0.zoomAt(mid.x, mid.y, factor);
+        }
+        debug('pinch ' + distance.toFixed(0));
       }
       pinch = { distance, cx, cy };
       event.preventDefault();

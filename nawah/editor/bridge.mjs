@@ -239,6 +239,11 @@ export function createBridge(getModule) {
       const base = ptr >> 3;
       return { x: m.HEAPF64[base], y: m.HEAPF64[base + 1], onScreen: m.HEAPF64[base + 2] > 0, visible };
     },
+    // The camera moves about what the hand is holding, not about the screen: a
+    // zoom keeps the ground point under one pixel on that pixel, and a pan takes
+    // that point with the fingers. Both are in normalised device coordinates.
+    zoomAt(ndcX, ndcY, factor) { return has('NawahZoomAt') ? num('NawahZoomAt', ndcX, ndcY, factor) : 0; },
+    panNdc(ndcX, ndcY, dxNdc, dyNdc) { return has('NawahPanNdc') ? num('NawahPanNdc', ndcX, ndcY, dxNdc, dyNdc) : 0; },
     inputLook(dx, dy) { if (has('NawahInputLook')) num('NawahInputLook', dx, dy); },
     inputMove(forward, right, up, sprint) { if (has('NawahInputMove')) num('NawahInputMove', forward, right, up, sprint ? 1 : 0); },
 
