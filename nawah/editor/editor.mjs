@@ -633,13 +633,29 @@ export class EditorApp {
     await this.paste();
   }
 
-  async restore(snapshot) {
-    const before = this.bridge.applied();
-    this.bridge.clearPieces();
-    for (const piece of snapshot) {
-      this.bridge.placeAt(piece.path, piece.x, piece.z, piece.turn, piece.scale, piece.mode);
+  // Place a street and wait until the last piece of it has landed. Waiting for
+  // the shared applied counter returns after the first piece, which is how a
+  // three-piece street came back as one row in the tree.
+  async placeAll(pieces) {
+    const list = pieces || [];
+    if (list.length === 0) return;
+    let last = 0;
+    for (const piece of list) {
+      this.placeSerial = (this.placeSerial || 0) + 1;
+      last = this.placeSerial;
+      this.bridge.placeAtId(piece.path, piece.x, piece.z, piece.turn, piece.scale, piece.mode, last);
     }
-    await waitForApply(this.bridge, before, { timeoutMs: 8000 });
+    const deadline = this.now() + 15000;
+    while (this.now() < deadline) {
+      if (this.bridge.appliedId(last)) return;
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    }
+    this.log('a piece did not land while loading the street', 'warning', 'project');
+  }
+
+  async restore(snapshot) {
+    this.bridge.clearPieces();
+    await this.placeAll(snapshot);
     this.selectionIndex = -1;
     this.selectionSet.clear();
     this.markDirty();
@@ -1057,12 +1073,8 @@ export class EditorApp {
     if (project.schemaVersion !== 2) { this.upgradeRequired(project); return; }
     this.project = { name: project.name, path: `browser://projects/${name}.nawah.json`, schemaVersion: project.schemaVersion, pieces: project.pieces || [] };
     this.rememberRecent(name);
-    const before = this.bridge.applied();
     this.bridge.clearPieces();
-    for (const piece of project.pieces || []) {
-      this.bridge.placeAt(piece.path, piece.x, piece.z, piece.turn, piece.scale, piece.mode);
-    }
-    await waitForApply(this.bridge, before, { timeoutMs: 10000 });
+    await this.placeAll(project.pieces || []);
     this.selectionIndex = -1;
     this.dirty = false;
     this.undoStack.length = 0;
@@ -1073,7 +1085,17 @@ export class EditorApp {
   }
 
   saveScene() {
-    if (!this.project.name) return this.saveSceneAs();
+    if (!this.project.name) {
+      // No project open is not a reason to save nothing. A person who places
+      // three pieces and presses Ctrl+S expects them to be somewhere when they
+      // come back, so the scene becomes the first free street and is saved
+      // under that name - and it says which name, out loud.
+      const store = this.readProjectStore();
+      let n = 1;
+      while (store.byName[`شارع ${n}`]) n += 1;
+      this.project.name = `شارع ${n}`;
+      this.log(`no project was open: saving this scene as ${this.project.name}`, 'info', 'project');
+    }
     const store = this.readProjectStore();
     const pieces = this.snapshot();
     store.byName[this.project.name] = {
@@ -1091,6 +1113,7 @@ export class EditorApp {
   }
 
   saveSceneAs() {
+    if (!this.getModule()) { this.toast('The engine is still loading', 'error'); return; }
     const name = el('input', { class: 'text', value: this.project.name ? `${this.project.name}-copy` : 'street', 'aria-label': 'Save as' });
     openModal(this, {
       title: 'Save Scene As', body: [el('div', { class: 'form-row' }, [el('label', { text: 'Name' }), name])],
@@ -1107,8 +1130,17 @@ export class EditorApp {
   }
 
   saveAll() {
+    const before = this.dirty;
+    const name = this.project.name;
     this.saveScene();
-    this.toast('Everything saved', 'info');
+    // Only claim it if it happened: a save that failed writes an error line and
+    // says so, and "Everything saved" over a failed write is a lie the person
+    // finds out about when their work is gone.
+    if (this.dirty || (!name && !this.project.name)) {
+      this.toast('Nothing was saved: the project store refused the write', 'error');
+      return;
+    }
+    this.toast(before ? 'Everything saved' : 'Everything is already saved', 'info');
   }
 
   newScene() {

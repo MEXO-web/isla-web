@@ -153,7 +153,17 @@ export function createBridge(getModule) {
                [path, x, z, turn, scale, mode || 'solid'])
         : 0;
     },
-    applied() { return has('NawahApplied') ? num('NawahApplied') : 0; },
+    applied() { return has('NawahApplied') ? num('NawahApplied') : 0; }
+    // Place one piece and know when THIS piece landed. The applied counter moves
+    // when anything lands, so a load that waits on it moves on after the first
+    // piece and paints a tree of one row over three pieces.
+    placeAtId(path, x, z, turn, scale, mode, id) {
+      return has('NawahPlaceAtId')
+        ? call('NawahPlaceAtId', 'number', ['string', 'number', 'number', 'number', 'number', 'string', 'number'],
+               [path, x, z, turn, scale, mode || 'solid', id])
+        : this.placeAt(path, x, z, turn, scale, mode);
+    },
+    appliedId(id) { return has('NawahAppliedId') ? num('NawahAppliedId', id) : 0; },
     placeResult() { return has('NawahPlaceResult') ? num('NawahPlaceResult') : 0; },
     placeError() { return has('NawahPlaceError') ? str('NawahPlaceError') : ''; },
     clearPieces() { if (has('NawahClearPieces')) num('NawahClearPieces'); },

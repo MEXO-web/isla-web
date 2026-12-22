@@ -58,7 +58,14 @@ export function buildCommands() {
     {
       id: 'file.saveScene', label: 'Save Scene', menu: ['File'], section: '3.1',
       icon: 'save', shortcut: 'Ctrl+S', group: 'scene',
-      enabled: (ctx) => (ctx.dirty() ? true : 'Nothing to save: the scene is unchanged'),
+      // Pieces on screen are something to save, even with no project open: the
+      // save creates one. The old rule asked only whether the scene was dirty,
+      // which is false before the first save of a scene nobody has named, so the
+      // command was greyed with "unchanged" over three placed pieces and Ctrl+S
+      // saved nothing.
+      enabled: (ctx) => (ctx.dirty() || ctx.pieceCount() > 0
+        ? true
+        : 'Nothing to save: no pieces placed yet'),
       run: (ctx) => ctx.saveScene(),
     },
     {
@@ -70,14 +77,25 @@ export function buildCommands() {
     {
       id: 'file.saveAll', label: 'Save All', menu: ['File'], section: '3.1',
       icon: 'save-all', shortcut: 'Ctrl+Alt+S', group: 'scene',
-      enabled: (ctx) => (ctx.dirty() ? true : 'Everything is already saved'),
+      enabled: (ctx) => (ctx.dirty() || ctx.pieceCount() > 0 ? true : 'Nothing to save: no pieces placed yet'),
       run: (ctx) => ctx.saveAll(),
     },
     {
       id: 'file.importAssets', label: 'Import Assets…', menu: ['File'], section: '3.1',
       icon: 'import', group: 'assets',
-      enabled: () => true,
+      enabled: (ctx) => (ctx.hasProject() ? true : 'Open a project first: assets belong to a project'),
       run: (ctx) => ctx.importAssets(),
+    },
+    {
+      id: 'file.exportProject', label: 'Export Project…', menu: ['File'], section: '3.1',
+      icon: 'download', group: 'scene',
+      enabled: (ctx) => (ctx.pieceCount() > 0 ? true : 'Nothing to export: the street is empty'),
+      run: () => {
+        if (window.__nawahExport) { window.__nawahExport(); return; }
+        // The page owns the exporter; a command that cannot reach it says so
+        // rather than looking like it worked.
+        throw new Error('the page has no exporter loaded');
+      },
     },
     {
       id: 'file.buildSettings', label: 'Build Settings…', menu: ['File'], section: '3.1',
