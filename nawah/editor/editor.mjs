@@ -492,7 +492,7 @@ export class EditorApp {
     this.pushHistory();
     const indices = this.selectionSet.has(index) ? this.selectedIndices() : [index];
     const anchor = this.piece(index);
-    if (!anchor) { this.toast('That piece is not there any more', 'error'); return; }
+    if (!anchor) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
     const dx = x - anchor.x;
     const dz = z - anchor.z;
     const dTurn = turn - anchor.turn;
@@ -503,7 +503,7 @@ export class EditorApp {
       const targetScale = scale > 0 ? scale : piece.scale;
       if (this.bridge.setTransform(i, piece.x + dx, piece.z + dz, piece.turn + dTurn, targetScale)) moved += 1;
     }
-    if (moved === 0) { this.toast('That piece is not there any more', 'error'); return; }
+    if (moved === 0) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
     await this.afterChange(before, { select: index });
     this.markDirty();
   }
@@ -564,7 +564,7 @@ export class EditorApp {
   }
 
   async placeAsset(asset) {
-    if (!asset || !asset.url) { this.toast('That asset is not loaded in this session', 'error'); return; }
+    if (!asset || !asset.url) { this.toast('هذا الأصل غير محمّل في هذه الجلسة', 'error'); return; }
     const before = this.bridge.applied();
     this.pushHistory();
     this.bridge.placePath(asset.url);
@@ -718,7 +718,7 @@ export class EditorApp {
   }
 
   step() {
-    if (!this.paused) { this.toast('Pause first: a step is one frame from a held state', 'error'); return; }
+    if (!this.paused) { this.toast('أوقف أولاً: الخطوة إطار واحد من حالة متوقفة', 'error'); return; }
     const ok = this.bridge.stepOnce();
     if (!ok) this.toast('The engine did not take the step', 'error');
   }
@@ -880,7 +880,7 @@ export class EditorApp {
   focusSearch() {
     const input = this.dockHost.querySelector('.panel-body .search');
     if (input) { input.focus(); input.select(); }
-    else this.toast('No panel with a search field is open', 'error');
+    else this.toast('لا لوحة مفتوحة فيها حقل بحث', 'error');
   }
 
   shortcutTable() {
@@ -975,7 +975,7 @@ export class EditorApp {
 
   newProjectDialog() {
     const name = el('input', { class: 'text', value: `street-${this.listProjects().length + 1}`, 'aria-label': 'Project name' });
-    const template = el('select', { class: 'text', 'aria-label': 'Template' }, TEMPLATES.map((t) => el('option', { value: t, text: t })));
+    const template = el('select', { class: 'text', 'aria-label': 'القالب' }, TEMPLATES.map((t) => el('option', { value: t, text: t })));
     const units = el('select', { class: 'text', 'aria-label': 'Units' }, UNITS.map((u) => el('option', { value: u, text: u })));
     const renderer = el('select', { class: 'text', 'aria-label': 'Renderer backend' }, [
       el('option', { value: 'WebGL2', text: 'WebGL2 (the build\'s own target)' }),
@@ -984,11 +984,11 @@ export class EditorApp {
     const folders = el('div', { class: 'folder-list', text: 'Assets/Scenes · Assets/Models · Assets/Textures · Assets/Materials · Assets/Animations · Assets/Audio · Assets/Prefabs · Assets/UI · Scripts · Settings · Builds · Cache' });
     const body = [
       el('div', { class: 'form-row' }, [el('label', { text: 'الاسم' }), name]),
-      el('div', { class: 'form-row' }, [el('label', { text: 'Template' }), template]),
+      el('div', { class: 'form-row' }, [el('label', { text: 'القالب' }), template]),
       el('div', { class: 'form-row' }, [el('label', { text: 'Units' }), units]),
       el('div', { class: 'form-row' }, [el('label', { text: 'المُصيّر' }), renderer]),
       el('div', { class: 'form-row column' }, [el('label', { text: 'المجلدات المنشأة' }), folders]),
-      el('p', { class: 'hint', text: 'The project file lives in this browser and can be downloaded as one .nawah.json. There is no folder on a disk to choose: a page cannot write one.' }),
+      el('p', { class: 'hint', text: 'ملف المشروع يعيش في هذا المتصفح ويمكن تنزيله كملف .nawah.json واحد. لا مجلد على القرص تختاره: الصفحة لا تستطيع الكتابة عليه.' }),
     ];
     openModal(this, {
       title: 'مشروع جديد', body,
@@ -1227,7 +1227,7 @@ export class EditorApp {
 
   reimportAll() {
     this.log(`reimport: ${this.assets.length} asset(s) in this session`, 'info', 'project');
-    this.toast('Assets are re-read from the files you imported; a page cannot re-read a folder', 'info');
+    this.toast('الأصول تُقرأ من الملفات التي استوردتها؛ والصفحة لا تستطيع إعادة قراءة مجلد', 'info');
   }
 
   exitEditor() {
@@ -1255,11 +1255,11 @@ export class EditorApp {
         const next = window.prompt('Asset name', entry.name);
         if (next !== null) this.renameAsset(entry.name, next);
       }, 'The name this session knows the file by'],
-      ['Duplicate (place a copy)', !!entry.path, () => this.placeKindByLabel(entry.path || entry.name), 'Place another copy in front of the camera'],
-      ['Reimport', true, () => { this.reimportAll(); }, 'Re-read the file you imported'],
+      ['Duplicate (place a copy)', !!entry.path, () => this.placeKindByLabel(entry.path || entry.name), 'ضع نسخة أخرى أمام الكاميرا'],
+      ['Reimport', true, () => { this.reimportAll(); }, 'أعد قراءة الملف الذي استوردته'],
       ['Copy path', true, () => { this.copyText(entry.path || entry.name); }, 'Copy the asset path'],
-      ['Delete', entry.imported === true, () => this.deleteAsset(entry.name), entry.imported ? 'Remove it from this session' : 'A piece from the build cannot be deleted from the page'],
-      ['Reveal in File Manager', false, () => {}, 'A browser page cannot open a file manager'],
+      ['Delete', entry.imported === true, () => this.deleteAsset(entry.name), entry.imported ? 'Remove it from this session' : 'قطعة من البناء لا يمكن حذفها من الصفحة'],
+      ['Reveal in File Manager', false, () => {}, 'صفحة المتصفح لا تستطيع فتح مدير الملفات'],
     ];
     const menu = el('div', { class: 'menu-panel', role: 'menu', style: `left:${Math.round(rect.left)}px;top:${Math.round(rect.bottom + 2)}px` });
     for (const [label, enabled, run, reason] of items) {
@@ -1376,7 +1376,7 @@ export class EditorApp {
       body: [
         el('div', { class: 'form-row' }, [el('label', { text: 'المنصة' }), target]),
         el('div', { class: 'form-row' }, [el('label', { text: 'الإعداد' }), quality]),
-        el('p', { class: 'hint', text: 'The settings are stored. Building is not available in the web editor: the page cannot start emcc, and the Build button is disabled for that reason rather than doing nothing quietly.' }),
+        el('p', { class: 'hint', text: 'الإعدادات محفوظة. البناء غير متاح في محرر الويب: الصفحة لا تستطيع تشغيل emcc، وزر البناء معطّل لهذا السبب بدل أن لا يفعل شيئًا بصمت.' }),
       ],
       actions: [
         { label: 'Close', kind: 'ghost' },
@@ -1396,8 +1396,8 @@ export class EditorApp {
     openModal(this, {
       title: 'Project Settings',
       body: [
-        el('div', { class: 'form-row' }, [el('label', { text: 'Project' }), el('b', { text: this.project.name || '—' })]),
-        el('div', { class: 'form-row' }, [el('label', { text: 'Template' }), el('b', { text: settings.template })]),
+        el('div', { class: 'form-row' }, [el('label', { text: 'المشروع' }), el('b', { text: this.project.name || '—' })]),
+        el('div', { class: 'form-row' }, [el('label', { text: 'القالب' }), el('b', { text: settings.template })]),
         el('div', { class: 'form-row' }, [el('label', { text: 'Units' }), el('b', { text: settings.units })]),
         el('div', { class: 'form-row' }, [el('label', { text: 'المُصيّر' }), el('b', { text: settings.renderer })]),
         el('div', { class: 'form-row' }, [el('label', { text: 'مخطط الملف' }), el('b', { text: `v${this.project.schemaVersion}` })]),
@@ -1422,7 +1422,7 @@ export class EditorApp {
     });
     const table = el('table', { class: 'table' }, [
       el('thead', {}, [el('tr', {}, [
-        el('th', { text: 'المستند' }), el('th', { text: 'Command' }), el('th', { text: 'مرتبط بـ' }), el('th', { text: 'السياق' }),
+        el('th', { text: 'المستند' }), el('th', { text: 'الأمر' }), el('th', { text: 'مرتبط بـ' }), el('th', { text: 'السياق' }),
       ])]),
       el('tbody', {}, rows),
     ]);
@@ -1451,8 +1451,8 @@ export class EditorApp {
       title: `Command reference — ${this.registry.list().length} commands`, wide: true,
       body: [el('table', { class: 'table' }, [
         el('thead', {}, [el('tr', {}, [
-          el('th', { text: 'Id' }), el('th', { text: 'Command' }), el('th', { text: 'Shortcut' }),
-          el('th', { text: 'Section' }), el('th', { text: 'State' }),
+          el('th', { text: 'Id' }), el('th', { text: 'الأمر' }), el('th', { text: 'الاختصار' }),
+          el('th', { text: 'القسم' }), el('th', { text: 'الحالة' }),
         ])]),
         el('tbody', {}, rows),
       ])],
@@ -1465,9 +1465,9 @@ export class EditorApp {
       title: 'About Nawah',
       body: [
         el('p', { text: 'Nawah — a game engine written by hand: OpenGL ES 3, no engine library, no maths library.' }),
-        el('div', { class: 'kv' }, [el('span', { text: 'Build' }), el('b', { text: 'web (WebAssembly)' })]),
+        el('div', { class: 'kv' }, [el('span', { text: 'البناء' }), el('b', { text: 'web (WebAssembly)' })]),
         el('div', { class: 'kv' }, [el('span', { text: 'مواصفة الواجهة' }), el('b', { text: 'الأقسام ١–٤ و١٣، الدفعة الأولى' })]),
-        el('div', { class: 'kv' }, [el('span', { text: 'Storage' }), el('b', { text: this.persistent ? 'this browser' : 'this session only (storage blocked)' })]),
+        el('div', { class: 'kv' }, [el('span', { text: 'التخزين' }), el('b', { text: this.persistent ? 'this browser' : 'this session only (storage blocked)' })]),
       ],
       actions: [{ label: 'Close', kind: 'ghost' }],
     });
@@ -1578,7 +1578,7 @@ export class EditorApp {
         el('button', { class: 'btn primary big', text: 'مشروع جديد', onclick: () => this.newProjectDialog() }),
         el('button', { class: 'btn big', text: 'فتح مشروع', onclick: () => this.openProjectDialog() }),
         el('button', { class: 'btn big', text: 'أمثلة', onclick: () => this.openSample() }),
-        el('button', { class: 'btn big', text: 'Documentation', onclick: () => this.showCommandReference() }),
+        el('button', { class: 'btn big', text: 'التوثيق', onclick: () => this.showCommandReference() }),
       ]),
       el('div', { class: 'launcher-section' }, [
         el('h2', { text: 'المشاريع الأخيرة' }),
@@ -1593,9 +1593,9 @@ export class EditorApp {
       ]),
       el('div', { class: 'launcher-section' }, [
         el('h2', { text: 'المحرك' }),
-        el('div', { class: 'kv' }, [el('span', { text: 'Scene' }), el('b', { text: this.bridge.sceneName() || this.currentScenePath() })]),
+        el('div', { class: 'kv' }, [el('span', { text: 'المشهد' }), el('b', { text: this.bridge.sceneName() || this.currentScenePath() })]),
         el('div', { class: 'kv' }, [el('span', { text: 'المُصيّر' }), el('b', { text: 'OpenGL ES 3 / WebGL2' })]),
-        el('div', { class: 'kv' }, [el('span', { text: 'Storage' }), el('b', { text: this.persistent ? 'this browser' : 'this session only' })]),
+        el('div', { class: 'kv' }, [el('span', { text: 'التخزين' }), el('b', { text: this.persistent ? 'this browser' : 'this session only' })]),
       ]),
       el('div', { class: 'launcher-foot' }, [
         el('span', { text: this.layoutRepairs.length ? `layout repaired on load: ${this.layoutRepairs.join('; ')}` : 'layout loaded' }),
@@ -1652,7 +1652,7 @@ export class EditorApp {
     this.launcher.hidden = true;
     this.workspace.hidden = true;
     const box = el('div', { class: 'screen-state error' }, [
-      el('h2', { text: 'The project could not be opened' }),
+      el('h2', { text: 'تعذّر فتح المشروع' }),
       el('p', { class: 'mono', text: path }),
       el('pre', { class: 'mono', text: message }),
       el('div', { class: 'row-actions' }, [

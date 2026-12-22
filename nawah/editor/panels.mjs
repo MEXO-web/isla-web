@@ -56,7 +56,7 @@ function unavailableRow(reason, label, iconName = 'info') {
 export function renderHierarchy(ctx) {
   const root = el('div', { class: 'panel-body hierarchy' });
   const search = el('input', {
-    class: 'search', type: 'search', placeholder: 'Search name, model or tag  (Ctrl+F)',
+    class: 'search', type: 'search', placeholder: 'ابحث بالاسم أو الموديل أو الوسم  (Ctrl+F)',
     'aria-label': 'Search the hierarchy',
     oninput: () => { state.filter = search.value.toLowerCase(); paint(); },
   });
@@ -140,7 +140,7 @@ export function renderHierarchy(ctx) {
       if (!matches(name)) continue;
       tree.appendChild(el('div', {
         class: 'tree-row child locked', role: 'treeitem', style: 'padding-left:22px',
-        title: 'A node the scene file placed; the editor does not own it',
+        title: 'عُقدة وضعها ملف المشهد؛ المحرر لا يملكها',
       }, [
         el('span', { class: 'twisty' }),
         el('span', { class: 'ic-wrap', html: icon('mesh', { size: 14 }) }),
@@ -190,8 +190,8 @@ export function renderHierarchy(ctx) {
 
   footer.append(
     el('button', { class: 'btn', onclick: () => ctx.openMenuAt('GameObject', footer), text: '+ إنشاء' }),
-    el('button', { class: 'btn', title: 'Delete the selection (Delete)', onclick: () => ctx.execute('edit.delete'), text: 'حذف' }),
-    el('button', { class: 'btn', title: 'Select every placed piece (Ctrl+A)', onclick: () => ctx.execute('edit.selectAll'), text: 'الكل' }),
+    el('button', { class: 'btn', title: 'احذف المحدد (Delete)', onclick: () => ctx.execute('edit.delete'), text: 'حذف' }),
+    el('button', { class: 'btn', title: 'حدّد كل القطع الموضوعة (Ctrl+A)', onclick: () => ctx.execute('edit.selectAll'), text: 'الكل' }),
   );
 
   paint();
@@ -279,7 +279,7 @@ export function renderInspector(ctx) {
         el('div', { class: 'row-actions' }, [
           el('button', {
             class: `btn${ctx.pivotMode() === 'center' ? ' on' : ''}`, text: 'الدوران حول المركز',
-            title: 'Pivot mode: a rotation applies around the selection centre instead of each piece',
+            title: 'نمط المحور: الدوران يقع حول مركز التحديد بدل كل قطعة على حدة',
             onclick: () => ctx.togglePivot(),
           }),
           el('button', { class: 'btn', text: 'حذف الكل', onclick: () => ctx.deleteSelection() }),
@@ -302,7 +302,7 @@ export function renderInspector(ctx) {
     root.appendChild(el('div', { class: 'insp-head' }, [
       el('span', { class: 'ic-wrap', html: icon('mesh', { size: 15 }) }),
       nameInput,
-      el('label', { class: 'chk', title: 'Pieces are always active; ghost mode takes one out of collision' }, [
+      el('label', { class: 'chk', title: 'القطع مفعّلة دائمًا؛ والنمط الشفاف يُخرج القطعة من التصادم' }, [
         el('input', { type: 'checkbox', checked: true, disabled: true, 'aria-label': 'مفعّل' }), el('span', { text: 'مفعّل' }),
       ]),
     ]));
@@ -334,7 +334,7 @@ export function renderInspector(ctx) {
       el('div', { class: 'row-actions' }, [
         el('button', {
           class: 'btn small', text: 'اختبار الوصول',
-          title: 'Show this asset in the project panel',
+          title: 'أظهر هذا الأصل في لوحة المشروع',
           onclick: () => ctx.pingAsset(piece.path),
         }),
         el('button', {
@@ -347,7 +347,7 @@ export function renderInspector(ctx) {
       el('div', { class: 'seg', role: 'group', 'aria-label': 'Piece mode' }, ['solid', 'ghost', 'physical'].map((mode) =>
         el('button', {
           class: `seg-btn${piece.mode === mode ? ' on' : ''}`, text: mode,
-          title: mode === 'ghost' ? 'Ghost: drawn see-through and left out of collision' : mode === 'physical' ? 'Physical: the walker can push it' : 'Solid: bolted down',
+          title: mode === 'ghost' ? 'شفاف: يُرسم منظورًا ويُستبعد من التصادم' : mode === 'physical' ? 'فيزيائي: الماشي يستطيع دفعها' : 'Solid: bolted down',
           onclick: () => ctx.setMode(index, mode),
         }))),
     ]));
@@ -356,14 +356,14 @@ export function renderInspector(ctx) {
       el('div', { class: 'kv' }, [el('span', { text: 'الترتيب' }), el('b', { text: String(index + 1) })]),
       el('div', { class: 'kv' }, [el('span', { text: 'الأب' }), el('b', { text: parentLabel(ctx, index) })]),
       el('div', { class: 'kv' }, [el('span', { text: 'الوسم / الطبقة' }), el('b', { text: '—' })]),
-      unavailableRow('Tags and layers are not in the engine: nothing filters by them yet (section 6.1)', 'Tag, Layer'),
+      unavailableRow('الوسوم والطبقات ليست في المحرك: لا شيء يرشّح بها بعد (القسم ٦٫١)', 'Tag, Layer'),
     ]));
 
     root.appendChild(card('Collider', 'collider', [
       unavailableRow('Collision uses the model\'s own bounds; there is no collider to size yet (section 6.3)', 'Capsule / Box'),
     ]));
     root.appendChild(card('Appearance', 'material', [
-      unavailableRow('Colour, curves and layer masks have no engine field behind them: a .glb brings its own material and there is no curve or mask to edit', 'Colour, Curve, Layer Mask'),
+      unavailableRow('اللون والمنحنيات وأقنعة الطبقات لا يقابلها حقل في المحرك: ملف .glb يحمل مادته، ولا منحنى ولا قناع لتحريره', 'Colour, Curve, Layer Mask'),
     ]));
 
     root.appendChild(el('div', { class: 'add-component' }, [
@@ -386,7 +386,7 @@ function parentLabel(ctx, index) {
 export function renderProject(ctx) {
   const root = el('div', { class: 'panel-body project' });
   const search = el('input', {
-    class: 'search', type: 'search', placeholder: 'Search assets  (Ctrl+Shift+F)',
+    class: 'search', type: 'search', placeholder: 'ابحث في الأصول  (Ctrl+Shift+F)',
     'aria-label': 'Search the project',
     oninput: () => { filter = search.value.toLowerCase(); paint(); },
   });
@@ -507,7 +507,7 @@ export function renderConsole(ctx) {
       onclick: () => { ctx.clearLog(); paint(); },
     }),
     el('button', {
-      class: 'btn small', text: 'طيّ', title: 'Fold repeated lines into one with a count',
+      class: 'btn small', text: 'طيّ', title: 'اجمع السطور المتكررة في سطر بعدّاد',
       onclick: (event) => {
         ctx.toggleCollapse();
         event.currentTarget.classList.toggle('on', ctx.collapsed());
@@ -515,7 +515,7 @@ export function renderConsole(ctx) {
       },
     }),
     el('button', {
-      class: 'btn small', text: 'التوقف عند خطأ', title: 'Hold the run when an error is logged',
+      class: 'btn small', text: 'التوقف عند خطأ', title: 'أوقف التشغيل عند تسجيل خطأ',
       onclick: (event) => { ctx.togglePauseOnError(); event.currentTarget.classList.toggle('on', ctx.pauseOnError()); },
     }),
   );
@@ -607,7 +607,7 @@ export function renderProfiler(ctx) {
 export function renderGame(ctx) {
   const root = el('div', { class: 'panel-body gameview' });
   const canvas = el('canvas', { class: 'mirror', 'aria-label': 'Game view' });
-  const note = el('div', { class: 'view-note', text: 'Mirror of the render target — the engine draws one canvas' });
+  const note = el('div', { class: 'view-note', text: 'مرآة لهدف الرسم — المحرك يرسم لوحة واحدة' });
   root.append(canvas, note);
 
   function paint() {

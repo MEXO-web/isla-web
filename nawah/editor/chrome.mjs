@@ -36,7 +36,7 @@ export function buildTitleBar(app) {
     el('span', { class: 'title-note', text: ctx.engineReady() ? ctx.frameRateText() : 'engine loading' }),
     el('span', { class: 'divider' }),
     el('button', {
-      class: 'btn ghost small', title: 'Put the panels back the way they started',
+      class: 'btn ghost small', title: 'أعد اللوحات كما بدأت',
       text: 'ترتيب افتراضي',
       onclick: () => ctx.execute('window.resetLayout'),
     }),
@@ -291,7 +291,7 @@ function renderTabs(app, node) {
     header.appendChild(tab);
   }
   const floatBtn = el('button', {
-    class: 'tab-tool', title: 'Float this panel in its own window', html: icon('float', { size: 12 }),
+    class: 'tab-tool', title: 'افصل هذه اللوحة في نافذة خاصة', html: icon('float', { size: 12 }),
     onclick: () => app.floatPanel(node.active),
   });
   header.appendChild(el('span', { class: 'grow' }));
@@ -301,7 +301,7 @@ function renderTabs(app, node) {
   const active = node.active || node.panels[0];
   const content = app.panelContent(active);
   if (content) body.appendChild(content);
-  else body.appendChild(el('div', { class: 'hint', text: 'This panel has no content yet.' }));
+  else body.appendChild(el('div', { class: 'hint', text: 'هذه اللوحة بلا محتوى بعد.' }));
 
   // Drop target: an edge splits, the middle joins the tabs.
   const showEdge = (edge) => {
@@ -337,7 +337,7 @@ function renderFloat(app, float) {
     el('span', { class: 'tab-label', text: PANEL_TITLES[float.panel] || float.panel }),
     el('span', { class: 'grow' }),
     el('button', {
-      class: 'tab-tool', title: 'Dock this panel back into the layout', html: icon('panel', { size: 12 }),
+      class: 'tab-tool', title: 'أعد هذه اللوحة إلى التخطيط', html: icon('panel', { size: 12 }),
       onclick: () => app.dockFloating(float.panel),
     }),
     el('button', {
