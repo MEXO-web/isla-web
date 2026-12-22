@@ -63,7 +63,7 @@ export function renderHierarchy(ctx) {
   const tree = el('div', { class: 'tree', role: 'tree', 'aria-label': 'Scene hierarchy', tabindex: '-1' });
   const footer = el('div', { class: 'panel-foot' });
   root.append(search, tree, footer);
-  const state = { filter: '', dragging: null };
+  const state = { filter: '', dragging: null, additive: false };
 
   const matches = (text) => state.filter === '' || String(text).toLowerCase().includes(state.filter);
   const iconForPath = (path) => {
@@ -88,7 +88,7 @@ export function renderHierarchy(ctx) {
       role: 'treeitem', 'aria-selected': selected ? 'true' : 'false', tabindex: '0',
       style: `padding-left:${8 + depth * 14}px`, draggable: 'true',
       onclick: (event) => {
-        if (event.ctrlKey || event.metaKey) ctx.select(piece.index, { additive: true });
+        if (state.additive || event.ctrlKey || event.metaKey) ctx.select(piece.index, { additive: true });
         else if (event.shiftKey) ctx.select(piece.index, { range: true });
         else ctx.select(piece.index);
       },
@@ -245,6 +245,21 @@ export function renderHierarchy(ctx) {
   footer.append(
     el('button', { class: 'btn', onclick: () => ctx.openMenuAt('GameObject', footer), text: '+ إنشاء' }),
     el('button', { class: 'btn', title: 'احذف المحدد (Delete)', onclick: () => ctx.execute('edit.delete'), text: 'حذف' }),
+    // A phone has no ctrl key, so a tap could only ever replace the selection.
+    // This puts the tree in add-mode: every tap adds, and a tap on a row that is
+    // already in adds nothing twice because select() toggles it out.
+    el('button', {
+      class: 'btn', title: 'وضع الإضافة: كل نقرة تضيف إلى التحديد بدل أن تستبدله',
+      'aria-pressed': 'false', 'data-addmode': '1',
+      onclick: (event) => {
+        state.additive = !state.additive;
+        const b = event.currentTarget;
+        b.classList.toggle('on', state.additive);
+        b.setAttribute('aria-pressed', String(state.additive));
+        if (ctx.toast) ctx.toast(state.additive ? 'وضع الإضافة مفعّل: النقر يضيف' : 'وضع الإضافة متوقف', 'info');
+      },
+      text: 'تحديد متعدد',
+    }),
     el('button', { class: 'btn', title: 'حدّد كل القطع الموضوعة (Ctrl+A)', onclick: () => ctx.execute('edit.selectAll'), text: 'الكل' }),
   );
 
