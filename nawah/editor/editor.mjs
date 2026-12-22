@@ -1028,7 +1028,7 @@ export class EditorApp {
   }
 
   newProjectDialog() {
-    const name = el('input', { class: 'text', value: `street-${this.listProjects().length + 1}`, 'aria-label': 'اسم المشروع' });
+    const name = el('input', { class: 'text', value: `شارع-${this.listProjects().length + 1}`, 'aria-label': 'اسم المشروع' });
     const template = el('select', { class: 'text', 'aria-label': 'القالب' }, TEMPLATES.map((t) => el('option', { value: t, text: t })));
     const units = el('select', { class: 'text', 'aria-label': 'الوحدات' }, UNITS.map((u) => el('option', { value: u, text: u })));
     const renderer = el('select', { class: 'text', 'aria-label': 'واجهة التصيير' }, [
@@ -1168,7 +1168,7 @@ export class EditorApp {
 
   saveSceneAs() {
     if (!this.getModule()) { this.toast('المحرك لا يزال يُحمَّل', 'error'); return; }
-    const name = el('input', { class: 'text', value: this.project.name ? `${this.project.name}-copy` : 'street', 'aria-label': 'حفظ باسم' });
+    const name = el('input', { class: 'text', value: this.project.name ? `${this.project.name}-نسخة` : 'شارع', 'aria-label': 'حفظ باسم' });
     openModal(this, {
       title: 'حفظ المشهد باسم', body: [el('div', { class: 'form-row' }, [el('label', { text: 'الاسم' }), name])],
       actions: [
@@ -1660,7 +1660,7 @@ export class EditorApp {
   }
 
   openSample() {
-    const name = 'sample-street';
+    const name = 'شارع-نموذج';
     this.createProject(name, { template: '3D', units: UNITS[0], renderer: 'WebGL2' });
   }
 

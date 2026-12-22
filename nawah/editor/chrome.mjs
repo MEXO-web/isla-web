@@ -12,7 +12,7 @@ import { findPanel } from './layout.mjs';
 export function buildTitleBar(app) {
   const ctx = app.ctx;
   const project = ctx.project();
-  const scene = ctx.sceneName() || 'untitled scene';
+  const scene = ctx.sceneName() || 'مشهد بدون اسم';
   const dirty = ctx.dirty();
   // On a phone the menus live in a drawer, so the button that opens it is part
   // of the title bar and is rebuilt with it.
@@ -27,7 +27,7 @@ export function buildTitleBar(app) {
     el('span', { class: 'divider' }),
     el('span', {
       class: 'title-project', title: project.path || 'not saved yet',
-      text: project.name || 'untitled project',
+      text: project.name || 'مشروع بدون اسم',
     }),
     el('span', { class: 'title-sep', text: '·' }),
     el('span', { class: 'title-scene', text: scene }),

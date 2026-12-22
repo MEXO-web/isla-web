@@ -449,9 +449,6 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
   .nawah-editor .top-chrome.in-drawer .phone-tab { width: 100%; min-height: 44px; text-align: right; padding: 0 12px; }
 
   /* the panel tabs, and one panel filling what is left */
-  /* The top chrome belongs to the drawer at this width, before any script runs
-     as well as after: otherwise a first paint shows the toolbar and the tab strip
-     over a small scene and only the editor's own move puts them away. */
   .nawah-editor .top-chrome:not(.in-drawer) > .toolbar,
   .nawah-editor .top-chrome:not(.in-drawer) > .phone-tabs { display: none; }
   .nawah-editor .phone-tabs {
