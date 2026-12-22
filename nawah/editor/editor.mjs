@@ -944,6 +944,9 @@ export class EditorApp {
     if (!bar || !this.topChrome) return;
     if (this.isPhone()) {
       if (this.topChrome.parentElement !== bar) bar.prepend(this.topChrome);
+      // The store is the first thing in the drawer, above the tools and the
+      // tabs: it is a destination, and he looked for it and did not find it.
+      if (this.drawerStore && bar.firstChild !== this.drawerStore) bar.insertBefore(this.drawerStore, bar.firstChild);
       this.topChrome.classList.add('in-drawer');
     } else if (this.topChrome.parentElement !== this.workspace) {
       this.topChrome.classList.remove('in-drawer');
@@ -959,9 +962,42 @@ export class EditorApp {
     this.rebuildDock();
   }
 
+  // The drawer, and the rules a drawer on a phone has to keep: choosing
+  // something closes it, a tap outside closes it, and the back gesture closes it
+  // instead of leaving the page.
+  openDrawer() {
+    const bar = this.workspace && this.workspace.querySelector('.menubar');
+    if (!bar || bar.classList.contains('open')) return;
+    bar.classList.add('open');
+    this.drawerWasOpen = true;
+    try { history.pushState({ drawer: true }, ''); } catch (error) { /* no history: fine */ }
+    this.drawerOutside = (event) => {
+      if (!bar.classList.contains('open')) return;
+      if (bar.contains(event.target)) return;
+      const toggle = event.target.closest && event.target.closest('.drawer-btn');
+      if (toggle) return;
+      this.closeDrawer();
+    };
+    this.drawerPop = () => { if (bar.classList.contains('open')) this.closeDrawer(); };
+    // A tap anywhere that is not the drawer closes it. Registered late so the
+    // press that opened it does not close it again.
+    setTimeout(() => document.addEventListener('pointerdown', this.drawerOutside, true), 0);
+    window.addEventListener('popstate', this.drawerPop);
+  }
+
+  closeDrawer() {
+    const bar = this.workspace && this.workspace.querySelector('.menubar');
+    if (!bar) return;
+    bar.classList.remove('open');
+    if (this.drawerOutside) { document.removeEventListener('pointerdown', this.drawerOutside, true); this.drawerOutside = null; }
+    if (this.drawerPop) { window.removeEventListener('popstate', this.drawerPop); this.drawerPop = null; }
+    if (this.drawerWasOpen) { this.drawerWasOpen = false; }
+  }
+
   toggleMenuDrawer() {
     const bar = this.workspace && this.workspace.querySelector('.menubar');
-    if (bar) bar.classList.toggle('open');
+    if (!bar) return;
+    if (bar.classList.contains('open')) this.closeDrawer(); else this.openDrawer();
   }
 
   // ---- projects -----------------------------------------------------------
@@ -1732,6 +1768,11 @@ export class EditorApp {
       // The tabs and the toolbar are one block, so a phone can hand the whole
       // block to the drawer and give the scene the top of the screen back.
       this.topChrome = el('div', { class: 'top-chrome' }, [toolbar, this.phoneTabs]);
+      // Choosing a panel or a tool is a choice: the drawer closes behind it.
+      this.topChrome.addEventListener('click', (event) => {
+        if (!this.isPhone()) return;
+        if (event.target.closest('.phone-tab, .tb-btn')) setTimeout(() => this.closeDrawer(), 0);
+      });
       this.workspace.append(buildTitleBar(this), menuBar, this.topChrome, this.dockHost, status);
       this.placeTopChrome();
       this.installKeyboard();

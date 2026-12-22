@@ -109,6 +109,21 @@ export function buildMenuBar(app) {
     if (openMenu && !openMenu.contains(event.target) && !bar.contains(event.target)) close();
   });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
+  // The store is a destination of its own, and on a phone the drawer is where
+  // destinations live. It opens the page's store and closes the drawer behind it.
+  const store = el('button', {
+    class: 'menu-root drawer-destination', role: 'menuitem', text: 'المتجر',
+    title: 'افتح متجر النماذج',
+    onclick: () => {
+      close();
+      if (app.closeDrawer) app.closeDrawer();
+      const pageStore = document.getElementById('storeBtn');
+      if (pageStore) pageStore.click();
+    },
+  });
+  app.drawerStore = store;
+  bar.prepend(store);
+
   app.closeMenus = close;
   return bar;
 }

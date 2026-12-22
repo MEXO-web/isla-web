@@ -409,7 +409,12 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
     transform: translateX(-102%); transition: transform .18s ease; overflow-y: auto;
   }
   .nawah-editor .menubar.open { transform: translateX(0); box-shadow: 12px 0 40px #000000a0; }
-  .nawah-editor .menu-root { padding: 14px 12px; border-radius: 8px; font-size: 15px; text-align: left; }
+  .nawah-editor .menu-root { padding: 14px 12px; border-radius: 8px; font-size: 15px; text-align: right; }
+  /* Destinations at the foot of the drawer, set apart from the menus. */
+  .nawah-editor .drawer-destination {
+    margin: 0 0 8px; border: 1px solid #2a3946; background: #101a24; color: #eaf2f9;
+    min-height: 48px; font-weight: 700;
+  }
 
   /* The toolbar wraps on a phone instead of scrolling: every control carries a
      word, and a row that scrolls slices the last word in half. Two rows of
@@ -444,11 +449,9 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
   .nawah-editor .top-chrome.in-drawer .phone-tab { width: 100%; min-height: 44px; text-align: right; padding: 0 12px; }
 
   /* the panel tabs, and one panel filling what is left */
-  /* On a phone the top chrome belongs to the drawer, and that is true before
-     any script runs as well as after. Without this the first paint shows the
-     toolbar and the tab strip over a 273 px scene and only the editor's own
-     move puts them away, so a slow load, a cached module or a reader that does
-     not run the editor all show the wrong layout. */
+  /* The top chrome belongs to the drawer at this width, before any script runs
+     as well as after: otherwise a first paint shows the toolbar and the tab strip
+     over a small scene and only the editor's own move puts them away. */
   .nawah-editor .top-chrome:not(.in-drawer) > .toolbar,
   .nawah-editor .top-chrome:not(.in-drawer) > .phone-tabs { display: none; }
   .nawah-editor .phone-tabs {
