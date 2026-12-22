@@ -949,12 +949,37 @@ export class EditorApp {
         if (stats) {
           this.lastStats = stats;
           this.emit('stats');
-          const title = this.workspace && this.workspace.querySelector('.title-note');
-          if (title) title.textContent = this.frameRateText();
         }
       } catch (error) { /* the engine may still be loading */ }
       if (this.gameOpen()) this.emit('frame');
+      // The shop writes what he pressed into localStorage; it lands here, in
+      // front of the camera and selected, the first moment the engine can take it.
+      if (!this.shopAddsDrained && this.engineReady()) this.drainShopAdds();
     }, 500);
+  }
+
+  // A press of "أضف للمشروع" in the shop is a promise that something appears.
+  // The shop cannot place anything itself: it is a different page with no engine.
+  // So it leaves the piece here, and this drains that queue once the engine is up.
+  async drainShopAdds() {
+    this.shopAddsDrained = true;
+    let queue = [];
+    try { queue = JSON.parse(localStorage.getItem('nawah.pendingAdd') || '[]') || []; } catch (error) { queue = []; }
+    if (!Array.isArray(queue) || queue.length === 0) return;
+    const keep = [];
+    for (const item of queue) {
+      const path = item && (item.file || item.path);
+      if (!path) { keep.push(item); continue; }
+      try {
+        await this.placeAssetPath(path, item.name);
+        this.toast(`من المتجر: ${item.name || path}`, 'info');
+      } catch (error) { keep.push(item); }
+    }
+    try { localStorage.setItem('nawah.pendingAdd', JSON.stringify(keep)); } catch (error) { /* private mode */ }
+    if (keep.length) {
+      const first = keep[0] || {};
+      this.toast(`${first.name || 'قطعة من المتجر'} محتاجة تنزيل من Sketchfab قبل ما تنزل في المشهد`, 'warning');
+    }
   }
 
   gameOpen() { return isOpen(this.layout, 'game'); }
