@@ -102,6 +102,59 @@ export function renderHierarchy(ctx) {
         event.dataTransfer.effectAllowed = 'move';
       },
       ondragend: () => { state.dragging = null; },
+      // HTML5 drag never fires from a finger on a phone, so re-parenting there
+      // is pointer events with a long-press: hold a row, it lifts, slide onto
+      // the row that should own it, let go. A move before the press lands is a
+      // scroll, and the row stays put.
+      onpointerdown: (event) => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        state.press = { index: piece.index, x: event.clientX, y: event.clientY, active: false };
+        state.timer = setTimeout(() => {
+          if (!state.press) return;
+          state.press.active = true;
+          node.classList.add('dragging');
+        }, 200);
+      },
+      onpointermove: (event) => {
+        const press = state.press;
+        if (!press) return;
+        if (!press.active) {
+          if (Math.abs(event.clientX - press.x) + Math.abs(event.clientY - press.y) > 10) {
+            clearTimeout(state.timer);
+            state.press = null;
+          }
+          return;
+        }
+        event.preventDefault();
+        const hit = document.elementFromPoint(event.clientX, event.clientY);
+        const target = hit && hit.closest ? hit.closest('.tree-row.child') : null;
+        if (state.hover && state.hover !== target) state.hover.classList.remove('drop-target');
+        state.hover = target && target !== node ? target : null;
+        if (state.hover) state.hover.classList.add('drop-target');
+      },
+      onpointerup: (event) => {
+        clearTimeout(state.timer);
+        const press = state.press;
+        state.press = null;
+        node.classList.remove('dragging');
+        if (!press || !press.active) return;
+        const hit = document.elementFromPoint(event.clientX, event.clientY);
+        const target = hit && hit.closest ? hit.closest('.tree-row.child') : null;
+        if (state.hover) { state.hover.classList.remove('drop-target'); state.hover = null; }
+        if (target && target !== node) {
+          const to = Number(target.dataset.piece);
+          if (Number.isFinite(to)) {
+            ctx.setParent(press.index, to);
+            if (ctx.toast) ctx.toast(`${ctx.pieceName(press.index)} ← ${ctx.pieceName(to)}`);
+          }
+        }
+      },
+      onpointercancel: () => {
+        clearTimeout(state.timer);
+        state.press = null;
+        node.classList.remove('dragging');
+        if (state.hover) { state.hover.classList.remove('drop-target'); state.hover = null; }
+      },
       ondragover: (event) => {
         if (state.dragging === null || state.dragging === piece.index) return;
         event.preventDefault();
@@ -122,6 +175,7 @@ export function renderHierarchy(ctx) {
       el('span', { class: 'row-label', text: name }),
       el('span', { class: 'row-note', text: `${fmt(piece.x, 1)}, ${fmt(piece.z, 1)}` }),
     ]);
+    node.dataset.piece = String(piece.index);
     return node;
   }
 

@@ -169,6 +169,10 @@
 .nawah-editor .project-body, .nawah-editor .tree, .nawah-editor .log {
   mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent 100%);
+  /* Room to scroll the last row clear of the fade: one full row (22px) plus the
+     6px gap, so the list never comes to rest with a row cut through. */
+  padding-bottom: 28px;
+  scroll-padding-block-end: 28px;
 }
 .nawah-editor .tree-row {
   display: flex; align-items: center; gap: 6px; padding: 3px 5px; border-radius: 4px;
@@ -179,6 +183,8 @@
 .nawah-editor .tree-row.selected { background: #143a36; box-shadow: inset 2px 0 0 var(--ed-accent); }
 .nawah-editor .tree-row.locked { color: var(--ed-dim-2); }
 .nawah-editor .tree-row.root { color: #cfdcea; font-weight: 600; }
+.nawah-editor .tree-row.dragging { opacity: .55; }
+.nawah-editor .tree-row.drop-target { background: #1d3f5a; box-shadow: inset 0 0 0 1px var(--ed-accent); }
 .nawah-editor .row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nawah-editor .row-note { margin-left: auto; color: var(--ed-dim-2); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .nawah-editor .twisty { width: 10px; color: var(--ed-dim-2); }
