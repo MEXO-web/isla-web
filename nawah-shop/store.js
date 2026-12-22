@@ -71,7 +71,7 @@ function paintButton(el, t, pct) {
   }
   b.disabled = false;
   b.className = 'add';
-  b.textContent = window.NawahStore?.add ? 'أضف' : 'أضف من التطبيق';
+  b.textContent = 'أضف للمشروع';
 }
 
 function esc(s) {
@@ -102,6 +102,11 @@ async function load({ append = false } = {}) {
   if (!append) { skeletons(); notice(''); }
 
   if (FORCE_CATALOGUE) return showCatalogue('الكتالوج المحفوظ على السيرفر');
+  // A plain open leads with the models we host, because those are the only ones
+  // "أضف للمشروع" can actually put in the scene: a Sketchfab model needs the
+  // person's own account to download. A search still reaches Sketchfab.
+  const browsing = !state.q && !state.category && !Object.values(state.filters).some(Boolean);
+  if (browsing && !append) return showCatalogue('', { hosted: true });
   if (params.get('slow') === '1') await new Promise((r) => setTimeout(r, 6000)); // dev aid: see the loading state
 
   try {
@@ -130,19 +135,21 @@ async function load({ append = false } = {}) {
 
 // The curated catalogue on our own server. Same tiles, so the screen keeps working
 // with no connection to Sketchfab at all.
-async function showCatalogue(reason) {
+async function showCatalogue(reason, { hosted = false } = {}) {
   try {
     const cat = await loadCatalogue();
     state.tiles = cat.tiles;
     state.cursor = '';
     render();
-    $('offline').hidden = false;
-    $('offlineBody').textContent =
-      `${reason}. تحت دي ${cat.tiles.length} موديل جاهزين على السيرفر بتاعنا، شغالين عادي.`;
+    $('offline').hidden = hosted;
+    $('offlineBody').textContent = hosted ? ''
+      : `${reason}. تحت دي ${cat.tiles.length} موديل جاهزين على السيرفر بتاعنا، شغالين عادي.`;
     $('lastOk').textContent = state.lastOk
       ? `آخر تحديث ناجح من Sketchfab: ${new Date(state.lastOk).toLocaleString('ar-EG')}`
       : '';
-    $('sourceLine').textContent = 'الكتالوج المحفوظ — Sketchfab مش متاح دلوقتي';
+    $('sourceLine').textContent = hosted
+      ? `موديلات مستضافة عندنا — ${cat.tiles.length} موديل جاهز للإضافة للمشروع`
+      : 'الكتالوج المحفوظ — Sketchfab مش متاح دلوقتي';
     $('more').hidden = true;
   } catch (e) {
     $('grid').innerHTML = '';
@@ -251,10 +258,47 @@ function closeDetail() { $('detail').hidden = true; currentDetail = null; }
 
 // ------------------------------------------------------------------ add
 
+// The shop is its own page and has no engine, so "add" has to leave the piece
+// where the editor will find it. It goes into localStorage as a pending add,
+// the tile flips to في مشروعك, the credit is recorded, and the person gets a
+// visible confirmation with a way back to the project. Before this, the button
+// said "أضف" and did nothing but print a sentence.
+function queueForProject(t) {
+  let queue = [];
+  try { queue = JSON.parse(localStorage.getItem('nawah.pendingAdd') || '[]') || []; } catch (e) { queue = []; }
+  if (!Array.isArray(queue)) queue = [];
+  if (!queue.some((x) => x && x.id === t.id)) {
+    queue.push({
+      id: t.id, name: t.name, author: t.author, licence: t.licence,
+      credit_line: t.credit_line, viewer_url: t.viewer_url,
+      thumbnail: t.thumbnail || '', file: t.file || '',
+    });
+  }
+  localStorage.setItem('nawah.pendingAdd', JSON.stringify(queue));
+}
+
+function confirmAdded(t) {
+  const n = $('notice');
+  n.textContent = '';
+  n.hidden = false;
+  const line = document.createElement('span');
+  line.textContent = t.file
+    ? `أُضيف «${t.name}» — هينزل في المشهد لمّا تفتح المشروع.`
+    : `أُضيف «${t.name}» لقائمة مشروعك — الموديل ده محتاج تنزيل من Sketchfab قبل ما ينزل في المشهد.`;
+  const open = document.createElement('a');
+  open.className = 'primary';
+  open.href = '../nawah/';
+  open.textContent = 'افتح المشروع';
+  open.style.marginInlineStart = '10px';
+  n.append(line, open);
+}
+
 function addTile(t, el) {
   const bridge = window.NawahStore;
   if (!bridge?.add) {
-    notice('الإضافة بتحصل جوّه التطبيق: افتح المشروع، والموديل هينزل هناك بصورته وحقوقه.');
+    queueForProject(t);
+    window.NawahStore.done(t.id);
+    confirmAdded(t);
     return;
   }
   el.querySelector('.body').insertAdjacentHTML('beforeend', '<div class="bar"><i></i></div>');
