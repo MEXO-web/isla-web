@@ -333,7 +333,9 @@
 .nawah-editor .screen-state pre { color: #c9b6b1; white-space: pre-wrap; }
 
 /* ---- modal, toast ---- */
-.nawah-editor .modal-host { position: fixed; inset: 0; pointer-events: none; z-index: 500; }
+/* Above the launcher: New Project and Open Project are opened from it, and a
+   dialog under the screen that opened it is a dialog nobody can press. */
+.nawah-editor .modal-host { position: fixed; inset: 0; pointer-events: none; z-index: 900; }
 .nawah-editor .modal-backdrop {
   position: absolute; inset: 0; background: #04070ab8; display: flex; align-items: center;
   justify-content: center; pointer-events: auto; padding: 24px;

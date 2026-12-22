@@ -391,7 +391,20 @@ export function renderProject(ctx) {
     oninput: () => { filter = search.value.toLowerCase(); paint(); },
   });
   const body = el('div', { class: 'project-body' });
-  root.append(search, body);
+  // Export and open belong where the projects are. The page owns both: one
+  // exporter means the file the browser saves and the file this panel saves
+  // are the same file.
+  const transfer = el('div', { class: 'row' }, [
+    el('button', {
+      class: 'btn wide left', text: 'تنزيل المشروع كملف', title: 'Export this street as a file',
+      onclick: () => { if (window.__nawahExport) window.__nawahExport(); else ctx.toast('The page cannot export right now', 'error'); },
+    }),
+    el('button', {
+      class: 'btn wide left', text: 'فتح ملف شارع', title: 'Open a street file',
+      onclick: () => { if (window.__nawahOpenFile) window.__nawahOpenFile(); },
+    }),
+  ]);
+  root.append(search, transfer, body);
   let filter = '';
 
   function paint() {
