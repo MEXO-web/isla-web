@@ -399,12 +399,12 @@
   .nawah-editor .menubar.open { transform: translateX(0); box-shadow: 12px 0 40px #000000a0; }
   .nawah-editor .menu-root { padding: 14px 12px; border-radius: 8px; font-size: 15px; text-align: left; }
 
-  /* one scrollable toolbar row, thumb-sized */
+  /* The toolbar wraps on a phone instead of scrolling: every control carries a
+     word, and a row that scrolls slices the last word in half. Two rows of
+     thumb-sized buttons, all of them whole. */
   .nawah-editor .toolbar {
-    height: 52px; overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; padding: 0 6px; gap: 4px;
-    /* a scrolling row has to show that it continues, so nothing looks cut */
-    mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent);
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent);
+    min-height: 52px; height: auto; flex-wrap: wrap; overflow: visible;
+    padding: 4px 6px; gap: 4px;
   }
   .nawah-editor .tb-btn { height: 40px; min-width: 44px; padding: 0 10px; }
   .nawah-editor .tb-badge { font-size: 9px; }

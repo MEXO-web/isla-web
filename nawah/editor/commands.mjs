@@ -388,7 +388,7 @@ export function buildCommands() {
       enabled: (ctx) => (ctx.selection().has ? true : 'Select a piece to choose a transform space for'),
       run: (ctx) => ctx.toggleSpace(),
       active: (ctx) => ctx.space() === 'world',
-      badge: (ctx) => (ctx.space() === 'world' ? 'WORLD' : 'LOCAL'),
+      badge: (ctx) => (ctx.space() === 'world' ? 'عالمي' : 'محلي'),
     },
     {
       id: 'toolbar.pivot', label: 'Pivot Mode', menu: null, section: '4', toolbar: true,
@@ -396,7 +396,7 @@ export function buildCommands() {
       enabled: (ctx) => (ctx.selection().count > 1 ? true : 'Pivot mode turns a selection around its centre; it needs more than one piece selected'),
       run: (ctx) => ctx.togglePivot(),
       active: (ctx) => ctx.pivotMode() === 'center',
-      badge: (ctx) => (ctx.pivotMode() === 'center' ? 'CENTER' : 'PIVOT'),
+      badge: (ctx) => (ctx.pivotMode() === 'center' ? 'مركز' : 'محور'),
     },
     {
       id: 'toolbar.snap', label: 'Grid Snap', menu: null, section: '4', toolbar: true,
@@ -404,7 +404,7 @@ export function buildCommands() {
       enabled: (ctx) => (ctx.engineReady() ? true : 'The engine is still loading'),
       run: (ctx) => ctx.toggleSnap(),
       active: (ctx) => ctx.snap(),
-      badge: (ctx) => `SNAP ${ctx.snapStep()} m`,
+      badge: (ctx) => `شبكة ${ctx.snapStep()} م`,
     },
     {
       id: 'toolbar.angleSnap', label: 'Angle Snap', menu: null, section: '4', toolbar: true,
@@ -412,7 +412,7 @@ export function buildCommands() {
       enabled: (ctx) => (ctx.engineReady() ? true : 'The engine is still loading'),
       run: (ctx) => ctx.toggleAngleSnap(),
       active: (ctx) => ctx.angleSnap(),
-      badge: (ctx) => `ANGLE ${ctx.angleStep()}°`,
+      badge: (ctx) => `زاوية ${ctx.angleStep()}°`,
     },
     {
       id: 'toolbar.play', label: 'Play', menu: null, section: '4', toolbar: true,
