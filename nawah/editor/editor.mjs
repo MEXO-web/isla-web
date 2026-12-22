@@ -1073,6 +1073,22 @@ export class EditorApp {
     }
   }
 
+  // A new project opens on a street, not on a blank scene: a person who taps
+  // "new project" on a phone must be able to touch something immediately. The
+  // kinds come from the engine's own catalogue, so the pieces are real paths.
+  starterStreet() {
+    const kinds = this.bridge.catalogue ? this.bridge.catalogue() : [];
+    if (!kinds || kinds.length < 2) return [];
+    const pathOf = (i) => (kinds[i] && kinds[i].path) || '';
+    const street = [
+      { path: pathOf(0), x: 0, z: 8, turn: 0, scale: 1, mode: 'solid' },
+      { path: pathOf(0), x: 0, z: 28, turn: 0, scale: 1, mode: 'solid' },
+      { path: pathOf(1), x: 5.5, z: 8, turn: 0, scale: 1, mode: 'solid' },
+    ];
+    if (kinds.length > 5) street.push({ path: pathOf(5), x: -6, z: 18, turn: 0, scale: 1, mode: 'solid' });
+    return street.filter((piece) => piece.path);
+  }
+
   async createProjectInner(name, settings) {
     const store = this.readProjectStore();
     store.byName[name] = {
@@ -1090,6 +1106,17 @@ export class EditorApp {
     this.dirty = false;
     this.undoStack.length = 0;
     this.redoStack.length = 0;
+    // Seed the starter street and save it, so the project a person just made is
+    // the same project they get when they open it again.
+    const starter = this.starterStreet();
+    this.project.pieces = starter;
+    await this.placeAll(starter);
+    const saved = this.readProjectStore();
+    if (saved.byName[name]) {
+      saved.byName[name].pieces = starter;
+      saved.byName[name].savedAt = this.now();
+      this.writeProjectStore(saved);
+    }
     this.log(`created project ${name} (${settings.template}, ${settings.units}, ${settings.renderer})`, 'info', 'project');
     this.welcomeTour();
   }
@@ -1128,7 +1155,20 @@ export class EditorApp {
     this.project = { name: project.name, path: `browser://projects/${name}.nawah.json`, schemaVersion: project.schemaVersion, pieces: project.pieces || [] };
     this.rememberRecent(name);
     this.bridge.clearPieces();
-    await this.placeAll(project.pieces || []);
+    let pieces = project.pieces || [];
+    // A project saved empty before the starter street existed would open blank.
+    // Heal it once: seed, save, and open on a street.
+    if (pieces.length === 0) {
+      pieces = this.starterStreet();
+      if (pieces.length) {
+        project.pieces = pieces;
+        store.byName[name].pieces = pieces;
+        store.byName[name].savedAt = this.now();
+        this.writeProjectStore(store);
+        this.log(`opened ${name} empty: seeded the starter street`, 'info', 'project');
+      }
+    }
+    await this.placeAll(pieces);
     this.selectionIndex = -1;
     this.dirty = false;
     this.undoStack.length = 0;
