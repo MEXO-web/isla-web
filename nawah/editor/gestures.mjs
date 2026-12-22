@@ -1,18 +1,21 @@
 // The scene's touch model, and the only place that decides what a finger does.
 //
-// On a phone there is no right-click and no room for a toolbar next to every
-// gesture, so the rules have to be unambiguous and the same every time:
+// The first version picked on every drag: it asked the engine "which piece is
+// under this finger" and moved that one. That is the part that kept failing on a
+// real phone, and it failed in a way that could not be seen from here, so the
+// model no longer depends on it.
 //
-//   one finger on a piece   moves that piece along the ground, nothing else
-//   one finger on nothing   pans the camera, nothing moves
-//   two fingers             pan and zoom the camera, whatever is selected
-//   a tap that never moved  selects what is under it, or clears on empty ground
+//   tap                     selects what is under it, or clears on empty ground
+//   one finger, something
+//   already selected        moves that piece along the ground - no picking, no
+//                           hit test, nothing to be wrong about
+//   one finger, nothing
+//   selected                does nothing at all. It does not pan the camera.
+//   two fingers             moves the camera: centroid for look, span for dolly
 //
-// The piece is picked on pointerdown, not on the first move. That is what stops
-// "I dragged it and nothing happened": the first move used to be spent
-// selecting, and a drag that ends before the second move moved nothing.
+// The one pick left is on the tap, where being a few pixels out is harmless.
 
-const TAP_SLOP = 6;          // px of travel still counted as a tap
+const TAP_SLOP = 8;          // px of travel still counted as a tap
 const DRAG_SLOP = 3;         // px before a finger counts as dragging
 
 export function attachSceneGestures(app) {
@@ -23,8 +26,8 @@ export function attachSceneGestures(app) {
   const bridge = () => app.bridge;
   const rect = () => canvas.getBoundingClientRect();
 
-  // Canvas pixels to the engine's normalised device coordinates. The engine
-  // picks against the drawing buffer, so this uses its size, not the CSS box.
+  // CSS pixels to the engine's normalised device coordinates. Y is up, which is
+  // the engine's convention in RayToGround and in NawahPickAt: ndcY = 1 - 2*dy.
   const ndc = (clientX, clientY) => {
     const box = rect();
     const w = box.width || 1;
@@ -33,12 +36,47 @@ export function attachSceneGestures(app) {
   };
 
   let fingers = new Map();     // pointerId -> {x, y}
-  let mode = null;             // 'piece' | 'camera' | 'pinch' | null
+  let mode = null;             // 'piece' | 'pinch' | 'idle' | null
   let start = null;            // first finger's down point
-  let grab = null;             // {dx, dy} finger-to-piece offset in canvas px
+  let grab = null;             // {dx, dy} finger-to-piece offset in CSS px
   let moved = false;
   let pinch = null;            // {distance, cx, cy}
   let walkStop = 0;
+  // A drag moves the piece by the difference between two ground points, so the
+  // piece keeps its offset from the finger. Recorded once, when the drag starts.
+  let drag = null;             // {g0, x0, z0, turn, scale, index}
+
+  // ---- the debug readout, only with ?debug=gestures ------------------------
+  // A phone that says "still wrong" is the only tester we have, and guessing
+  // what it saw has cost several rounds. This puts what the page thinks on the
+  // page: the last event, whether anything is selected, and where the piece is.
+  const debugOn = /(^|[?&])debug=gestures(&|$)/.test(window.location.search);
+  let debugBox = null;
+  let debugLast = 'none';
+  const trace = (line) => {
+    if (!debugOn) return;
+    if (!window.__gestureTrace) window.__gestureTrace = [];
+    if (window.__gestureTrace.length < 200) window.__gestureTrace.push(line);
+  };
+  const debug = (event) => {
+    debugLast = event;
+    if (!debugOn) return;
+    if (!debugBox) {
+      debugBox = document.createElement('div');
+      debugBox.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;' +
+        'background:rgba(4,8,12,.86);color:#c8f5e6;font:11px/1.45 ui-monospace,monospace;' +
+        'padding:7px 9px;border:1px solid rgba(200,245,230,.25);border-radius:8px;' +
+        'pointer-events:none;white-space:pre;direction:ltr;text-align:left';
+      document.body.appendChild(debugBox);
+    }
+    const b = bridge();
+    const sel = b && b.selected ? b.selected() : -1;
+    const piece = sel >= 0 && b.piece ? b.piece(sel) : null;
+    const where = piece ? `x ${Number(piece.x).toFixed(2)} z ${Number(piece.z).toFixed(2)}` : '-';
+    debugBox.textContent =
+      `gestures\nlast  ${debugLast}\nmode  ${mode || '-'}  fingers ${fingers.size}\n` +
+      `sel   ${sel >= 0 ? sel + 1 : 'none'}  ${where}`;
+  };
 
   const clearWalk = () => { if (walkStop) { clearTimeout(walkStop); walkStop = 0; } };
   const stopWalk = () => {
@@ -46,26 +84,25 @@ export function attachSceneGestures(app) {
     walkStop = setTimeout(() => { bridge().inputMove(0, 0, 0, 0); walkStop = 0; }, 120);
   };
 
-  const beginPieceDrag = (event) => {
+  // Where the selected piece is on screen right now, in CSS pixels. The engine
+  // answers in normalised device coordinates, so convert: this is the grab
+  // offset's only input, and it is read once per drag, at the moment it starts.
+  const selectedCssPoint = () => {
     const b = bridge();
-    const p = ndc(event.clientX, event.clientY);
-    const hit = b.pickAt(p.x, p.y);          // selects what is under the finger
-    if (!hit) return false;
+    if (!b.selectedScreen) return null;
+    const s = b.selectedScreen();
+    if (!s || !s.visible) return null;
     const box = rect();
-    const screen = b.selectedScreen ? b.selectedScreen() : null;
-    if (screen && screen.visible) {
-      // The engine reports the piece's centre in normalised device coordinates
-      // (-1..1 with y up), the same numbers shell.html's own selection marker
-      // converts. The pointer is in CSS pixels, so go NDC -> canvas pixels ->
-      // CSS, and keep the difference as the grab offset.
-      const ratio = canvas.width / (box.width || 1);
-      const px = (screen.x * 0.5 + 0.5) * canvas.width;
-      const py = (0.5 - screen.y * 0.5) * canvas.height;
-      grab = { dx: px / ratio - (event.clientX - box.left), dy: py / ratio - (event.clientY - box.top) };
-    } else {
-      grab = { dx: 0, dy: 0 };
-    }
-    return true;
+    return { x: box.left + (s.x * 0.5 + 0.5) * box.width, y: box.top + (0.5 - s.y * 0.5) * box.height };
+  };
+
+  const syncSelection = () => {
+    const b = bridge();
+    const sel = b && b.selected ? b.selected() : -1;
+    app.selectionIndex = sel;
+    if (app.selectionSet) app.selectionSet.clear();
+    if (app.refresh) app.refresh();
+    return sel;
   };
 
   const onDown = (event) => {
@@ -74,23 +111,34 @@ export function attachSceneGestures(app) {
     if (fingers.size === 1) {
       start = { x: event.clientX, y: event.clientY };
       moved = false;
-      // A piece under the finger takes the drag; empty ground pans the camera.
-      mode = beginPieceDrag(event) ? 'piece' : 'camera';
-      if (mode === 'camera') {
-        // Picking with nothing under the finger has already cleared the
-        // selection in the engine; the app is told so the panels agree.
-        if (app.selectionSet) app.selectionSet.clear();
-        app.selectionIndex = -1;
-        if (app.refresh) app.refresh();
-      } else if (app.refresh) {
-        app.refresh();
+      // The whole rule: a piece is already chosen, so this finger moves it.
+      const sel = bridge().selected ? bridge().selected() : -1;
+      if (sel >= 0) {
+        mode = 'piece';
+        const at = selectedCssPoint();
+        grab = at ? { dx: at.x - event.clientX, dy: at.y - event.clientY } : { dx: 0, dy: 0 };
+        const b = bridge();
+        const g0 = b.groundAt ? b.groundAt(ndc(event.clientX, event.clientY).x,
+                                           ndc(event.clientX, event.clientY).y) : null;
+        const piece = b.piece ? b.piece(sel) : null;
+        drag = (g0 && piece)
+          ? { g0, x0: Number(piece.x), z0: Number(piece.z), turn: Number(piece.turn), scale: Number(piece.scale), index: sel }
+          : null;
+        trace('start sel=' + sel + ' piece=' + JSON.stringify(piece) + ' g0=' + JSON.stringify(g0) +
+              ' drag=' + JSON.stringify(drag));
+      } else {
+        mode = 'idle';
+        grab = null;
+        drag = null;
       }
+      debug('down ' + mode);
     } else if (fingers.size === 2) {
-      // Two fingers always mean the camera. A drag that had started on a piece
-      // stops where it is; nothing is left half-held.
+      // Two fingers are always the camera, whatever was being dragged.
       mode = 'pinch';
       const [a, b] = [...fingers.values()];
       pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+      grab = null;
+      debug('pinch start');
     }
     if (canvas.setPointerCapture) { try { canvas.setPointerCapture(event.pointerId); } catch (error) { /* not fatal */ } }
     event.preventDefault();
@@ -110,49 +158,62 @@ export function attachSceneGestures(app) {
       if (pinch) {
         const b0 = bridge();
         b0.inputLook((cx - pinch.cx) * 0.9, (cy - pinch.cy) * 0.9);
-        // A pinch is a zoom: the camera walks a step for the change in span and
-        // then stops, so the scene does not keep sliding after the fingers lift.
+        // A pinch is a dolly: one step for the change in span, then stop, so the
+        // scene does not keep sliding after the fingers lift.
         const span = distance - pinch.distance;
         if (Math.abs(span) > 1) { b0.inputMove(Math.max(-1, Math.min(1, span * 0.02)), 0, 0, 0); stopWalk(); }
+        debug('pinch dolly');
       }
       pinch = { distance, cx, cy };
       event.preventDefault();
       return;
     }
 
-    if (mode === 'piece' && moved) {
-      const p = ndc(event.clientX + (grab ? grab.dx : 0), event.clientY + (grab ? grab.dy : 0));
-      bridge().dragTo(p.x, p.y);
+    trace('move mode=' + mode + ' moved=' + moved + ' hasDrag=' + !!drag);
+    if (mode === 'piece' && moved && drag) {
+      // No pick, and no jumping to the finger: the piece moves by how far the
+      // ground point under the finger has travelled since the drag started.
+      const b = bridge();
+      const p = ndc(event.clientX, event.clientY);
+      const g1 = b.groundAt ? b.groundAt(p.x, p.y) : null;
+      if (g1) {
+        const x = drag.x0 + (g1.x - drag.g0.x);
+        const z = drag.z0 + (g1.z - drag.g0.z);
+        const ret = b.setTransform ? b.setTransform(drag.index, x, z, drag.turn, drag.scale) : 'no setTransform';
+        trace('apply index=' + drag.index + ' x=' + x + ' z=' + z + ' turn=' + drag.turn + ' scale=' + drag.scale +
+              ' g1=' + JSON.stringify(g1) + ' ret=' + ret);
+        debug('drag ' + (g1.x - drag.g0.x).toFixed(2) + ',' + (g1.z - drag.g0.z).toFixed(2));
+      }
       if (app.refresh) app.refresh();
       event.preventDefault();
       return;
     }
 
-    if (mode === 'camera' && moved) {
-      bridge().inputLook(event.clientX - prev.x, event.clientY - prev.y);
-      event.preventDefault();
-    }
+    // mode 'idle': one finger on the scene with nothing selected does nothing.
+    if (mode === 'idle' && moved) event.preventDefault();
   };
 
   const onUp = (event) => {
     const wasSingle = fingers.size === 1;
     fingers.delete(event.pointerId);
     if (fingers.size === 0) {
-      if (mode === 'piece' && !moved) {
-        // A tap on a piece keeps it selected; picking already did that.
-        if (app.refresh) app.refresh();
-      } else if (mode === 'camera' && !moved) {
-        bridge().deselect();
-        if (app.selectionSet) app.selectionSet.clear();
-        app.selectionIndex = -1;
-        if (app.refresh) app.refresh();
+      if (!moved && (mode === 'piece' || mode === 'idle')) {
+        // The only pick in this file: a tap. It selects what is under it, or
+        // clears on empty ground - the engine's pick already does both - so a
+        // tap switches pieces in one touch, and a drag never asks the engine
+        // what is under the finger.
+        const p = ndc(event.clientX, event.clientY);
+        bridge().pickAt(p.x, p.y);
+        debug('tap');
+        syncSelection();
       }
-      mode = null; start = null; grab = null; moved = false; pinch = null;
+      mode = null; start = null; grab = null; moved = false; pinch = null; drag = null;
       clearWalk();
+      debug('up');
     } else if (fingers.size === 1) {
       // A finger lifted from a pinch leaves one finger looking, not dragging.
       const only = [...fingers.values()][0];
-      mode = 'camera';
+      mode = 'idle';
       start = { x: only.x, y: only.y };
       moved = false;
       pinch = null;
@@ -169,12 +230,15 @@ export function attachSceneGestures(app) {
   // the editor owning the scene they must not also look and walk, or one finger
   // pans twice as fast and a two-finger drag walks the camera away.
   window.__nawahEditorOwnsGestures = true;
+  if (debugOn) debug('ready');
 
   return { detach() {
     canvas.removeEventListener('pointerdown', onDown);
     canvas.removeEventListener('pointermove', onMove);
     canvas.removeEventListener('pointerup', onUp);
     canvas.removeEventListener('pointercancel', onUp);
+    if (debugBox && debugBox.parentNode) debugBox.parentNode.removeChild(debugBox);
+    debugBox = null;
     window.__nawahEditorOwnsGestures = false;
   } };
 }

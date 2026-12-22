@@ -194,6 +194,18 @@ export function createBridge(getModule) {
     // the camera through a normalised device point, NawahDragTo moves the
     // selected piece to the ground under one. Both go through ccall, because a
     // raw export call with a float argument is what gave "no piece named".
+    // Where a screen point meets the ground, in metres. Two of these give the
+    // drag its movement: the difference between them, not the point itself.
+    groundAt(ndcX, ndcY) {
+      if (!has('NawahGroundAt') || !has('NawahGroundPointBuffer')) return null;
+      const m = module();
+      if (!m || !m.HEAPF64) return null;
+      const ptr = num('NawahGroundPointBuffer');
+      if (!ptr) return null;
+      if (!num('NawahGroundAt', ndcX, ndcY)) return null;
+      const base = ptr >> 3;
+      return { x: m.HEAPF64[base], y: m.HEAPF64[base + 1], z: m.HEAPF64[base + 2] };
+    },
     pickAt(ndcX, ndcY) { return has('NawahPickAt') ? num('NawahPickAt', ndcX, ndcY) : 0; },
     dragTo(ndcX, ndcY) { return has('NawahDragTo') ? num('NawahDragTo', ndcX, ndcY) : 0; },
     // Where the selection is on screen, in canvas pixels. The gesture layer
