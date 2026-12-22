@@ -974,18 +974,18 @@ export class EditorApp {
   }
 
   newProjectDialog() {
-    const name = el('input', { class: 'text', value: `street-${this.listProjects().length + 1}`, 'aria-label': 'Project name' });
+    const name = el('input', { class: 'text', value: `street-${this.listProjects().length + 1}`, 'aria-label': 'اسم المشروع' });
     const template = el('select', { class: 'text', 'aria-label': 'القالب' }, TEMPLATES.map((t) => el('option', { value: t, text: t })));
-    const units = el('select', { class: 'text', 'aria-label': 'Units' }, UNITS.map((u) => el('option', { value: u, text: u })));
-    const renderer = el('select', { class: 'text', 'aria-label': 'Renderer backend' }, [
+    const units = el('select', { class: 'text', 'aria-label': 'الوحدات' }, UNITS.map((u) => el('option', { value: u, text: u })));
+    const renderer = el('select', { class: 'text', 'aria-label': 'واجهة التصيير' }, [
       el('option', { value: 'WebGL2', text: 'WebGL2 (the build\'s own target)' }),
-      el('option', { value: 'WebGPU', text: 'WebGPU — not built into this engine', disabled: true }),
+      el('option', { value: 'WebGPU', text: 'WebGPU — غير مدمج في هذا المحرك', disabled: true }),
     ]);
     const folders = el('div', { class: 'folder-list', text: 'Assets/Scenes · Assets/Models · Assets/Textures · Assets/Materials · Assets/Animations · Assets/Audio · Assets/Prefabs · Assets/UI · Scripts · Settings · Builds · Cache' });
     const body = [
       el('div', { class: 'form-row' }, [el('label', { text: 'الاسم' }), name]),
       el('div', { class: 'form-row' }, [el('label', { text: 'القالب' }), template]),
-      el('div', { class: 'form-row' }, [el('label', { text: 'Units' }), units]),
+      el('div', { class: 'form-row' }, [el('label', { text: 'الوحدات' }), units]),
       el('div', { class: 'form-row' }, [el('label', { text: 'المُصيّر' }), renderer]),
       el('div', { class: 'form-row column' }, [el('label', { text: 'المجلدات المنشأة' }), folders]),
       el('p', { class: 'hint', text: 'ملف المشروع يعيش في هذا المتصفح ويمكن تنزيله كملف .nawah.json واحد. لا مجلد على القرص تختاره: الصفحة لا تستطيع الكتابة عليه.' }),
@@ -993,9 +993,9 @@ export class EditorApp {
     openModal(this, {
       title: 'مشروع جديد', body,
       actions: [
-        { label: 'Cancel', kind: 'ghost' },
+        { label: 'إلغاء', kind: 'ghost' },
         {
-          label: 'Create Project', kind: 'primary',
+          label: 'أنشئ مشروعًا', kind: 'primary',
           run: () => {
             const chosen = name.value.trim();
             if (chosen === '') { this.toast('A project needs a name', 'error'); return false; }
@@ -1048,7 +1048,7 @@ export class EditorApp {
         class: 'btn wide left', text: name,
         onclick: () => { this.openProject(name); this.closeModal(); },
       }));
-    openModal(this, { title: 'فتح مشروع', body, actions: [{ label: 'Cancel', kind: 'ghost' }] });
+    openModal(this, { title: 'فتح مشروع', body, actions: [{ label: 'إلغاء', kind: 'ghost' }] });
   }
 
   closeModal() {
@@ -1114,12 +1114,12 @@ export class EditorApp {
 
   saveSceneAs() {
     if (!this.getModule()) { this.toast('المحرك لا يزال يُحمَّل', 'error'); return; }
-    const name = el('input', { class: 'text', value: this.project.name ? `${this.project.name}-copy` : 'street', 'aria-label': 'Save as' });
+    const name = el('input', { class: 'text', value: this.project.name ? `${this.project.name}-copy` : 'street', 'aria-label': 'حفظ باسم' });
     openModal(this, {
-      title: 'Save Scene As', body: [el('div', { class: 'form-row' }, [el('label', { text: 'الاسم' }), name])],
+      title: 'حفظ المشهد باسم', body: [el('div', { class: 'form-row' }, [el('label', { text: 'الاسم' }), name])],
       actions: [
-        { label: 'Cancel', kind: 'ghost' },
-        { label: 'Save', kind: 'primary', run: () => {
+        { label: 'إلغاء', kind: 'ghost' },
+        { label: 'حفظ', kind: 'primary', run: () => {
           const chosen = name.value.trim();
           if (!chosen) { this.toast('المشهد يحتاج اسماً', 'error'); return false; }
           this.project.name = chosen;
@@ -1156,11 +1156,11 @@ export class EditorApp {
     };
     if (this.dirty) {
       openModal(this, {
-        title: 'Unsaved changes', body: [el('p', { text: 'This scene has changes that are not saved.' })],
+        title: 'تغييرات غير محفوظة', body: [el('p', { text: 'هذا المشهد فيه تغييرات غير محفوظة.' })],
         actions: [
-          { label: 'Cancel', kind: 'ghost' },
-          { label: 'Save first', run: () => { this.saveScene(); make(); } },
-          { label: 'Discard', kind: 'danger', run: make },
+          { label: 'إلغاء', kind: 'ghost' },
+          { label: 'احفظ أولاً', run: () => { this.saveScene(); make(); } },
+          { label: 'تجاهل', kind: 'danger', run: make },
         ],
       });
       return;
@@ -1234,11 +1234,11 @@ export class EditorApp {
     const leave = () => { this.workspace.hidden = true; this.showLauncher(); };
     if (this.dirty) {
       openModal(this, {
-        title: 'Unsaved changes', body: [el('p', { text: 'This scene has changes that are not saved. Exit anyway?' })],
+        title: 'تغييرات غير محفوظة', body: [el('p', { text: 'هذا المشهد فيه تغييرات غير محفوظة. أتخرج على أي حال؟' })],
         actions: [
-          { label: 'Cancel', kind: 'ghost' },
-          { label: 'Save and exit', run: () => { this.saveScene(); leave(); } },
-          { label: 'Exit', kind: 'danger', run: leave },
+          { label: 'إلغاء', kind: 'ghost' },
+          { label: 'احفظ واخرج', run: () => { this.saveScene(); leave(); } },
+          { label: 'خروج', kind: 'danger', run: leave },
         ],
       });
       return;
@@ -1257,7 +1257,7 @@ export class EditorApp {
       }, 'The name this session knows the file by'],
       ['Duplicate (place a copy)', !!entry.path, () => this.placeKindByLabel(entry.path || entry.name), 'ضع نسخة أخرى أمام الكاميرا'],
       ['Reimport', true, () => { this.reimportAll(); }, 'أعد قراءة الملف الذي استوردته'],
-      ['Copy path', true, () => { this.copyText(entry.path || entry.name); }, 'Copy the asset path'],
+      ['Copy path', true, () => { this.copyText(entry.path || entry.name); }, 'انسخ مسار الأصل'],
       ['Delete', entry.imported === true, () => this.deleteAsset(entry.name), entry.imported ? 'Remove it from this session' : 'قطعة من البناء لا يمكن حذفها من الصفحة'],
       ['Reveal in File Manager', false, () => {}, 'صفحة المتصفح لا تستطيع فتح مدير الملفات'],
     ];
@@ -1347,8 +1347,8 @@ export class EditorApp {
         el('p', { class: 'hint', text: 'التخطيط والتفضيل والاختصار المُعاد ربطه تُكتب في هذا المتصفح بعد توقف قصير، فسحب الفاصل لا يكتب مع كل حركة.' }),
       ],
       actions: [
-        { label: 'Close', kind: 'ghost' },
-        { label: 'Apply', kind: 'primary', run: () => {
+        { label: 'إغلاق', kind: 'ghost' },
+        { label: 'تطبيق', kind: 'primary', run: () => {
           const snap = Number(snapStep.value);
           const angle = Number(angleStep.value);
           if (!Number.isFinite(snap) || snap <= 0) { this.toast('The snap step must be a number above zero', 'error'); return false; }
@@ -1364,7 +1364,7 @@ export class EditorApp {
 
   buildSettingsDialog() {
     const target = el('select', { class: 'text', 'aria-label': 'Build target' }, [
-      el('option', { value: 'web', text: 'Web (WebAssembly, this build)' }),
+      el('option', { value: 'web', text: 'الويب (WebAssembly، هذا البناء)' }),
       el('option', { value: 'android', text: 'Android (arm64-v8a)' }),
     ]);
     const quality = el('select', { class: 'text', 'aria-label': 'Quality' }, [
@@ -1372,15 +1372,15 @@ export class EditorApp {
       el('option', { value: 'debug', text: 'Debug' }),
     ]);
     openModal(this, {
-      title: 'Build Settings',
+      title: 'إعدادات البناء',
       body: [
         el('div', { class: 'form-row' }, [el('label', { text: 'المنصة' }), target]),
         el('div', { class: 'form-row' }, [el('label', { text: 'الإعداد' }), quality]),
         el('p', { class: 'hint', text: 'الإعدادات محفوظة. البناء غير متاح في محرر الويب: الصفحة لا تستطيع تشغيل emcc، وزر البناء معطّل لهذا السبب بدل أن لا يفعل شيئًا بصمت.' }),
       ],
       actions: [
-        { label: 'Close', kind: 'ghost' },
-        { label: 'Save settings', kind: 'primary', run: () => {
+        { label: 'إغلاق', kind: 'ghost' },
+        { label: 'احفظ الإعدادات', kind: 'primary', run: () => {
           this.buildTarget = `${target.value}/${quality.value}`;
           this.savePrefs();
           this.log(`build settings: ${this.buildTarget}`, 'info', 'build');
@@ -1394,15 +1394,15 @@ export class EditorApp {
     const store = this.readProjectStore();
     const settings = (store.byName[this.project.name] || {}).settings || { template: '3D', units: UNITS[0], renderer: 'WebGL2' };
     openModal(this, {
-      title: 'Project Settings',
+      title: 'إعدادات المشروع',
       body: [
         el('div', { class: 'form-row' }, [el('label', { text: 'المشروع' }), el('b', { text: this.project.name || '—' })]),
         el('div', { class: 'form-row' }, [el('label', { text: 'القالب' }), el('b', { text: settings.template })]),
-        el('div', { class: 'form-row' }, [el('label', { text: 'Units' }), el('b', { text: settings.units })]),
+        el('div', { class: 'form-row' }, [el('label', { text: 'الوحدات' }), el('b', { text: settings.units })]),
         el('div', { class: 'form-row' }, [el('label', { text: 'المُصيّر' }), el('b', { text: settings.renderer })]),
         el('div', { class: 'form-row' }, [el('label', { text: 'مخطط الملف' }), el('b', { text: `v${this.project.schemaVersion}` })]),
       ],
-      actions: [{ label: 'Close', kind: 'ghost' }],
+      actions: [{ label: 'إغلاق', kind: 'ghost' }],
     });
   }
 
@@ -1432,7 +1432,7 @@ export class EditorApp {
         el('p', { class: 'hint', text: 'The document\'s shortcut table beside what this build actually answers to. A row whose "Bound to" differs was rebound in Preferences.' }),
         table,
       ],
-      actions: [{ label: 'Close', kind: 'ghost' }],
+      actions: [{ label: 'إغلاق', kind: 'ghost' }],
     });
   }
 
@@ -1451,25 +1451,25 @@ export class EditorApp {
       title: `Command reference — ${this.registry.list().length} commands`, wide: true,
       body: [el('table', { class: 'table' }, [
         el('thead', {}, [el('tr', {}, [
-          el('th', { text: 'Id' }), el('th', { text: 'الأمر' }), el('th', { text: 'الاختصار' }),
+          el('th', { text: 'المعرّف' }), el('th', { text: 'الأمر' }), el('th', { text: 'الاختصار' }),
           el('th', { text: 'القسم' }), el('th', { text: 'الحالة' }),
         ])]),
         el('tbody', {}, rows),
       ])],
-      actions: [{ label: 'Close', kind: 'ghost' }],
+      actions: [{ label: 'إغلاق', kind: 'ghost' }],
     });
   }
 
   showAbout() {
     openModal(this, {
-      title: 'About Nawah',
+      title: 'عن نواة',
       body: [
         el('p', { text: 'Nawah — a game engine written by hand: OpenGL ES 3, no engine library, no maths library.' }),
         el('div', { class: 'kv' }, [el('span', { text: 'البناء' }), el('b', { text: 'web (WebAssembly)' })]),
         el('div', { class: 'kv' }, [el('span', { text: 'مواصفة الواجهة' }), el('b', { text: 'الأقسام ١–٤ و١٣، الدفعة الأولى' })]),
         el('div', { class: 'kv' }, [el('span', { text: 'التخزين' }), el('b', { text: this.persistent ? 'this browser' : 'this session only (storage blocked)' })]),
       ],
-      actions: [{ label: 'Close', kind: 'ghost' }],
+      actions: [{ label: 'إغلاق', kind: 'ghost' }],
     });
   }
 
@@ -1488,7 +1488,7 @@ export class EditorApp {
       el('h1', { text: 'nawah' }),
       el('div', { class: 'splash-version', text: 'المحرر · الأقسام ١–٤ و١٣' }),
       el('div', { class: 'splash-bar' }, [el('div', { class: 'splash-fill' })]),
-      el('div', { class: 'splash-step', text: 'checking settings' }),
+      el('div', { class: 'splash-step', text: 'فحص الإعدادات' }),
     ]);
     this.launcher = el('div', { class: 'launcher', hidden: true });
     this.workspace = el('div', { class: 'workspace', hidden: true });
@@ -1569,7 +1569,7 @@ export class EditorApp {
         el('span', { class: 'brand-mark', html: icon('entity-new', { size: 22 }) }),
         el('div', {}, [
           el('h1', { text: 'Nawah' }),
-          el('div', { class: 'sub', text: 'project launcher' }),
+          el('div', { class: 'sub', text: 'مشغّل المشاريع' }),
         ]),
         el('span', { class: 'grow' }),
         el('span', { class: 'chip', text: stats ? `${Math.round(stats.fps)} fps` : 'engine idle' }),
@@ -1657,7 +1657,7 @@ export class EditorApp {
       el('pre', { class: 'mono', text: message }),
       el('div', { class: 'row-actions' }, [
         el('button', { class: 'btn', text: 'افتح السجل', onclick: () => this.showCommandReference() }),
-        el('button', { class: 'btn', text: 'Try to repair', onclick: () => {
+        el('button', { class: 'btn', text: 'حاول الإصلاح', onclick: () => {
           this.log(`repair attempted on ${path}`, 'warning', 'project');
           this.showLauncher();
         } }),
@@ -1669,14 +1669,14 @@ export class EditorApp {
 
   upgradeRequired(project) {
     openModal(this, {
-      title: 'Upgrade required',
+      title: 'ترقية مطلوبة',
       body: [
         el('p', { text: `"${project.name}" was written with file schema v${project.schemaVersion}; this build reads v2.` }),
         el('p', { class: 'hint', text: 'تُؤخذ نسخة قبل أي تغيير، فيبقى الملف القديم بعد الترقية.' }),
       ],
       actions: [
-        { label: 'Cancel', kind: 'ghost' },
-        { label: 'Back up and upgrade', kind: 'primary', run: () => {
+        { label: 'إلغاء', kind: 'ghost' },
+        { label: 'انسخ ثم رقِّ', kind: 'primary', run: () => {
           const store = this.readProjectStore();
           const entry = store.byName[project.name];
           store.byName[`${project.name} (v${project.schemaVersion} backup)`] = { ...entry, name: `${project.name} (backup)` };
@@ -1699,10 +1699,10 @@ export class EditorApp {
       const toolbar = buildToolbar(this);
       this.dockHost = el('div', { class: 'dock' });
       const status = el('div', { class: 'statusbar' }, [
-        el('span', { text: 'Nawah · sections 1–4, 13' }),
+        el('span', { text: 'نواة · الأقسام ١–٤ و١٣' }),
         el('span', { class: 'grow' }),
-        el('span', { text: `${this.registry.list().length} commands` }),
-        el('span', { text: `${this.registry.list().filter((c) => this.registry.shortcutText(c.id)).length} shortcuts` }),
+        el('span', { text: `${this.registry.list().length} أمرًا` }),
+        el('span', { text: `${this.registry.list().filter((c) => this.registry.shortcutText(c.id)).length} اختصارًا` }),
       ]);
       this.phoneTabs = el('div', { class: 'phone-tabs', role: 'tablist' }, [
         ['scene', 'المشهد'], ['hierarchy', 'العناصر'], ['inspector', 'الخصائص'],

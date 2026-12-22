@@ -348,20 +348,20 @@ export function buildCommands() {
 
     // ---- Window (section 3.5) ---------------------------------------------
     ...[
-      ['scene', 'Scene', 'Ctrl+1', true],
-      ['game', 'Game', 'Ctrl+2', true],
-      ['hierarchy', 'Hierarchy', 'Ctrl+3', true],
-      ['inspector', 'Inspector', 'Ctrl+4', true],
-      ['project', 'Project', 'Ctrl+5', true],
-      ['console', 'Console', 'Ctrl+6', true],
-      ['profiler', 'Profiler', 'Ctrl+7', true],
-      ['documentation', 'Documentation', '', true],
-      ['animation', 'Animation', '', false],
-      ['animator', 'Animator', '', false],
-      ['materialEditor', 'Material Editor', '', false],
-      ['inputDebugger', 'Input Debugger', '', false],
-      ['audioMixer', 'Audio Mixer', '', false],
-      ['buildReport', 'Build Report', '', false],
+      ['scene', 'المشهد', 'Ctrl+1', true],
+      ['game', 'اللعبة', 'Ctrl+2', true],
+      ['hierarchy', 'العناصر', 'Ctrl+3', true],
+      ['inspector', 'الخصائص', 'Ctrl+4', true],
+      ['project', 'المشروع', 'Ctrl+5', true],
+      ['console', 'السجل', 'Ctrl+6', true],
+      ['profiler', 'الأداء', 'Ctrl+7', true],
+      ['documentation', 'التوثيق', '', true],
+      ['animation', 'التحريك', '', false],
+      ['animator', 'محرر التحريك', '', false],
+      ['materialEditor', 'محرر المواد', '', false],
+      ['inputDebugger', 'فاحص الإدخال', '', false],
+      ['audioMixer', 'مازج الصوت', '', false],
+      ['buildReport', 'تقرير البناء', '', false],
     ].map(([panel, label, shortcut, built]) => ({
       id: `window.${panel}`, label, menu: ['Window'], section: '3.5',
       icon: 'panel', shortcut, group: 'panels', panel,
@@ -382,11 +382,11 @@ export function buildCommands() {
 
     // ---- Toolbar (section 4) ----------------------------------------------
     ...[
-      ['select', 'Select Tool', 'Q', 'cursor-select'],
-      ['move', 'Move Tool', 'W', 'move-3d'],
-      ['rotate', 'Rotate Tool', 'E', 'rotate-3d'],
-      ['scale', 'Scale Tool', 'R', 'scale-3d'],
-      ['rect', 'Rect Tool', 'T', 'rect'],
+      ['select', 'أداة التحديد', 'Q', 'cursor-select'],
+      ['move', 'أداة التحريك', 'W', 'move-3d'],
+      ['rotate', 'أداة التدوير', 'E', 'rotate-3d'],
+      ['scale', 'أداة التحجيم', 'R', 'scale-3d'],
+      ['rect', 'أداة المستطيل', 'T', 'rect'],
     ].map(([tool, label, shortcut, icon]) => ({
       id: `tool.${tool}`, label, menu: null, section: '4', toolbar: true,
       icon, shortcut, group: 'tools', tool,
@@ -493,6 +493,6 @@ export const SECTION_13 = [
   ['Delete', 'edit.delete', 'Scene/Project'],
   ['Ctrl+D', 'edit.duplicate', 'Scene/Project'],
   ['Ctrl+P', 'toolbar.play', 'Editor'],
-  ['Ctrl+Shift+F', 'edit.findProject', 'Project'],
+  ['Ctrl+Shift+F', 'edit.findProject', 'المشروع'],
   ['F1', 'help.documentation', 'General'],
 ];

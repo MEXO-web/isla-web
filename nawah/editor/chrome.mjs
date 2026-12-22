@@ -17,7 +17,7 @@ export function buildTitleBar(app) {
   // On a phone the menus live in a drawer, so the button that opens it is part
   // of the title bar and is rebuilt with it.
   const drawer = ctx.isPhone ? el('button', {
-    class: 'drawer-btn', 'aria-label': 'Menus', title: 'Menus', text: '\u2630',
+    class: 'drawer-btn', 'aria-label': 'القوائم', title: 'القوائم', text: '\u2630',
     onclick: () => ctx.toggleMenuDrawer(),
   }) : null;
   return el('div', { class: 'titlebar', role: 'banner' }, [
@@ -31,7 +31,7 @@ export function buildTitleBar(app) {
     }),
     el('span', { class: 'title-sep', text: '·' }),
     el('span', { class: 'title-scene', text: scene }),
-    dirty ? el('span', { class: 'dirty', title: 'Unsaved changes', text: '*' }) : null,
+    dirty ? el('span', { class: 'dirty', title: 'تغييرات غير محفوظة', text: '*' }) : null,
     el('span', { class: 'grow' }),
     el('span', { class: 'title-note', text: ctx.engineReady() ? ctx.frameRateText() : 'engine loading' }),
     el('span', { class: 'divider' }),
@@ -47,7 +47,7 @@ export function buildTitleBar(app) {
 
 export function buildMenuBar(app) {
   const ctx = app.ctx;
-  const bar = el('div', { class: 'menubar', role: 'menubar', 'aria-label': 'Main menu' });
+  const bar = el('div', { class: 'menubar', role: 'menubar', 'aria-label': 'القائمة الرئيسية' });
   // The seven roots are registry keys, which stay English so a command can be
   // found by the same word everywhere in the code. What the bar shows is Arabic,
   // because the bar is read by a person.
@@ -216,7 +216,7 @@ function listFor(app, commandId) {
 
 export function buildToolbar(app) {
   const ctx = app.ctx;
-  const bar = el('div', { class: 'toolbar', role: 'toolbar', 'aria-label': 'Tools' });
+  const bar = el('div', { class: 'toolbar', role: 'toolbar', 'aria-label': 'الأدوات' });
   const commands = app.registry.list().filter((c) => c.toolbar);
   let lastGroup = null;
   for (const command of commands) {
@@ -341,7 +341,7 @@ function renderFloat(app, float) {
       onclick: () => app.dockFloating(float.panel),
     }),
     el('button', {
-      class: 'tab-tool', title: 'Close', html: icon('close', { size: 12 }),
+      class: 'tab-tool', title: 'إغلاق', html: icon('close', { size: 12 }),
       onclick: () => app.togglePanel(float.panel),
     }),
   ]);
@@ -368,7 +368,7 @@ function renderFloat(app, float) {
 }
 
 function makeSplitter(app, node, index) {
-  const handle = el('div', { class: `splitter ${node.dir}`, role: 'separator', tabindex: '0', 'aria-label': 'Resize panels' });
+  const handle = el('div', { class: `splitter ${node.dir}`, role: 'separator', tabindex: '0', 'aria-label': 'تغيير حجم اللوحات' });
   let start = null;
   handle.addEventListener('pointerdown', (event) => {
     start = { pos: node.dir === 'row' ? event.clientX : event.clientY, sizes: node.sizes.slice() };
@@ -416,7 +416,7 @@ export function openModal(app, { title, body, actions = [], wide = false }) {
 
   const header = el('header', {}, [
     el('h2', { text: title }),
-    el('button', { class: 'btn ghost small', html: icon('close', { size: 13 }), title: 'Close', onclick: close }),
+    el('button', { class: 'btn ghost small', html: icon('close', { size: 13 }), title: 'إغلاق', onclick: close }),
   ]);
   const content = el('div', { class: 'modal-body' }, body);
   const footer = el('footer', {});

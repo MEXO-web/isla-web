@@ -296,7 +296,7 @@ export function renderInspector(ctx) {
 
     const nameInput = el('input', {
       class: 'name-input', type: 'text', value: ctx.pieceName(index), 'aria-label': 'Piece name',
-      title: 'The name shown in the hierarchy. The engine names a piece by its file, so this renames it here only.',
+      title: 'الاسم الظاهر في قائمة العناصر. المحرك يسمّي القطعة بملفها، فهذا الاسم هنا فقط.',
       onchange: () => ctx.renamePiece(index, nameInput.value),
     });
     root.appendChild(el('div', { class: 'insp-head' }, [
@@ -317,7 +317,7 @@ export function renderInspector(ctx) {
         }),
         numberField('Scale', piece.scale, {
           step: 0.1, unit: '×', min: 0.01, max: 100,
-          title: 'Uniform scale. A piece cannot be scaled to nothing.',
+          title: 'تحجيم موحّد. لا يمكن تحجيم القطعة إلى لا شيء.',
           onCommit: (v) => ctx.setTransform(index, piece.x, piece.z, piece.turn, v),
         }),
       ]),
@@ -338,11 +338,11 @@ export function renderInspector(ctx) {
           onclick: () => ctx.pingAsset(piece.path),
         }),
         el('button', {
-          class: 'btn small', text: 'نسخ المسار', title: 'Copy the asset path',
+          class: 'btn small', text: 'نسخ المسار', title: 'انسخ مسار الأصل',
           onclick: () => ctx.copySelectedPath(),
         }),
       ]),
-      el('div', { class: 'kv' }, [el('span', { text: 'المادة' }), el('b', { text: 'from the .glb' })]),
+      el('div', { class: 'kv' }, [el('span', { text: 'المادة' }), el('b', { text: 'من ملف .glb' })]),
       // Enum: the three looks the renderer has.
       el('div', { class: 'seg', role: 'group', 'aria-label': 'Piece mode' }, ['solid', 'ghost', 'physical'].map((mode) =>
         el('button', {
@@ -396,11 +396,11 @@ export function renderProject(ctx) {
   // are the same file.
   const transfer = el('div', { class: 'row' }, [
     el('button', {
-      class: 'btn wide left', text: 'تنزيل المشروع كملف', title: 'Export this street as a file',
+      class: 'btn wide left', text: 'تنزيل المشروع كملف', title: 'نزّل هذا الشارع كملف',
       onclick: () => { if (window.__nawahExport) window.__nawahExport(); else ctx.toast('The page cannot export right now', 'error'); },
     }),
     el('button', {
-      class: 'btn wide left', text: 'فتح ملف شارع', title: 'Open a street file',
+      class: 'btn wide left', text: 'فتح ملف شارع', title: 'افتح ملف شارع',
       onclick: () => { if (window.__nawahOpenFile) window.__nawahOpenFile(); },
     }),
   ]);
@@ -503,7 +503,7 @@ export function renderConsole(ctx) {
     chip('info'), chip('warning'), chip('error'),
     el('span', { class: 'grow' }),
     el('button', {
-      class: 'btn small', text: 'مسح', title: 'Clear the log',
+      class: 'btn small', text: 'مسح', title: 'امسح السجل',
       onclick: () => { ctx.clearLog(); paint(); },
     }),
     el('button', {
