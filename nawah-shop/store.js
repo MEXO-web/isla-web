@@ -71,7 +71,11 @@ function paintButton(el, t, pct) {
   }
   b.disabled = false;
   b.className = 'add';
-  b.textContent = 'أضف للمشروع';
+  // A Sketchfab tile cannot be downloaded by this page: that needs the person's
+  // own Sketchfab account. Say so on the button instead of failing quietly.
+  const needsAccount = !t.file;
+  b.textContent = needsAccount ? 'يحتاج حساب Sketchfab' : 'أضف للمشروع';
+  b.classList.toggle('needs-account', needsAccount);
 }
 
 function esc(s) {
@@ -102,11 +106,7 @@ async function load({ append = false } = {}) {
   if (!append) { skeletons(); notice(''); }
 
   if (FORCE_CATALOGUE) return showCatalogue('الكتالوج المحفوظ على السيرفر');
-  // A plain open leads with the models we host, because those are the only ones
-  // "أضف للمشروع" can actually put in the scene: a Sketchfab model needs the
-  // person's own account to download. A search still reaches Sketchfab.
-  const browsing = !state.q && !state.category && !Object.values(state.filters).some(Boolean);
-  if (browsing && !append) return showCatalogue('', { hosted: true });
+
   if (params.get('slow') === '1') await new Promise((r) => setTimeout(r, 6000)); // dev aid: see the loading state
 
   try {
@@ -124,6 +124,7 @@ async function load({ append = false } = {}) {
     else if (r.filteredOut) notice(`اتشال ${r.filteredOut} موديل لأن رخصته أو صورته ما تنفعش للعرض.`);
     $('more').hidden = !r.cursor;
     $('sourceLine').textContent = 'موديلات مجانية من Sketchfab — بتتحدّث لايف';
+    paintHostedDoor('الموديلات الجاهزة للإضافة', () => showCatalogue('', { hosted: true }));
     paintMode(r);
   } catch (e) {
     state.offline = true;
@@ -150,12 +151,32 @@ async function showCatalogue(reason, { hosted = false } = {}) {
     $('sourceLine').textContent = hosted
       ? `موديلات مستضافة عندنا — ${cat.tiles.length} موديل جاهز للإضافة للمشروع`
       : 'الكتالوج المحفوظ — Sketchfab مش متاح دلوقتي';
+    paintHostedDoor(hosted ? 'رجوع لكل موديلات Sketchfab' : 'الموديلات الجاهزة للإضافة',
+      () => { if (hosted) load(); else showCatalogue('', { hosted: true }); });
     $('more').hidden = true;
   } catch (e) {
     $('grid').innerHTML = '';
     $('offline').hidden = false;
     $('offlineBody').textContent = 'مش قادر أوصل للسيرفر ولا لـ Sketchfab. اللي في مشروعك شغال عادي.';
   }
+}
+
+// One small switch between the two shelves: everything free on Sketchfab, and
+// the models we host, which are the ones "أضف" can put in the scene right now.
+function paintHostedDoor(label, onclick) {
+  const line = $('sourceLine');
+  if (!line) return;
+  let door = document.getElementById('sourceDoor');
+  if (!door) {
+    door = document.createElement('button');
+    door.id = 'sourceDoor';
+    door.className = 'ghost';
+    door.style.marginInlineStart = '8px';
+    door.style.fontSize = '12px';
+    line.after(door);
+  }
+  door.textContent = label;
+  door.onclick = onclick;
 }
 
 function effectiveSort() {

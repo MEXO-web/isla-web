@@ -25,6 +25,8 @@ h1{font-size:26px;margin:0;letter-spacing:-.2px}
 .search input::placeholder{color:#6d777c}
 .search input:focus{outline:none;border-color:#3b4a50;background:#1b2125}
 .go,.primary,.ghost,.more,.chip{font-family:inherit;cursor:pointer}
+/* A Sketchfab tile cannot be downloaded by this page: the button says so. */
+.add.needs-account{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600}
 .go{background:var(--ink);color:#0d1012;border:0;border-radius:14px;padding:0 18px;font-size:14px;font-weight:600}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:9px 12px;font-size:13px}
 .primary{background:var(--ink);color:#0d1012;border:0;border-radius:12px;padding:11px 16px;font-size:14px;font-weight:600}
