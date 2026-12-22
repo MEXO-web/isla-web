@@ -33,6 +33,7 @@ export function buildTitleBar(app) {
     el('span', { class: 'title-scene', text: scene }),
     dirty ? el('span', { class: 'dirty', title: 'تغييرات غير محفوظة', text: '*' }) : null,
     el('span', { class: 'grow' }),
+    buildProChip(ctx),
     // Not the frame rate: a stranger opening this link should not meet a number
     // that depends on the machine they happen to have. The real figure is in the
     // الأرقام panel.
@@ -49,6 +50,31 @@ export function buildTitleBar(app) {
 // A stranger who opens the link from his CV lands in the editor, not on the hub,
 // so the one line that says what this thing can do has to live in the editor's
 // own header. Short enough to read at 390 without wrapping.
+// What PRO means here, in one place: a gold chip in the header, and a line that
+// says exactly what it stands for. Nothing wears the badge that does not work.
+export const PRO_FEATURES = [
+  'PBR بخرائطه: اللون والخشونة والمعدن والإطباق',
+  'ظلال حقيقية بخريطة عمق',
+  'تظليل بيئي (AO)',
+  'تنعيم حواف 4x',
+  'فيزياء Jolt',
+  'تحديد متعدد',
+  'تقريب مثبّت على إصبعين',
+  'دوران حول المركز',
+];
+
+export function proLine() {
+  return 'PRO تعني: يعمل فعلاً في هذا المحرك الآن. ' + PRO_FEATURES.join('، ') + '.';
+}
+
+export function buildProChip(ctx) {
+  return el('button', {
+    class: 'pro-chip', type: 'button', title: proLine(),
+    'aria-label': 'PRO: ما يعمل فعلاً في هذا المحرك',
+    onclick: () => { if (ctx.toast) ctx.toast(proLine(), 'info'); },
+  }, [el('span', { text: 'PRO' })]);
+}
+
 export function buildStatusLine() {
   return el('div', {
     class: 'status-line', role: 'status',

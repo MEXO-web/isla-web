@@ -165,7 +165,9 @@ export function attachSceneGestures(app) {
       moved = false;
       // The whole rule: a piece is already chosen, so this finger moves it.
       const sel = bridge().selected ? bridge().selected() : -1;
-      if (sel >= 0) {
+      // While the simulation runs the scene belongs to the engine: a finger on a
+      // piece is not a drag, and a tool that cannot act must not pretend to.
+      if (sel >= 0 && !app.playing) {
         mode = 'piece';
         const at = selectedCssPoint();
         grab = at ? { dx: at.x - event.clientX, dy: at.y - event.clientY } : { dx: 0, dy: 0 };

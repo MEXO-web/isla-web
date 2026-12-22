@@ -7,6 +7,7 @@
 // with the reason, the same rule the menus follow.
 
 import { icon } from './icons.mjs';
+import { PRO_FEATURES } from './chrome.mjs';
 
 const el = (tag, props = {}, children = []) => {
   const node = document.createElement(tag);
@@ -334,6 +335,14 @@ export function renderInspector(ctx) {
         el('div', { text: 'لا قطعة محددة.' }),
         el('div', { class: 'hint', text: 'اختر قطعة من قائمة العناصر أو اضغط عليها في المشهد. Ctrl-ضغطة تضيف إلى التحديد، وShift-ضغطة تأخذ مدى.' }),
       ]));
+      root.appendChild(el('section', { class: 'card pro-card' }, [
+        el('header', {}, [
+          el('span', { class: 'pro-chip', text: 'PRO' }),
+          el('span', { text: 'ما يعمل فعلاً في هذا المحرك' }),
+        ]),
+        el('div', { class: 'card-body' }, PRO_FEATURES.map((line) =>
+          el('div', { class: 'pro-line', text: line }))),
+      ]));
       return;
     }
 
@@ -467,6 +476,12 @@ export function renderInspector(ctx) {
   
     // Put the field the person was in back where it was, with the caret where it
     // was, so a refresh from the engine is invisible to someone mid-edit.
+    if (ctx.playing && ctx.playing()) {
+      // The simulation owns the scene: every field and button that would change
+      // something is disabled, and the panel says why instead of doing nothing.
+      for (const node of root.querySelectorAll('input,textarea,select,button')) node.disabled = true;
+      root.appendChild(el('p', { class: 'hint playing-lock', text: 'المحاكاة تعمل: التحرير مقفل حتى الإيقاف.' }));
+    }
     if (keep && keep.label) {
       const again = [...root.querySelectorAll('input,textarea')].find((node) => node.getAttribute('aria-label') === keep.label);
       if (again) {

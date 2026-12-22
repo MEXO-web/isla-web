@@ -196,6 +196,10 @@ export function createBridge(getModule) {
 
     // ---- the run ---------------------------------------------------------
     setPaused(on) { if (has('NawahSetPaused')) num('NawahSetPaused', on ? 1 : 0); },
+    // Play runs the simulation; stop puts every piece back exactly as it was.
+    playing() { return has('NawahPlaying') ? num('NawahPlaying') === 1 : false; },
+    playStart() { return has('NawahPlayStart') ? num('NawahPlayStart') : 0; },
+    playStop() { return has('NawahPlayStop') ? num('NawahPlayStop') : 0; },
     stepOnce() { return has('NawahStepOnce') ? num('NawahStepOnce') : 0; },
     focusSelected() { return has('NawahFocusSelected') ? num('NawahFocusSelected') : 0; },
     setParent(index, parentIndex) {

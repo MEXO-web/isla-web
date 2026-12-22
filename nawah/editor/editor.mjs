@@ -82,6 +82,10 @@ export class EditorApp {
     this.selectionIndex = -1;
     this.selectionSet = new Set();
     this.pivotMode = 'pivot';
+    // Play runs the simulation; until it is pressed nothing falls, because the
+    // engine is paused. Editing is locked while it runs.
+    this.playing = false;
+    this.pausedOnce = false;
     // The phone shape: one panel at a time, a drawer for the menus, and the
     // page's piece bar still reachable at the bottom. Chosen by width, so the
     // same page serves both and the desktop layout is untouched.
@@ -269,6 +273,8 @@ export class EditorApp {
       selectedIndices: () => app.selectedIndices(),
       selectionCentre: () => app.selectionCentre(),
       pivotMode: () => app.pivotMode,
+      playing: () => app.playing,
+      togglePlay: () => app.togglePlay(),
       togglePivot: () => app.togglePivot(),
       setParent: (index, parent) => app.setParent(index, parent),
       parentOf: (index) => app.parentOf(index),
@@ -360,6 +366,14 @@ export class EditorApp {
     this.redoStack.length = 0;
   }
 
+  // The editor opens paused: a piece put down stays exactly where it was put until
+  // play is pressed. Done once, as soon as the engine is up.
+  pauseOnceReady() {
+    if (this.pausedOnce || !this.engineReady()) return;
+    this.pausedOnce = true;
+    if (this.bridge.setPaused) this.bridge.setPaused(true);
+  }
+
   markDirty() {
     this.dirty = true;
     this.refresh();
@@ -405,6 +419,37 @@ export class EditorApp {
     if (this.selectionIndex >= 0) this.bridge.select(this.selectionIndex);
     this.refresh();
     this.log(`selected ${this.selectionSet.size} piece(s)`, 'info', 'editor');
+  }
+
+  // ---- play and stop ---------------------------------------------------
+  togglePlay() {
+    if (this.playing) this.stopPlay();
+    else this.startPlay();
+  }
+
+  startPlay() {
+    if (this.playing) return false;
+    const started = this.bridge.playStart ? this.bridge.playStart() : 0;
+    if (!started) {
+      this.log('play: the engine refused to start', 'error', 'editor');
+      return false;
+    }
+    this.playing = true;
+    // Nothing is being edited while the world moves, so the tool goes back to
+    // selecting: a move tool that silently does nothing is worse than no tool.
+    this.tool = 'select';
+    this.refresh();
+    this.log('play: simulation running, editing locked', 'info', 'editor');
+    return true;
+  }
+
+  stopPlay() {
+    if (!this.playing) return false;
+    if (this.bridge.playStop) this.bridge.playStop();
+    this.playing = false;
+    this.refresh();
+    this.log('stop: every piece is back where it was', 'info', 'editor');
+    return true;
   }
 
   togglePivot() {
@@ -845,6 +890,7 @@ export class EditorApp {
 
   refresh() {
     if (!this.workspace) return;
+    this.pauseOnceReady();
     const title = buildTitleBar(this);
     const old = this.workspace.querySelector('.titlebar');
     if (old) old.replaceWith(title);

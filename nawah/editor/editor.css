@@ -509,3 +509,46 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
    rule, so it lives here and gets re-added after every merge. */
 .nawah-editor .top-chrome:not(.in-drawer) > .toolbar,
 .nawah-editor .top-chrome:not(.in-drawer) > .phone-tabs { display: none; }
+
+
+/* Play and stop: the label is the state, and the target is a finger's size. */
+.btn.play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(200, 245, 230, 0.35);
+  background: rgba(24, 40, 36, 0.9);
+  color: #c8f5e6;
+  font: 600 13px/1 inherit;
+}
+.btn.play-btn .play-mark { display: inline-flex; }
+.btn.play-btn .play-label { white-space: nowrap; }
+.btn.play-btn.on {
+  background: #d8553f;
+  border-color: #f08a76;
+  color: #fff8f5;
+}
+.playing-lock { color: #f0c07a; }
+
+
+/* The PRO badge: gold, small, and never a claim on something that does not work. */
+.pro-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid #b98f2e;
+  background: linear-gradient(180deg, #f6d98a, #d8ac45);
+  color: #2a1d05;
+  font: 700 10px/1.2 inherit;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+button.pro-chip { min-height: 22px; cursor: pointer; }
+.pro-card .card-body { display: grid; gap: 6px; }
+.pro-line { font: 12px/1.45 inherit; color: var(--fg, #dfe9e4); opacity: 0.9; }
