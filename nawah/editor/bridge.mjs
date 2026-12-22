@@ -249,6 +249,19 @@ export function createBridge(getModule) {
     zoomAt(ndcX, ndcY, factor) { return has('NawahZoomAt') ? num('NawahZoomAt', ndcX, ndcY, factor) : 0; },
     panNdc(ndcX, ndcY, dxNdc, dyNdc) { return has('NawahPanNdc') ? num('NawahPanNdc', ndcX, ndcY, dxNdc, dyNdc) : 0; },
     inputLook(dx, dy) { if (has('NawahInputLook')) num('NawahInputLook', dx, dy); },
+    // The person walking, and where they ended up. The arrow chips use these when
+    // nothing is selected.
+    walkMove(forward, right) { if (has('NawahWalkMove')) call('NawahWalkMove', null, ['number', 'number'], [forward, right]); },
+    cameraPosition() {
+      if (!has('NawahCameraPosition') || !has('NawahCameraPointBuffer')) return null;
+      const m = module();
+      if (!m || !m.HEAPF64) return null;
+      const ptr = num('NawahCameraPointBuffer');
+      if (!ptr) return null;
+      if (!num('NawahCameraPosition')) return null;
+      const base = ptr >> 3;
+      return { x: m.HEAPF64[base], y: m.HEAPF64[base + 1], z: m.HEAPF64[base + 2] };
+    },
     inputMove(forward, right, up, sprint) { if (has('NawahInputMove')) num('NawahInputMove', forward, right, up, sprint ? 1 : 0); },
 
     // ---- the project file ------------------------------------------------

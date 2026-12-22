@@ -67,11 +67,36 @@ export function proLine() {
   return 'PRO تعني: يعمل فعلاً في هذا المحرك الآن. ' + PRO_FEATURES.join('، ') + '.';
 }
 
+// The badge opens the list itself, as a sheet: a toast is gone before it is read,
+// and on a phone it lands under the chips. This is the same card the inspector
+// shows, at full height, above the bottom bar, dismissed by its own button or a
+// tap outside it.
+export function openProSheet(ctx) {
+  const existing = document.querySelector('.pro-sheet');
+  if (existing) { existing.remove(); return null; }
+  const close = () => { sheet.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (event) => { if (event.key === 'Escape') close(); };
+  const sheet = el('div', { class: 'pro-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'PRO' }, [
+    el('div', { class: 'pro-sheet-head' }, [
+      el('span', { class: 'pro-chip', text: 'PRO' }),
+      el('span', { class: 'pro-sheet-title', text: 'ما يعمل فعلاً في هذا المحرك' }),
+      el('button', { class: 'pro-sheet-close', type: 'button', 'aria-label': 'إغلاق', text: '\u2715', onclick: close }),
+    ]),
+    el('p', { class: 'pro-sheet-line', text: 'PRO هنا تعني: الميزة موجودة وتعمل في هذا البناء، لا وعداً بها.' }),
+    el('div', { class: 'pro-sheet-body' }, PRO_FEATURES.map((line) => el('div', { class: 'pro-line', text: line }))),
+  ]);
+  const scrim = el('div', { class: 'pro-scrim', onclick: close });
+  document.body.append(scrim, sheet);
+  document.addEventListener('keydown', onKey);
+  if (ctx && ctx.log) ctx.log('PRO: opened the feature list', 'info', 'editor');
+  return sheet;
+}
+
 export function buildProChip(ctx) {
   return el('button', {
-    class: 'pro-chip', type: 'button', title: proLine(),
+    class: 'pro-chip pro-chip-btn', type: 'button', title: proLine(),
     'aria-label': 'PRO: ما يعمل فعلاً في هذا المحرك',
-    onclick: () => { if (ctx.toast) ctx.toast(proLine(), 'info'); },
+    onclick: () => openProSheet(ctx),
   }, [el('span', { text: 'PRO' })]);
 }
 
