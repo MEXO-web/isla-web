@@ -62,7 +62,24 @@ export function renderHierarchy(ctx) {
   });
   const tree = el('div', { class: 'tree', role: 'tree', 'aria-label': 'Scene hierarchy', tabindex: '-1' });
   const footer = el('div', { class: 'panel-foot' });
-  root.append(search, tree, footer);
+  // A phone has no ctrl key, so a plain tap could only ever replace the
+  // selection. This puts the tree in add-mode: every tap adds, and a tap on a
+  // row already in the selection takes it out. It sits beside the search field,
+  // not in the footer: the footer is under the piece chips at 390 wide.
+  const addMode = el('button', {
+    class: 'btn addmode', title: 'وضع الإضافة: كل نقرة تضيف إلى التحديد بدل أن تستبدله',
+    'aria-pressed': 'false', 'data-addmode': '1',
+    onclick: (event) => {
+      state.additive = !state.additive;
+      const b = event.currentTarget;
+      b.classList.toggle('on', state.additive);
+      b.setAttribute('aria-pressed', String(state.additive));
+      if (ctx.toast) ctx.toast(state.additive ? 'وضع الإضافة مفعّل: النقر يضيف' : 'وضع الإضافة متوقف', 'info');
+    },
+    text: 'تحديد +',
+  });
+  const top = el('div', { class: 'hier-top' }, [search, addMode]);
+  root.append(top, tree, footer);
   const state = { filter: '', dragging: null, additive: false };
 
   const matches = (text) => state.filter === '' || String(text).toLowerCase().includes(state.filter);
@@ -245,21 +262,6 @@ export function renderHierarchy(ctx) {
   footer.append(
     el('button', { class: 'btn', onclick: () => ctx.openMenuAt('GameObject', footer), text: '+ إنشاء' }),
     el('button', { class: 'btn', title: 'احذف المحدد (Delete)', onclick: () => ctx.execute('edit.delete'), text: 'حذف' }),
-    // A phone has no ctrl key, so a tap could only ever replace the selection.
-    // This puts the tree in add-mode: every tap adds, and a tap on a row that is
-    // already in adds nothing twice because select() toggles it out.
-    el('button', {
-      class: 'btn', title: 'وضع الإضافة: كل نقرة تضيف إلى التحديد بدل أن تستبدله',
-      'aria-pressed': 'false', 'data-addmode': '1',
-      onclick: (event) => {
-        state.additive = !state.additive;
-        const b = event.currentTarget;
-        b.classList.toggle('on', state.additive);
-        b.setAttribute('aria-pressed', String(state.additive));
-        if (ctx.toast) ctx.toast(state.additive ? 'وضع الإضافة مفعّل: النقر يضيف' : 'وضع الإضافة متوقف', 'info');
-      },
-      text: 'تحديد متعدد',
-    }),
     el('button', { class: 'btn', title: 'حدّد كل القطع الموضوعة (Ctrl+A)', onclick: () => ctx.execute('edit.selectAll'), text: 'الكل' }),
   );
 
