@@ -52,9 +52,7 @@
   display: flex; align-items: center; gap: 4px; flex: 0 0 auto;
   padding: 3px 8px; font-size: 10px; line-height: 1.6; color: #9fb2c4;
   background: #0b1218; border-bottom: 1px solid var(--ed-line);
-  white-space: nowrap; overflow: hidden;
-  mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+  white-space: nowrap; overflow: hidden; direction: rtl;
 }
 .nawah-editor .status-line-phase { color: #a8f5ea; font-weight: 600; }
 .nawah-editor .status-line-sep { color: #4b5b6b; }
