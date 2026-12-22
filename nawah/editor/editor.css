@@ -336,6 +336,16 @@
 /* Above the launcher: New Project and Open Project are opened from it, and a
    dialog under the screen that opened it is a dialog nobody can press. */
 .nawah-editor .modal-host { position: fixed; inset: 0; pointer-events: none; z-index: 900; }
+/* While a dialog is open it is the only thing a thumb can reach. The phone's
+   piece bar and the toolbar are page-level chrome at a lower z-index, and on a
+   390 px screen they were drawn straight over the dialog's own buttons: the
+   person could see the dialog and could not press Create. Hidden, not covered. */
+body:has(.modal-backdrop) #placeBar,
+body:has(.modal-backdrop) #settingsPanel,
+body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
+/* And the dialog itself fits the screen, with its buttons always in reach. */
+.nawah-editor .modal { max-height: calc(100vh - 20px); display: flex; flex-direction: column; }
+.nawah-editor .modal footer { position: sticky; bottom: 0; background: var(--ed-panel); }
 .nawah-editor .modal-backdrop {
   position: absolute; inset: 0; background: #04070ab8; display: flex; align-items: center;
   justify-content: center; pointer-events: auto; padding: 24px;
@@ -408,7 +418,16 @@
     min-height: 52px; height: auto; flex-wrap: wrap; overflow: visible;
     padding: 4px 6px; gap: 4px;
   }
-  .nawah-editor .tb-btn { height: 40px; min-width: 44px; padding: 0 10px; }
+  /* A finger is not a mouse: every control he hits is at least 44 px in both
+     directions, which is the smallest target a thumb hits reliably. */
+  .nawah-editor .tb-btn { height: 44px; min-width: 44px; padding: 0 10px; }
+  .nawah-editor .drawer-btn { width: 44px; height: 44px; }
+  .nawah-editor .btn { min-height: 44px; }
+  .nawah-editor .modal header .btn, .nawah-editor .modal-close { min-width: 44px; min-height: 44px; font-size: 16px; }
+  /* The launcher's own buttons carry their own height; on a phone they are the
+     first thing a thumb meets, so they get the same 44 px floor. */
+  .nawah-editor .launcher .btn, .nawah-editor .launcher-actions .btn { min-height: 44px; }
+  .nawah-editor .menu-root { min-height: 44px; }
   .nawah-editor .tb-badge { font-size: 9px; }
 
   /* the panel tabs, and one panel filling what is left */
@@ -417,7 +436,7 @@
     border-bottom: 1px solid var(--ed-line); flex: 0 0 auto;
   }
   .nawah-editor .phone-tab {
-    flex: 0 0 auto; min-height: 40px; padding: 0 14px; border-radius: 8px;
+    flex: 0 0 auto; min-height: 44px; padding: 0 14px; border-radius: 8px;
     border: 1px solid var(--ed-line); background: #121a23; color: var(--ed-dim);
     font: inherit; font-size: 13px; cursor: pointer;
   }

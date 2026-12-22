@@ -1572,7 +1572,7 @@ export class EditorApp {
           el('div', { class: 'sub', text: 'مشغّل المشاريع' }),
         ]),
         el('span', { class: 'grow' }),
-        el('span', { class: 'chip', text: stats ? `${Math.round(stats.fps)} fps` : 'engine idle' }),
+        el('span', { class: 'chip', text: stats ? `${Math.round(stats.fps)} fps` : 'المحرك خامل' }),
       ]),
       el('div', { class: 'launcher-actions' }, [
         el('button', { class: 'btn primary big', text: 'مشروع جديد', onclick: () => this.newProjectDialog() }),

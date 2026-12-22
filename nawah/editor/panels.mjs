@@ -662,7 +662,13 @@ export function renderScene(ctx) {
     const tool = ctx.tool();
     const piece = ctx.selection();
     overlay.textContent = '';
-    overlay.appendChild(el('span', { class: 'view-chip', text: `${tool} tool` }));
+    // The tool's own name, not its id: the id is what the registry calls it, and
+    // 'select tool' under a scene is a word he should not have to translate.
+    const toolNames = {
+      select: 'أداة التحديد', move: 'أداة التحريك', rotate: 'أداة التدوير',
+      scale: 'أداة التحجيم', rect: 'أداة المستطيل',
+    };
+    overlay.appendChild(el('span', { class: 'view-chip', text: toolNames[tool] || 'أداة التحديد' }));
     if (piece.has) {
       overlay.appendChild(el('span', {
         class: 'view-chip', text: `${ctx.pieceName(piece.index)}  ${fmt(piece.x, 1)}, ${fmt(piece.z, 1)}  ${Math.round(piece.turn)}°`,

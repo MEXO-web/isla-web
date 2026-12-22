@@ -33,7 +33,7 @@ export function buildTitleBar(app) {
     el('span', { class: 'title-scene', text: scene }),
     dirty ? el('span', { class: 'dirty', title: 'تغييرات غير محفوظة', text: '*' }) : null,
     el('span', { class: 'grow' }),
-    el('span', { class: 'title-note', text: ctx.engineReady() ? ctx.frameRateText() : 'engine loading' }),
+    el('span', { class: 'title-note', text: ctx.engineReady() ? ctx.frameRateText() : 'جارٍ تحميل المحرك' }),
     el('span', { class: 'divider' }),
     el('button', {
       class: 'btn ghost small', title: 'أعد اللوحات كما بدأت',
@@ -416,7 +416,7 @@ export function openModal(app, { title, body, actions = [], wide = false }) {
 
   const header = el('header', {}, [
     el('h2', { text: title }),
-    el('button', { class: 'btn ghost small', html: icon('close', { size: 13 }), title: 'إغلاق', onclick: close }),
+    el('button', { class: 'btn ghost small modal-close', text: '\u2715', 'aria-label': 'إغلاق', title: 'إغلاق', onclick: close }),
   ]);
   const content = el('div', { class: 'modal-body' }, body);
   const footer = el('footer', {});
