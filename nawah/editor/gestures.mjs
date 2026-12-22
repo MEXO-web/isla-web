@@ -63,9 +63,9 @@ export function attachSceneGestures(app) {
     if (!debugOn) return;
     if (!debugBox) {
       debugBox = document.createElement('div');
-      debugBox.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;' +
-        'background:rgba(4,8,12,.86);color:#c8f5e6;font:11px/1.45 ui-monospace,monospace;' +
-        'padding:7px 9px;border:1px solid rgba(200,245,230,.25);border-radius:8px;' +
+      debugBox.style.cssText = 'position:fixed;left:8px;top:calc(env(safe-area-inset-top, 0px) + 52px);z-index:9999;' +
+        'background:rgba(4,8,12,.86);color:#c8f5e6;font:10px/1.35 ui-monospace,monospace;max-width:52vw;' +
+        'padding:5px 7px;border:1px solid rgba(200,245,230,.25);border-radius:8px;' +
         'pointer-events:none;white-space:pre;direction:ltr;text-align:left';
       document.body.appendChild(debugBox);
     }
@@ -108,6 +108,9 @@ export function attachSceneGestures(app) {
   const onDown = (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    // A touch on the scene is a select-and-move touch, whatever the toolbar was
+    // left on: a rotate tool sitting in the corner must not swallow the gesture.
+    if (app.tool && app.tool !== 'select' && app.setTool) app.setTool('select');
     if (fingers.size === 1) {
       start = { x: event.clientX, y: event.clientY };
       moved = false;
