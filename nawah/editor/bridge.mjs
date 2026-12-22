@@ -153,7 +153,7 @@ export function createBridge(getModule) {
                [path, x, z, turn, scale, mode || 'solid'])
         : 0;
     },
-    applied() { return has('NawahApplied') ? num('NawahApplied') : 0; }
+    applied() { return has('NawahApplied') ? num('NawahApplied') : 0; },
     // Place one piece and know when THIS piece landed. The applied counter moves
     // when anything lands, so a load that waits on it moves on after the first
     // piece and paints a tree of one row over three pieces.
