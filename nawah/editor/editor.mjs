@@ -1159,8 +1159,11 @@ export class EditorApp {
   }
 
   closeModal() {
-    const backdrop = this.modalHost && this.modalHost.querySelector('.modal-backdrop');
-    if (backdrop) backdrop.remove();
+    // Every backdrop, not the first one: a second dialog used to survive a
+    // close that looked like it worked.
+    const backdrops = this.modalHost ? [...this.modalHost.querySelectorAll('.modal-backdrop')] : [];
+    for (const backdrop of backdrops) backdrop.remove();
+    if (backdrops.length === 0) return;
   }
 
   async openProject(name) {
@@ -1684,7 +1687,7 @@ export class EditorApp {
 
   showLauncher() {
     this.launcher.hidden = false;
-    this.pendingTour = !(this.prefsStore.read({}) || {}).tourSeen;
+    this.pendingTour = !(this.prefsStore.read({}) || {}).tourSeen && !this.tourShown && !this.tourTimer;
     if (this.pendingTour) {
       this.pendingTour = false;
       // Deferred, so the launcher is on screen before a dialog covers it. The
@@ -1750,7 +1753,12 @@ export class EditorApp {
   // closes by any route - تخط, تم, the ✕, Escape or a tap outside it.
   welcomeTour() {
     const prefs = this.prefsStore.read({}) || {};
-    if (prefs.tourSeen) return false;
+    // Once ever, and once per page load: showLauncher() runs on more than one
+    // path, and two scheduled tours stacked two backdrops. Closing the front one
+    // then left the other one on screen, which is a skip button that does
+    // nothing. This flag is the guard that makes that impossible.
+    if (prefs.tourSeen || this.tourShown) return false;
+    this.tourShown = true;
     const steps = [
       ['المشهد', 'لوحة المشهد هي العالم الذي تعدّله. اسحب للنظر، ومرّر للتحرك، واضغط على قطعة لتحديدها.'],
       ['العناصر', 'كل قطعة تضعها تظهر في قائمة العناصر على اليسار، وفوقها عُقد ملف المشهد نفسه.'],
@@ -1759,6 +1767,9 @@ export class EditorApp {
       ['السجل', 'السجل يعرض ما يقوله المحرك: ما حُمّل، وما فشل، ولماذا.'],
     ];
     let at = 0;
+    let modal = null;
+    // The tour closes the dialog it opened, not "the first backdrop in the host".
+    const finish = () => { this.markTourSeen(); if (modal) modal.close(); else this.closeModal(); };
     const body = el('div', { class: 'tour' });
     const paint = () => {
       body.textContent = '';
@@ -1768,12 +1779,12 @@ export class EditorApp {
         el('h3', { text: title }),
         el('p', { text }),
         el('div', { class: 'tour-actions' }, [
-          el('button', { class: 'btn ghost', text: 'تخطٍّ', onclick: () => { this.closeModal(); this.markTourSeen(); } }),
+          el('button', { class: 'btn ghost', text: 'تخطٍّ', onclick: finish }),
           el('button', {
             class: 'btn primary', text: at === steps.length - 1 ? 'تم' : 'التالي',
             onclick: () => {
               at += 1;
-              if (at >= steps.length) { this.closeModal(); this.markTourSeen(); return; }
+              if (at >= steps.length) { finish(); return; }
               paint();
             },
           }),
@@ -1781,7 +1792,7 @@ export class EditorApp {
       );
     };
     paint();
-    openModal(this, { title: 'مرحبًا بك في المحرر', body: [body], onClose: () => this.markTourSeen() });
+    modal = openModal(this, { title: 'مرحبًا بك في المحرر', body: [body], onClose: () => this.markTourSeen() });
     return true;
   }
 

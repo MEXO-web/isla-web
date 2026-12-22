@@ -188,7 +188,7 @@ function buildMenuPanel(app, rootName, { onDone }) {
 
   for (const sub of submenus) {
     panel.appendChild(el('div', { class: 'menu-sep' }));
-    panel.appendChild(el('div', { class: 'menu-group-title', text: sub }));
+    panel.appendChild(el('div', { class: 'menu-group-title', text: submenuName(sub) }));
     for (const command of app.registry.inMenu([rootName, sub])) addItem(command);
   }
 
@@ -204,6 +204,17 @@ function buildMenuPanel(app, rootName, { onDone }) {
   });
   return panel;
 }
+
+// Submenu titles, keyed by the name the registry groups commands under. The key
+// stays English because it is what menu[1] holds and what inMenu() matches; only
+// the label a person reads is Arabic. Same split as the catalogue aliases, and
+// the reason the raw names were left alone until now: changing the key would
+// empty the group rather than translate it.
+const SUBMENU_NAMES = {
+  '3D Object': 'مجسّمات', Light: 'إضاءة', Audio: 'صوت', UI: 'واجهة',
+  Effects: 'مؤثرات', 'قطع الشارع': 'قطع الشارع',
+};
+const submenuName = (name) => SUBMENU_NAMES[name] || name;
 
 // The dynamic lists a menu item can own.
 function listFor(app, commandId) {
