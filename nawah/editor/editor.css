@@ -444,6 +444,13 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
   .nawah-editor .top-chrome.in-drawer .phone-tab { width: 100%; min-height: 44px; text-align: right; padding: 0 12px; }
 
   /* the panel tabs, and one panel filling what is left */
+  /* On a phone the top chrome belongs to the drawer, and that is true before
+     any script runs as well as after. Without this the first paint shows the
+     toolbar and the tab strip over a 273 px scene and only the editor's own
+     move puts them away, so a slow load, a cached module or a reader that does
+     not run the editor all show the wrong layout. */
+  .nawah-editor .top-chrome:not(.in-drawer) > .toolbar,
+  .nawah-editor .top-chrome:not(.in-drawer) > .phone-tabs { display: none; }
   .nawah-editor .phone-tabs {
     display: flex; gap: 4px; overflow-x: auto; padding: 6px; background: var(--ed-panel-2);
     border-bottom: 1px solid var(--ed-line); flex: 0 0 auto;
