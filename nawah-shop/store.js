@@ -136,9 +136,45 @@ async function load({ append = false } = {}) {
 
 // The curated catalogue on our own server. Same tiles, so the screen keeps working
 // with no connection to Sketchfab at all.
-async function showCatalogue(reason, { hosted = false } = {}) {
+// Models we host ourselves, served through jsDelivr from MEXO-web/nawah-assets:
+// no account, no token, one tap, and the binaries never sit in the Pages repo.
+const HOSTED_URL = 'https://cdn.jsdelivr.net/gh/MEXO-web/nawah-assets@main/manifest.json';
+
+async function loadHostedTiles() {
+  const tiles = [];
+  try {
+    const r = await fetch(HOSTED_URL, { cache: 'no-store' });
+    const m = await r.json();
+    const base = HOSTED_URL.replace(/[^/]*$/, '');
+    for (const e of m.models || []) {
+      if (!e.file) continue;
+      tiles.push({
+        source: 'hosted', id: e.id, name: e.name, author: e.author || '',
+        author_url: e.source_url || '', licence: e.licence, licence_url: e.licence_url,
+        licence_badge: (e.licence || '').replace('CC BY ', 'CC BY '), licence_short: e.licence,
+        licence_tone: 'by', share_alike: false, non_commercial: false, no_derivs: false,
+        attribution_required: true, credit_line: e.credit_line || '',
+        thumbnail: e.thumbnail ? new URL(e.thumbnail, base).href : '',
+        thumbnail_large: e.thumbnail ? new URL(e.thumbnail, base).href : '',
+        viewer_url: e.source_url || '', bytes: e.bytes || 0, format: e.format || 'glb',
+        triangles: e.triangles ?? null, texture_max: 0, texture_count: 0,
+        downloadable: true, file: new URL(e.file, base).href, category: e.category || '',
+      });
+    }
+  } catch (e) { /* the hosted shelf is allowed to be empty */ }
+  // The 24 samples on Pages are the older shelf; the jsDelivr models come first
+  // and a model is listed once, whatever source it arrived from.
   try {
     const cat = await loadCatalogue();
+    const seen = new Set(tiles.map((t) => t.id));
+    for (const t of cat.tiles) if (!seen.has(t.id)) { tiles.push(t); seen.add(t.id); }
+  } catch (e) { /* the old samples are optional */ }
+  return tiles;
+}
+
+async function showCatalogue(reason, { hosted = false } = {}) {
+  try {
+    const cat = { tiles: await loadHostedTiles() };
     state.tiles = cat.tiles;
     state.cursor = '';
     render();
