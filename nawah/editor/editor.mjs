@@ -509,7 +509,7 @@ export class EditorApp {
   }
 
   async snapSelected() {
-    if (!this.selection().has) { this.toast('Select a piece first', 'error'); return; }
+    if (!this.selection().has) { this.toast('اختر قطعة أولاً', 'error'); return; }
     const before = this.bridge.applied();
     this.pushHistory();
     this.bridge.snapSelected();
@@ -584,7 +584,7 @@ export class EditorApp {
 
   async deleteSelection() {
     const indices = this.selectedIndices();
-    if (indices.length === 0) { this.toast('Select a piece first', 'error'); return; }
+    if (indices.length === 0) { this.toast('اختر قطعة أولاً', 'error'); return; }
     const before = this.bridge.applied();
     this.pushHistory();
     // Highest index first: removing one shifts everything after it down.
@@ -592,7 +592,7 @@ export class EditorApp {
     for (const index of [...indices].sort((a, b) => b - a)) {
       if (this.bridge.removePiece(index)) removed += 1;
     }
-    if (removed === 0) { this.toast('The engine refused to remove that piece', 'error'); return; }
+    if (removed === 0) { this.toast('المحرك رفض حذف هذه القطعة', 'error'); return; }
     this.selectionSet.clear();
     this.selectionIndex = -1;
     await this.afterChange(before, { select: -1 });
@@ -602,20 +602,20 @@ export class EditorApp {
 
   copy() {
     const piece = this.selection();
-    if (!piece.has) { this.toast('Select a piece first', 'error'); return; }
+    if (!piece.has) { this.toast('اختر قطعة أولاً', 'error'); return; }
     this.clipboard = [{ path: piece.path, x: piece.x, z: piece.z, turn: piece.turn, scale: piece.scale, mode: piece.mode }];
-    this.toast('Copied', 'info');
+    this.toast('تم النسخ', 'info');
     this.refresh();
   }
 
   async cut() {
-    if (!this.selection().has) { this.toast('Select a piece first', 'error'); return; }
+    if (!this.selection().has) { this.toast('اختر قطعة أولاً', 'error'); return; }
     this.copy();
     await this.deleteSelection();
   }
 
   async paste() {
-    if (!this.clipboard || this.clipboard.length === 0) { this.toast('The clipboard is empty', 'error'); return; }
+    if (!this.clipboard || this.clipboard.length === 0) { this.toast('الحافظة فارغة', 'error'); return; }
     const before = this.bridge.applied();
     this.pushHistory();
     for (const piece of this.clipboard) {
@@ -628,7 +628,7 @@ export class EditorApp {
 
   async duplicate() {
     const piece = this.selection();
-    if (!piece.has) { this.toast('Select a piece first', 'error'); return; }
+    if (!piece.has) { this.toast('اختر قطعة أولاً', 'error'); return; }
     this.clipboard = [{ path: piece.path, x: piece.x, z: piece.z, turn: piece.turn, scale: piece.scale, mode: piece.mode }];
     await this.paste();
   }
@@ -724,7 +724,7 @@ export class EditorApp {
   }
 
   focusSelection() {
-    if (!this.selection().has) { this.toast('Select a piece first', 'error'); return; }
+    if (!this.selection().has) { this.toast('اختر قطعة أولاً', 'error'); return; }
     if (!this.bridge.focusSelected()) this.toast('The engine could not frame that piece', 'error');
   }
 
@@ -799,7 +799,7 @@ export class EditorApp {
     this.saveLayout();
     this.rebuildDock();
     this.refresh();
-    this.toast('Layout reset to the default arrangement', 'info');
+    this.toast('تم إرجاع الترتيب إلى الافتراضي', 'info');
   }
 
   saveLayout() {
@@ -1109,11 +1109,11 @@ export class EditorApp {
     this.rememberRecent(this.project.name);
     this.refresh();
     this.log(`saved ${this.project.name}: ${pieces.length} piece(s)`, 'info', 'project');
-    this.toast('Scene saved', 'info');
+    this.toast('تم حفظ المشهد', 'info');
   }
 
   saveSceneAs() {
-    if (!this.getModule()) { this.toast('The engine is still loading', 'error'); return; }
+    if (!this.getModule()) { this.toast('المحرك لا يزال يُحمَّل', 'error'); return; }
     const name = el('input', { class: 'text', value: this.project.name ? `${this.project.name}-copy` : 'street', 'aria-label': 'Save as' });
     openModal(this, {
       title: 'Save Scene As', body: [el('div', { class: 'form-row' }, [el('label', { text: 'Name' }), name])],
@@ -1121,7 +1121,7 @@ export class EditorApp {
         { label: 'Cancel', kind: 'ghost' },
         { label: 'Save', kind: 'primary', run: () => {
           const chosen = name.value.trim();
-          if (!chosen) { this.toast('A scene needs a name', 'error'); return false; }
+          if (!chosen) { this.toast('المشهد يحتاج اسماً', 'error'); return false; }
           this.project.name = chosen;
           this.saveScene();
         } },
@@ -1137,10 +1137,10 @@ export class EditorApp {
     // says so, and "Everything saved" over a failed write is a lie the person
     // finds out about when their work is gone.
     if (this.dirty || (!name && !this.project.name)) {
-      this.toast('Nothing was saved: the project store refused the write', 'error');
+      this.toast('لم يُحفظ شيء: مخزن المشاريع رفض الكتابة', 'error');
       return;
     }
-    this.toast(before ? 'Everything saved' : 'Everything is already saved', 'info');
+    this.toast(before ? 'تم حفظ الكل' : 'كل شيء محفوظ بالفعل', 'info');
   }
 
   newScene() {
@@ -1295,7 +1295,7 @@ export class EditorApp {
 
   copySelectedPath() {
     const piece = this.selection();
-    if (!piece.has) { this.toast('Select a piece first', 'error'); return; }
+    if (!piece.has) { this.toast('اختر قطعة أولاً', 'error'); return; }
     this.copyText(piece.path);
   }
 

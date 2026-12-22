@@ -48,6 +48,13 @@ export function buildTitleBar(app) {
 export function buildMenuBar(app) {
   const ctx = app.ctx;
   const bar = el('div', { class: 'menubar', role: 'menubar', 'aria-label': 'Main menu' });
+  // The seven roots are registry keys, which stay English so a command can be
+  // found by the same word everywhere in the code. What the bar shows is Arabic,
+  // because the bar is read by a person.
+  const MENU_NAMES = {
+    File: 'ملف', Edit: 'تحرير', GameObject: 'العناصر', Component: 'المكوّنات',
+    Assets: 'الأصول', Window: 'النافذة', Help: 'مساعدة',
+  };
   const roots = app.registry.menuRoots();
   let openRoot = null;
   let openMenu = null;
@@ -75,7 +82,8 @@ export function buildMenuBar(app) {
 
   for (const root of roots) {
     const button = el('button', {
-      class: 'menu-root', role: 'menuitem', 'aria-haspopup': 'true', 'aria-expanded': 'false', text: root,
+      class: 'menu-root', role: 'menuitem', 'aria-haspopup': 'true', 'aria-expanded': 'false',
+      text: MENU_NAMES[root] || root,
       onclick: (event) => {
         event.stopPropagation();
         if (openRoot === root) close(); else openMenuFor(root, event.currentTarget);
@@ -237,8 +245,8 @@ export function buildToolbar(app) {
 // ---- dock ------------------------------------------------------------------
 
 const PANEL_TITLES = {
-  scene: 'Scene', game: 'Game', hierarchy: 'Hierarchy', inspector: 'Inspector',
-  project: 'Project', console: 'Console', profiler: 'Profiler', documentation: 'Documentation',
+  scene: 'المشهد', game: 'اللعبة', hierarchy: 'العناصر', inspector: 'الخصائص',
+  project: 'المشروع', console: 'السجل', profiler: 'الأداء', documentation: 'التوثيق',
 };
 
 export function buildDock(app, host) {

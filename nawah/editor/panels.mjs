@@ -94,7 +94,7 @@ export function renderHierarchy(ctx) {
       },
       onkeydown: (event) => {
         if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); ctx.select(piece.index); }
-        if (event.key === 'Delete') { event.preventDefault(); ctx.deleteSelection(); }
+        if (event.key === 'حذف') { event.preventDefault(); ctx.deleteSelection(); }
       },
       ondragstart: (event) => {
         state.dragging = piece.index;
@@ -152,8 +152,8 @@ export function renderHierarchy(ctx) {
     const pieces = ctx.pieces();
     if (pieces.length === 0) {
       tree.appendChild(el('div', { class: 'empty' }, [
-        el('div', { text: 'Nothing placed yet.' }),
-        el('button', { class: 'btn primary', onclick: () => ctx.execute('gameobject.street.road'), text: 'Create First Object' }),
+        el('div', { text: 'لا شيء موضوع بعد.' }),
+        el('button', { class: 'btn primary', onclick: () => ctx.execute('gameobject.street.road'), text: 'أنشئ أول قطعة' }),
       ]));
     }
 
@@ -189,9 +189,9 @@ export function renderHierarchy(ctx) {
   });
 
   footer.append(
-    el('button', { class: 'btn', onclick: () => ctx.openMenuAt('GameObject', footer), text: '+ Create' }),
-    el('button', { class: 'btn', title: 'Delete the selection (Delete)', onclick: () => ctx.execute('edit.delete'), text: 'Delete' }),
-    el('button', { class: 'btn', title: 'Select every placed piece (Ctrl+A)', onclick: () => ctx.execute('edit.selectAll'), text: 'All' }),
+    el('button', { class: 'btn', onclick: () => ctx.openMenuAt('GameObject', footer), text: '+ إنشاء' }),
+    el('button', { class: 'btn', title: 'Delete the selection (Delete)', onclick: () => ctx.execute('edit.delete'), text: 'حذف' }),
+    el('button', { class: 'btn', title: 'Select every placed piece (Ctrl+A)', onclick: () => ctx.execute('edit.selectAll'), text: 'الكل' }),
   );
 
   paint();
@@ -247,8 +247,8 @@ export function renderInspector(ctx) {
     const selection = ctx.selection();
     if (!selection.has) {
       root.appendChild(el('div', { class: 'empty' }, [
-        el('div', { text: 'No piece selected.' }),
-        el('div', { class: 'hint', text: 'Pick one in the hierarchy or click it in the scene. Ctrl-click adds to the selection, Shift-click takes a range.' }),
+        el('div', { text: 'لا قطعة محددة.' }),
+        el('div', { class: 'hint', text: 'اختر قطعة من قائمة العناصر أو اضغط عليها في المشهد. Ctrl-ضغطة تضيف إلى التحديد، وShift-ضغطة تأخذ مدى.' }),
       ]));
       return;
     }
@@ -261,7 +261,7 @@ export function renderInspector(ctx) {
         el('span', { class: 'row-label', text: `${selection.count} pieces selected` }),
       ]));
       root.appendChild(card('Selection', 'select-all', [
-        el('div', { class: 'kv' }, [el('span', { text: 'Centre' }), el('b', { text: `${fmt(centre.x, 2)}, ${fmt(centre.z, 2)}` })]),
+        el('div', { class: 'kv' }, [el('span', { text: 'المركز' }), el('b', { text: `${fmt(centre.x, 2)}, ${fmt(centre.z, 2)}` })]),
         el('div', { class: 'vec' }, [
           numberField('Move all X', centre.x, {
             step: 0.5, onCommit: (value) => {
@@ -278,13 +278,13 @@ export function renderInspector(ctx) {
         ]),
         el('div', { class: 'row-actions' }, [
           el('button', {
-            class: `btn${ctx.pivotMode() === 'center' ? ' on' : ''}`, text: 'Turn around centre',
+            class: `btn${ctx.pivotMode() === 'center' ? ' on' : ''}`, text: 'الدوران حول المركز',
             title: 'Pivot mode: a rotation applies around the selection centre instead of each piece',
             onclick: () => ctx.togglePivot(),
           }),
-          el('button', { class: 'btn', text: 'Delete all', onclick: () => ctx.deleteSelection() }),
+          el('button', { class: 'btn', text: 'حذف الكل', onclick: () => ctx.deleteSelection() }),
         ]),
-        el('p', { class: 'hint', text: 'Fields here move the set together; the single-piece fields below edit the focused piece.' }),
+        el('p', { class: 'hint', text: 'الحقول هنا تحرّك المجموعة كلها؛ وحقول القطعة الواحدة أسفلها تحرّر القطعة المحددة.' }),
       ]));
       return;
     }
@@ -292,7 +292,7 @@ export function renderInspector(ctx) {
     // ---- one piece --------------------------------------------------------
     const index = selection.index;
     const piece = ctx.piece(index);
-    if (!piece) { root.appendChild(el('div', { class: 'empty', text: 'That piece is gone.' })); return; }
+    if (!piece) { root.appendChild(el('div', { class: 'empty', text: 'هذه القطعة لم تعد موجودة.' })); return; }
 
     const nameInput = el('input', {
       class: 'name-input', type: 'text', value: ctx.pieceName(index), 'aria-label': 'Piece name',
@@ -303,7 +303,7 @@ export function renderInspector(ctx) {
       el('span', { class: 'ic-wrap', html: icon('mesh', { size: 15 }) }),
       nameInput,
       el('label', { class: 'chk', title: 'Pieces are always active; ghost mode takes one out of collision' }, [
-        el('input', { type: 'checkbox', checked: true, disabled: true, 'aria-label': 'Active' }), el('span', { text: 'Active' }),
+        el('input', { type: 'checkbox', checked: true, disabled: true, 'aria-label': 'مفعّل' }), el('span', { text: 'مفعّل' }),
       ]),
     ]));
 
@@ -322,27 +322,27 @@ export function renderInspector(ctx) {
         }),
       ]),
       el('div', { class: 'row-actions' }, [
-        el('button', { class: 'btn', text: 'Snap to grid', onclick: () => ctx.snapSelected() }),
-        el('button', { class: 'btn', text: 'Focus (F)', onclick: () => ctx.execute('toolbar.focusSelection') }),
+        el('button', { class: 'btn', text: 'محاذاة على الشبكة', onclick: () => ctx.snapSelected() }),
+        el('button', { class: 'btn', text: 'تركيز (F)', onclick: () => ctx.execute('toolbar.focusSelection') }),
       ]),
     ]));
 
     root.appendChild(card('Mesh Renderer', 'mesh', [
       // Asset reference: the file the piece was made from, with a Ping that
       // shows it in the project panel.
-      el('div', { class: 'kv' }, [el('span', { text: 'Mesh' }), el('b', { text: baseName(piece.path) })]),
+      el('div', { class: 'kv' }, [el('span', { text: 'الشبكة' }), el('b', { text: baseName(piece.path) })]),
       el('div', { class: 'row-actions' }, [
         el('button', {
-          class: 'btn small', text: 'Ping',
+          class: 'btn small', text: 'اختبار الوصول',
           title: 'Show this asset in the project panel',
           onclick: () => ctx.pingAsset(piece.path),
         }),
         el('button', {
-          class: 'btn small', text: 'Copy path', title: 'Copy the asset path',
+          class: 'btn small', text: 'نسخ المسار', title: 'Copy the asset path',
           onclick: () => ctx.copySelectedPath(),
         }),
       ]),
-      el('div', { class: 'kv' }, [el('span', { text: 'Material' }), el('b', { text: 'from the .glb' })]),
+      el('div', { class: 'kv' }, [el('span', { text: 'المادة' }), el('b', { text: 'from the .glb' })]),
       // Enum: the three looks the renderer has.
       el('div', { class: 'seg', role: 'group', 'aria-label': 'Piece mode' }, ['solid', 'ghost', 'physical'].map((mode) =>
         el('button', {
@@ -353,9 +353,9 @@ export function renderInspector(ctx) {
     ]));
 
     root.appendChild(card('Identity', 'script', [
-      el('div', { class: 'kv' }, [el('span', { text: 'Index' }), el('b', { text: String(index + 1) })]),
-      el('div', { class: 'kv' }, [el('span', { text: 'Parent' }), el('b', { text: parentLabel(ctx, index) })]),
-      el('div', { class: 'kv' }, [el('span', { text: 'Tag / Layer' }), el('b', { text: '—' })]),
+      el('div', { class: 'kv' }, [el('span', { text: 'الترتيب' }), el('b', { text: String(index + 1) })]),
+      el('div', { class: 'kv' }, [el('span', { text: 'الأب' }), el('b', { text: parentLabel(ctx, index) })]),
+      el('div', { class: 'kv' }, [el('span', { text: 'الوسم / الطبقة' }), el('b', { text: '—' })]),
       unavailableRow('Tags and layers are not in the engine: nothing filters by them yet (section 6.1)', 'Tag, Layer'),
     ]));
 
@@ -367,7 +367,7 @@ export function renderInspector(ctx) {
     ]));
 
     root.appendChild(el('div', { class: 'add-component' }, [
-      el('button', { class: 'btn wide', text: '+ Add Component', onclick: (event) => ctx.openMenuAt('Component', event.currentTarget) }),
+      el('button', { class: 'btn wide', text: '+ إضافة مكوّن', onclick: (event) => ctx.openMenuAt('Component', event.currentTarget) }),
     ]));
   }
 
@@ -410,8 +410,8 @@ export function renderProject(ctx) {
   function paint() {
     body.textContent = '';
     const scenes = ctx.scenes().filter((s) => s.name.toLowerCase().includes(filter));
-    body.appendChild(el('div', { class: 'group-title', text: 'Scenes' }));
-    if (scenes.length === 0) body.appendChild(el('div', { class: 'hint', text: 'No scene matches.' }));
+    body.appendChild(el('div', { class: 'group-title', text: 'المشاهد' }));
+    if (scenes.length === 0) body.appendChild(el('div', { class: 'hint', text: 'لا مشهد مطابق.' }));
     for (const scene of scenes) {
       body.appendChild(el('div', {
         class: `asset${scene.current ? ' current' : ''}`, tabindex: '0',
@@ -425,7 +425,7 @@ export function renderProject(ctx) {
     }
 
     const catalogue = ctx.catalogue().filter((k) => k.label.toLowerCase().includes(filter) || k.path.toLowerCase().includes(filter));
-    body.appendChild(el('div', { class: 'group-title', text: 'Street pieces' }));
+    body.appendChild(el('div', { class: 'group-title', text: 'قطع الشارع' }));
     for (const kind of catalogue) {
       body.appendChild(el('div', {
         class: 'asset', tabindex: '0', draggable: 'true',
@@ -444,9 +444,9 @@ export function renderProject(ctx) {
     }
 
     const assets = ctx.assets().filter((a) => a.name.toLowerCase().includes(filter));
-    body.appendChild(el('div', { class: 'group-title', text: 'Imported' }));
+    body.appendChild(el('div', { class: 'group-title', text: 'مستورد' }));
     if (assets.length === 0) {
-      body.appendChild(el('div', { class: 'hint', text: 'Nothing imported. Import Assets… adds a .glb to this project.' }));
+      body.appendChild(el('div', { class: 'hint', text: 'لا شيء مستورد. «استيراد أصول…» يضيف ملف .glb إلى هذا المشروع.' }));
     }
     for (const asset of assets) {
       body.appendChild(el('div', {
@@ -503,11 +503,11 @@ export function renderConsole(ctx) {
     chip('info'), chip('warning'), chip('error'),
     el('span', { class: 'grow' }),
     el('button', {
-      class: 'btn small', text: 'Clear', title: 'Clear the log',
+      class: 'btn small', text: 'مسح', title: 'Clear the log',
       onclick: () => { ctx.clearLog(); paint(); },
     }),
     el('button', {
-      class: 'btn small', text: 'Collapse', title: 'Fold repeated lines into one with a count',
+      class: 'btn small', text: 'طيّ', title: 'Fold repeated lines into one with a count',
       onclick: (event) => {
         ctx.toggleCollapse();
         event.currentTarget.classList.toggle('on', ctx.collapsed());
@@ -515,7 +515,7 @@ export function renderConsole(ctx) {
       },
     }),
     el('button', {
-      class: 'btn small', text: 'Pause on error', title: 'Hold the run when an error is logged',
+      class: 'btn small', text: 'التوقف عند خطأ', title: 'Hold the run when an error is logged',
       onclick: (event) => { ctx.togglePauseOnError(); event.currentTarget.classList.toggle('on', ctx.pauseOnError()); },
     }),
   );
@@ -539,7 +539,7 @@ export function renderConsole(ctx) {
       ]));
     }
     if (list.childElementCount === 0) {
-      list.appendChild(el('div', { class: 'hint', text: 'Nothing logged at these levels.' }));
+      list.appendChild(el('div', { class: 'hint', text: 'لا سجل عند هذه المستويات.' }));
     }
     for (const button of bar.querySelectorAll('.chip')) {
       const severity = button.querySelector('.chip-label').textContent;
@@ -564,7 +564,7 @@ export function renderProfiler(ctx) {
     const stats = ctx.stats();
     if (!stats) {
       root.textContent = '';
-      root.appendChild(el('div', { class: 'hint', text: 'The engine is not reporting yet.' }));
+      root.appendChild(el('div', { class: 'hint', text: 'المحرك لم يُبلّغ بعد.' }));
       return;
     }
     if (stats.fps > 0) {
@@ -679,10 +679,10 @@ export function renderScene(ctx) {
 export function renderDocumentation(ctx) {
   const root = el('div', { class: 'panel-body docs' });
   const rows = ctx.shortcutTable();
-  root.appendChild(el('div', { class: 'hint', text: 'Every command in this build, its shortcut, and whether it can run right now. A disabled command carries the reason it cannot.' }));
+  root.appendChild(el('div', { class: 'hint', text: 'كل أمر في هذا البناء، واختصاره، وهل يعمل الآن. الأمر المعطّل يحمل سبب تعطيله.' }));
   const table = el('table', { class: 'table' });
   table.appendChild(el('thead', {}, [el('tr', {}, [
-    el('th', { text: 'Command' }), el('th', { text: 'Shortcut' }), el('th', { text: 'Section' }), el('th', { text: 'State' }),
+    el('th', { text: 'الأمر' }), el('th', { text: 'الاختصار' }), el('th', { text: 'القسم' }), el('th', { text: 'الحالة' }),
   ])]));
   const body = el('tbody');
   for (const row of rows) {

@@ -26,37 +26,37 @@ export function buildCommands() {
   return [
     // ---- File (section 3.1) ------------------------------------------------
     {
-      id: 'file.newProject', label: 'New Project…', menu: ['File'], section: '3.1',
+      id: 'file.newProject', label: 'مشروع جديد…', menu: ['File'], section: '3.1',
       icon: 'file-new', shortcut: 'Ctrl+N', group: 'project',
       enabled: () => true,
       run: (ctx) => ctx.newProject(),
     },
     {
-      id: 'file.openProject', label: 'Open Project…', menu: ['File'], section: '3.1',
+      id: 'file.openProject', label: 'فتح مشروع…', menu: ['File'], section: '3.1',
       icon: 'folder-open', shortcut: 'Ctrl+O', group: 'project',
       enabled: (ctx) => (ctx.projects().length ? true : 'No saved projects on this machine yet'),
       run: (ctx) => ctx.openProjectDialog(),
     },
     {
-      id: 'file.openRecent', label: 'Open Recent', menu: ['File'], section: '3.1',
+      id: 'file.openRecent', label: 'المفتوحة مؤخرًا', menu: ['File'], section: '3.1',
       icon: 'history', group: 'project', submenu: 'recent',
       enabled: (ctx) => (ctx.recentProjects().length ? true : 'Nothing has been opened yet'),
       run: () => {},
     },
     {
-      id: 'file.newScene', label: 'New Scene', menu: ['File'], section: '3.1',
+      id: 'file.newScene', label: 'مشهد جديد', menu: ['File'], section: '3.1',
       icon: 'scene-new', group: 'scene',
       enabled: () => true,
       run: (ctx) => ctx.newScene(),
     },
     {
-      id: 'file.openScene', label: 'Open Scene…', menu: ['File'], section: '3.1',
+      id: 'file.openScene', label: 'فتح مشهد…', menu: ['File'], section: '3.1',
       icon: 'scene', group: 'scene', submenu: 'scenes',
       enabled: (ctx) => (ctx.scenes().length ? true : 'The build carries no scene files'),
       run: () => {},
     },
     {
-      id: 'file.saveScene', label: 'Save Scene', menu: ['File'], section: '3.1',
+      id: 'file.saveScene', label: 'حفظ المشهد', menu: ['File'], section: '3.1',
       icon: 'save', shortcut: 'Ctrl+S', group: 'scene',
       // Pieces on screen are something to save, even with no project open: the
       // save creates one. The old rule asked only whether the scene was dirty,
@@ -69,25 +69,25 @@ export function buildCommands() {
       run: (ctx) => ctx.saveScene(),
     },
     {
-      id: 'file.saveSceneAs', label: 'Save Scene As…', menu: ['File'], section: '3.1',
+      id: 'file.saveSceneAs', label: 'حفظ المشهد باسم…', menu: ['File'], section: '3.1',
       icon: 'save-as', shortcut: 'Ctrl+Shift+S', group: 'scene',
       enabled: (ctx) => (ctx.hasProject() ? true : 'Open a project first'),
       run: (ctx) => ctx.saveSceneAs(),
     },
     {
-      id: 'file.saveAll', label: 'Save All', menu: ['File'], section: '3.1',
+      id: 'file.saveAll', label: 'حفظ الكل', menu: ['File'], section: '3.1',
       icon: 'save-all', shortcut: 'Ctrl+Alt+S', group: 'scene',
       enabled: (ctx) => (ctx.dirty() || ctx.pieceCount() > 0 ? true : 'Nothing to save: no pieces placed yet'),
       run: (ctx) => ctx.saveAll(),
     },
     {
-      id: 'file.importAssets', label: 'Import Assets…', menu: ['File'], section: '3.1',
+      id: 'file.importAssets', label: 'استيراد أصول…', menu: ['File'], section: '3.1',
       icon: 'import', group: 'assets',
       enabled: (ctx) => (ctx.hasProject() ? true : 'Open a project first: assets belong to a project'),
       run: (ctx) => ctx.importAssets(),
     },
     {
-      id: 'file.exportProject', label: 'Export Project…', menu: ['File'], section: '3.1',
+      id: 'file.exportProject', label: 'تصدير المشروع…', menu: ['File'], section: '3.1',
       icon: 'download', group: 'scene',
       enabled: (ctx) => (ctx.pieceCount() > 0 ? true : 'Nothing to export: the street is empty'),
       run: () => {
@@ -98,19 +98,19 @@ export function buildCommands() {
       },
     },
     {
-      id: 'file.buildSettings', label: 'Build Settings…', menu: ['File'], section: '3.1',
+      id: 'file.buildSettings', label: 'إعدادات البناء…', menu: ['File'], section: '3.1',
       icon: 'build', group: 'build',
       enabled: () => true,
       run: (ctx) => ctx.openBuildSettings(),
     },
     {
-      id: 'file.preferences', label: 'Preferences…', menu: ['File'], section: '3.1',
+      id: 'file.preferences', label: 'التفضيلات…', menu: ['File'], section: '3.1',
       icon: 'settings', shortcut: 'Ctrl+,', group: 'build',
       enabled: () => true,
       run: (ctx) => ctx.openPreferences(),
     },
     {
-      id: 'file.exit', label: 'Exit', menu: ['File'], section: '3.1',
+      id: 'file.exit', label: 'خروج', menu: ['File'], section: '3.1',
       icon: 'exit', group: 'end',
       enabled: () => true,
       run: (ctx) => ctx.exitEditor(),
@@ -118,73 +118,73 @@ export function buildCommands() {
 
     // ---- Edit (section 3.2) ------------------------------------------------
     {
-      id: 'edit.undo', label: 'Undo', menu: ['Edit'], section: '3.2',
+      id: 'edit.undo', label: 'تراجع', menu: ['Edit'], section: '3.2',
       icon: 'undo', shortcut: 'Ctrl+Z', group: 'history',
       enabled: (ctx) => (ctx.canUndo() ? true : 'Nothing to undo'),
       run: (ctx) => ctx.undo(),
     },
     {
-      id: 'edit.redo', label: 'Redo', menu: ['Edit'], section: '3.2',
+      id: 'edit.redo', label: 'إعادة', menu: ['Edit'], section: '3.2',
       icon: 'redo', shortcut: 'Ctrl+Y', group: 'history',
       enabled: (ctx) => (ctx.canRedo() ? true : 'Nothing to redo'),
       run: (ctx) => ctx.redo(),
     },
     {
-      id: 'edit.cut', label: 'Cut', menu: ['Edit'], section: '3.2',
+      id: 'edit.cut', label: 'قص', menu: ['Edit'], section: '3.2',
       icon: 'cut', shortcut: 'Ctrl+X', group: 'clip',
       enabled: (ctx) => (ctx.selection().has ? true : 'Select a piece in the hierarchy or the scene first'),
       run: (ctx) => ctx.cut(),
     },
     {
-      id: 'edit.copy', label: 'Copy', menu: ['Edit'], section: '3.2',
+      id: 'edit.copy', label: 'نسخ', menu: ['Edit'], section: '3.2',
       icon: 'copy', shortcut: 'Ctrl+C', group: 'clip',
       enabled: (ctx) => (ctx.selection().has ? true : 'Select a piece in the hierarchy or the scene first'),
       run: (ctx) => ctx.copy(),
     },
     {
-      id: 'edit.paste', label: 'Paste', menu: ['Edit'], section: '3.2',
+      id: 'edit.paste', label: 'لصق', menu: ['Edit'], section: '3.2',
       icon: 'paste', shortcut: 'Ctrl+V', group: 'clip',
       enabled: (ctx) => (ctx.clipboard() ? true : 'The clipboard is empty'),
       run: (ctx) => ctx.paste(),
     },
     {
-      id: 'edit.duplicate', label: 'Duplicate', menu: ['Edit'], section: '3.2',
+      id: 'edit.duplicate', label: 'تكرار', menu: ['Edit'], section: '3.2',
       icon: 'duplicate', shortcut: 'Ctrl+D', group: 'clip',
       enabled: (ctx) => (ctx.selection().has ? true : 'Select a piece in the hierarchy or the scene first'),
       run: (ctx) => ctx.duplicate(),
     },
     {
-      id: 'edit.delete', label: 'Delete', menu: ['Edit'], section: '3.2',
+      id: 'edit.delete', label: 'حذف', menu: ['Edit'], section: '3.2',
       icon: 'delete', shortcut: 'Delete', group: 'clip',
       enabled: (ctx) => (ctx.selection().has ? true : 'Select a piece in the hierarchy or the scene first'),
       run: (ctx) => ctx.deleteSelection(),
     },
     {
-      id: 'edit.selectAll', label: 'Select All', menu: ['Edit'], section: '3.2',
+      id: 'edit.selectAll', label: 'تحديد الكل', menu: ['Edit'], section: '3.2',
       icon: 'select-all', shortcut: 'Ctrl+A', group: 'select',
       enabled: (ctx) => (ctx.pieceCount() ? true : 'The scene holds nothing placed yet'),
       run: (ctx) => ctx.selectAllPieces(),
     },
     {
-      id: 'edit.find', label: 'Find', menu: ['Edit'], section: '3.2',
+      id: 'edit.find', label: 'بحث', menu: ['Edit'], section: '3.2',
       icon: 'search', shortcut: 'Ctrl+F', group: 'select',
       enabled: () => true,
       run: (ctx) => ctx.focusSearch(),
     },
     {
-      id: 'edit.findProject', label: 'Find in Project', menu: ['Edit'], section: '13',
+      id: 'edit.findProject', label: 'بحث في المشروع', menu: ['Edit'], section: '13',
       icon: 'search', shortcut: 'Ctrl+Shift+F', group: 'select',
       enabled: () => true,
       run: (ctx) => ctx.focusSearch(),
     },
     {
-      id: 'edit.projectSettings', label: 'Project Settings', menu: ['Edit'], section: '3.2',
+      id: 'edit.projectSettings', label: 'إعدادات المشروع', menu: ['Edit'], section: '3.2',
       icon: 'project-settings', group: 'settings',
       enabled: (ctx) => (ctx.hasProject() ? true : 'Open a project first'),
       run: (ctx) => ctx.openProjectSettings(),
     },
     {
-      id: 'edit.editorPreferences', label: 'Editor Preferences', menu: ['Edit'], section: '3.2',
+      id: 'edit.editorPreferences', label: 'تفضيلات المحرر', menu: ['Edit'], section: '3.2',
       icon: 'settings', group: 'settings',
       enabled: () => true,
       run: (ctx) => ctx.openPreferences('editor'),
@@ -196,7 +196,7 @@ export function buildCommands() {
     // with the reason they cannot be made yet, which is what section 3.4 asks
     // for ("explain the reason instead of hiding it").
     {
-      id: 'gameobject.createEmpty', label: 'Create Empty', menu: ['GameObject'], section: '3.3',
+      id: 'gameobject.createEmpty', label: 'إنشاء فارغ', menu: ['GameObject'], section: '3.3',
       icon: 'entity-new', group: 'entity',
       enabled: (ctx) => (ctx.hasProject() ? true : 'Open a project first'),
       run: (ctx) => ctx.createEmpty(),
@@ -208,37 +208,37 @@ export function buildCommands() {
       run: () => {},
     })),
     {
-      id: 'gameobject.street.road', label: 'Road', menu: ['GameObject', 'Street Pieces'], section: '3.3',
+      id: 'gameobject.street.road', label: 'طريق', menu: ['GameObject', 'Street Pieces'], section: '3.3',
       icon: 'road', group: 'street',
       enabled: (ctx) => (ctx.engineReady() ? true : 'The engine is still loading'),
       run: (ctx) => ctx.placeKind('road'),
     },
     {
-      id: 'gameobject.street.pavement', label: 'Pavement', menu: ['GameObject', 'Street Pieces'], section: '3.3',
+      id: 'gameobject.street.pavement', label: 'رصيف', menu: ['GameObject', 'Street Pieces'], section: '3.3',
       icon: 'pavement', group: 'street',
       enabled: (ctx) => (ctx.engineReady() ? true : 'The engine is still loading'),
       run: (ctx) => ctx.placeKind('pavement'),
     },
     {
-      id: 'gameobject.street.markings', label: 'Lane Markings', menu: ['GameObject', 'Street Pieces'], section: '3.3',
+      id: 'gameobject.street.markings', label: 'خطوط الطريق', menu: ['GameObject', 'Street Pieces'], section: '3.3',
       icon: 'markings', group: 'street',
       enabled: (ctx) => (ctx.engineReady() ? true : 'The engine is still loading'),
       run: (ctx) => ctx.placeKind('markings'),
     },
     {
-      id: 'gameobject.street.car', label: 'Car', menu: ['GameObject', 'Street Pieces'], section: '3.3',
+      id: 'gameobject.street.car', label: 'سيارة', menu: ['GameObject', 'Street Pieces'], section: '3.3',
       icon: 'car', group: 'street',
       enabled: (ctx) => (ctx.engineReady() ? true : 'The engine is still loading'),
       run: (ctx) => ctx.placeKind('car'),
     },
     {
-      id: 'gameobject.street.building', label: 'Building', menu: ['GameObject', 'Street Pieces'], section: '3.3',
+      id: 'gameobject.street.building', label: 'مبنى', menu: ['GameObject', 'Street Pieces'], section: '3.3',
       icon: 'building', group: 'street',
       enabled: (ctx) => (ctx.engineReady() ? true : 'The engine is still loading'),
       run: (ctx) => ctx.placeKind('building'),
     },
     {
-      id: 'gameobject.street.lamp', label: 'Lamp Post', menu: ['GameObject', 'Street Pieces'], section: '3.3',
+      id: 'gameobject.street.lamp', label: 'عمود نور', menu: ['GameObject', 'Street Pieces'], section: '3.3',
       icon: 'light', group: 'street',
       enabled: (ctx) => (ctx.engineReady() ? true : 'The engine is still loading'),
       run: (ctx) => ctx.placeKind('lamp'),
@@ -252,7 +252,7 @@ export function buildCommands() {
       run: () => {},
     })),
     {
-      id: 'gameobject.camera', label: 'Camera', menu: ['GameObject'], section: '3.3',
+      id: 'gameobject.camera', label: 'كاميرا', menu: ['GameObject'], section: '3.3',
       icon: 'camera', group: 'light',
       enabled: off('There is one camera, owned by the scene; camera entities arrive with the Game view work (section 21 step 3)'),
       run: () => {},
@@ -278,37 +278,37 @@ export function buildCommands() {
 
     // ---- Component (section 3.4) ------------------------------------------
     {
-      id: 'component.transform', label: 'Transform', menu: ['Component'], section: '3.4',
+      id: 'component.transform', label: 'تحويل', menu: ['Component'], section: '3.4',
       icon: 'transform', group: 'component',
       enabled: off('Transform is on every piece already: the inspector edits it directly'),
       run: () => {},
     },
     {
-      id: 'component.meshRenderer', label: 'Mesh Renderer', menu: ['Component'], section: '3.4',
+      id: 'component.meshRenderer', label: 'عرض الشبكة', menu: ['Component'], section: '3.4',
       icon: 'mesh', group: 'component',
       enabled: (ctx) => (ctx.selection().has ? true : 'Select a piece first'),
       run: (ctx) => ctx.focusInspector('mesh'),
     },
     {
-      id: 'component.collider', label: 'Collider', menu: ['Component'], section: '3.4',
+      id: 'component.collider', label: 'مصادم', menu: ['Component'], section: '3.4',
       icon: 'collider', group: 'component',
       enabled: off('Collision uses each model\'s own bounds; there is no collider component to add or size yet (section 6.3 lists it)'),
       run: () => {},
     },
     {
-      id: 'component.script', label: 'Script', menu: ['Component'], section: '3.4',
+      id: 'component.script', label: 'سكربت', menu: ['Component'], section: '3.4',
       icon: 'script', group: 'component',
       enabled: off('Lua scripts run at scene level; attaching one to a piece is not wired yet'),
       run: () => {},
     },
     {
-      id: 'component.light', label: 'Light', menu: ['Component'], section: '3.4',
+      id: 'component.light', label: 'ضوء', menu: ['Component'], section: '3.4',
       icon: 'light', group: 'component',
       enabled: off('No per-entity light component: the sun lives in the scene'),
       run: () => {},
     },
     {
-      id: 'component.audioSource', label: 'Audio Source', menu: ['Component'], section: '3.4',
+      id: 'component.audioSource', label: 'مصدر صوت', menu: ['Component'], section: '3.4',
       icon: 'audio', group: 'component',
       enabled: off('No audio system in the engine yet'),
       run: () => {},
@@ -316,31 +316,31 @@ export function buildCommands() {
 
     // ---- Assets (figure 1 lists the menu; section 3 leaves it to the browser) --
     {
-      id: 'assets.import', label: 'Import…', menu: ['Assets'], section: '3.1',
+      id: 'assets.import', label: 'استيراد…', menu: ['Assets'], section: '3.1',
       icon: 'import', group: 'assets',
       enabled: () => true,
       run: (ctx) => ctx.importAssets(),
     },
     {
-      id: 'assets.reimportAll', label: 'Reimport All', menu: ['Assets'], section: '7',
+      id: 'assets.reimportAll', label: 'إعادة استيراد الكل', menu: ['Assets'], section: '7',
       icon: 'refresh', group: 'assets',
       enabled: (ctx) => (ctx.assets().length ? true : 'Nothing has been imported'),
       run: (ctx) => ctx.reimportAll(),
     },
     {
-      id: 'assets.createMaterial', label: 'Create Material', menu: ['Assets'], section: '7',
+      id: 'assets.createMaterial', label: 'إنشاء مادة', menu: ['Assets'], section: '7',
       icon: 'material', group: 'assets',
       enabled: off('Materials come from the .glb; the material editor is section 3.5 and not built'),
       run: () => {},
     },
     {
-      id: 'assets.reveal', label: 'Reveal in File Manager', menu: ['Assets'], section: '7',
+      id: 'assets.reveal', label: 'إظهار في مدير الملفات', menu: ['Assets'], section: '7',
       icon: 'folder-open', group: 'assets',
       enabled: off('A browser page cannot open a file manager; use the download button in the project panel'),
       run: () => {},
     },
     {
-      id: 'assets.copyPath', label: 'Copy Asset Path', menu: ['Assets'], section: '7',
+      id: 'assets.copyPath', label: 'نسخ مسار الأصل', menu: ['Assets'], section: '7',
       icon: 'copy', group: 'assets',
       enabled: (ctx) => (ctx.selection().has ? true : 'Select a piece first'),
       run: (ctx) => ctx.copySelectedPath(),
@@ -374,7 +374,7 @@ export function buildCommands() {
       run: built ? (ctx) => ctx.togglePanel(panel) : () => {},
     })),
     {
-      id: 'window.resetLayout', label: 'Reset Layout', menu: ['Window'], section: '2.2',
+      id: 'window.resetLayout', label: 'ترتيب افتراضي', menu: ['Window'], section: '2.2',
       icon: 'layout-reset', group: 'layout',
       enabled: () => true,
       run: (ctx) => ctx.resetLayout(),
@@ -395,13 +395,13 @@ export function buildCommands() {
       active: (ctx) => ctx.tool() === tool,
     })),
     {
-      id: 'toolbar.focusSelection', label: 'Focus Selection', menu: null, section: '13', toolbar: true,
+      id: 'toolbar.focusSelection', label: 'تركيز على المحدد', menu: null, section: '13', toolbar: true,
       icon: 'focus', shortcut: 'F', group: 'tools',
       enabled: (ctx) => (ctx.selection().has ? true : 'Select a piece to frame it'),
       run: (ctx) => ctx.focusSelection(),
     },
     {
-      id: 'toolbar.space', label: 'Transform Space', menu: null, section: '4', toolbar: true,
+      id: 'toolbar.space', label: 'فضاء التحويل', menu: null, section: '4', toolbar: true,
       icon: 'space', group: 'tools',
       enabled: (ctx) => (ctx.selection().has ? true : 'Select a piece to choose a transform space for'),
       run: (ctx) => ctx.toggleSpace(),
@@ -409,7 +409,7 @@ export function buildCommands() {
       badge: (ctx) => (ctx.space() === 'world' ? 'عالمي' : 'محلي'),
     },
     {
-      id: 'toolbar.pivot', label: 'Pivot Mode', menu: null, section: '4', toolbar: true,
+      id: 'toolbar.pivot', label: 'نمط المحور', menu: null, section: '4', toolbar: true,
       icon: 'pivot', group: 'tools',
       enabled: (ctx) => (ctx.selection().count > 1 ? true : 'Pivot mode turns a selection around its centre; it needs more than one piece selected'),
       run: (ctx) => ctx.togglePivot(),
@@ -417,7 +417,7 @@ export function buildCommands() {
       badge: (ctx) => (ctx.pivotMode() === 'center' ? 'مركز' : 'محور'),
     },
     {
-      id: 'toolbar.snap', label: 'Grid Snap', menu: null, section: '4', toolbar: true,
+      id: 'toolbar.snap', label: 'محاذاة الشبكة', menu: null, section: '4', toolbar: true,
       icon: 'snap', group: 'snap',
       enabled: (ctx) => (ctx.engineReady() ? true : 'The engine is still loading'),
       run: (ctx) => ctx.toggleSnap(),
@@ -425,7 +425,7 @@ export function buildCommands() {
       badge: (ctx) => `شبكة ${ctx.snapStep()} م`,
     },
     {
-      id: 'toolbar.angleSnap', label: 'Angle Snap', menu: null, section: '4', toolbar: true,
+      id: 'toolbar.angleSnap', label: 'محاذاة الزاوية', menu: null, section: '4', toolbar: true,
       icon: 'angle-snap', group: 'snap',
       enabled: (ctx) => (ctx.engineReady() ? true : 'The engine is still loading'),
       run: (ctx) => ctx.toggleAngleSnap(),
@@ -433,27 +433,27 @@ export function buildCommands() {
       badge: (ctx) => `زاوية ${ctx.angleStep()}°`,
     },
     {
-      id: 'toolbar.play', label: 'Play', menu: null, section: '4', toolbar: true,
+      id: 'toolbar.play', label: 'تشغيل', menu: null, section: '4', toolbar: true,
       icon: 'play', shortcut: 'Ctrl+P', group: 'run',
       enabled: (ctx) => (ctx.engineReady() ? true : 'The engine is still loading'),
       run: (ctx) => ctx.play(),
       active: (ctx) => ctx.playing(),
     },
     {
-      id: 'toolbar.pause', label: 'Pause', menu: null, section: '4', toolbar: true,
+      id: 'toolbar.pause', label: 'إيقاف مؤقت', menu: null, section: '4', toolbar: true,
       icon: 'pause', group: 'run',
       enabled: (ctx) => (ctx.playing() ? true : 'Play is not running'),
       run: (ctx) => ctx.pause(),
       active: (ctx) => ctx.paused(),
     },
     {
-      id: 'toolbar.step', label: 'Step', menu: null, section: '4', toolbar: true,
+      id: 'toolbar.step', label: 'خطوة', menu: null, section: '4', toolbar: true,
       icon: 'step', group: 'run',
       enabled: (ctx) => (ctx.paused() ? true : 'Pause first: a step is one frame from a held state'),
       run: (ctx) => ctx.step(),
     },
     {
-      id: 'toolbar.build', label: 'Build', menu: null, section: '4', toolbar: true,
+      id: 'toolbar.build', label: 'بناء', menu: null, section: '4', toolbar: true,
       icon: 'build', group: 'run',
       enabled: off('The web build has no build pipeline: Build Settings stores the target, nothing compiles it yet'),
       run: () => {},
@@ -461,19 +461,19 @@ export function buildCommands() {
 
     // ---- Help -------------------------------------------------------------
     {
-      id: 'help.documentation', label: 'Documentation', menu: ['Help'], section: '13',
+      id: 'help.documentation', label: 'التوثيق', menu: ['Help'], section: '13',
       icon: 'book', shortcut: 'F1', group: 'help',
       enabled: () => true,
       run: (ctx) => ctx.showDocumentation(),
     },
     {
-      id: 'help.commands', label: 'Command Reference', menu: ['Help'], section: '3',
+      id: 'help.commands', label: 'مرجع الأوامر', menu: ['Help'], section: '3',
       icon: 'list', group: 'help',
       enabled: () => true,
       run: (ctx) => ctx.showCommandReference(),
     },
     {
-      id: 'help.about', label: 'About Nawah', menu: ['Help'], section: '0',
+      id: 'help.about', label: 'عن نواة', menu: ['Help'], section: '0',
       icon: 'info', group: 'help',
       enabled: () => true,
       run: (ctx) => ctx.showAbout(),
