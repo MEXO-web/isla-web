@@ -75,7 +75,8 @@ export function attachSceneGestures(app) {
     const where = piece ? `x ${Number(piece.x).toFixed(2)} z ${Number(piece.z).toFixed(2)}` : '-';
     debugBox.textContent =
       `gestures\nlast  ${debugLast}\nmode  ${mode || '-'}  fingers ${fingers.size}\n` +
-      `sel   ${sel >= 0 ? sel + 1 : 'none'}  ${where}`;
+      `sel   ${sel >= 0 ? sel + 1 : 'none'}  ${where}\n` +
+      `tool  ${app.tool || '-'}`;
   };
 
   const clearWalk = () => { if (walkStop) { clearTimeout(walkStop); walkStop = 0; } };
@@ -108,9 +109,6 @@ export function attachSceneGestures(app) {
   const onDown = (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    // A touch on the scene is a select-and-move touch, whatever the toolbar was
-    // left on: a rotate tool sitting in the corner must not swallow the gesture.
-    if (app.tool && app.tool !== 'select' && app.setTool) app.setTool('select');
     if (fingers.size === 1) {
       start = { x: event.clientX, y: event.clientY };
       moved = false;
@@ -173,6 +171,19 @@ export function attachSceneGestures(app) {
     }
 
     trace('move mode=' + mode + ' moved=' + moved + ' hasDrag=' + !!drag);
+    // The rotate tool is real: with it active, a one-finger drag on the selected
+    // piece turns it about its own axis instead of moving it. Every button in the
+    // toolbar does something, and this is what this one does.
+    if (mode === 'piece' && moved && app.tool === 'rotate') {
+      const b = bridge();
+      const dx = event.clientX - prev.x;
+      if (dx && b.turn) { b.turn(dx * 0.6); }
+      debug('rotate ' + dx);
+      if (app.refresh) app.refresh();
+      event.preventDefault();
+      return;
+    }
+
     if (mode === 'piece' && moved && drag) {
       // No pick, and no jumping to the finger: the piece moves by how far the
       // ground point under the finger has travelled since the drag started.
