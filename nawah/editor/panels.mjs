@@ -420,7 +420,7 @@ export function renderProject(ctx) {
       }, [
         el('span', { class: 'ic-wrap', html: icon('scene', { size: 14 }) }),
         el('span', { class: 'row-label', text: scene.name }),
-        el('span', { class: 'row-note', text: scene.current ? 'open' : 'scene' }),
+        el('span', { class: 'row-note', text: scene.current ? 'مفتوح' : 'مشهد' }),
       ]));
     }
 

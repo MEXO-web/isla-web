@@ -37,7 +37,7 @@ export function buildTitleBar(app) {
     el('span', { class: 'divider' }),
     el('button', {
       class: 'btn ghost small', title: 'Put the panels back the way they started',
-      text: ctx.isPhone && ctx.isPhone() ? 'ترتيب افتراضي' : 'Reset Layout',
+      text: 'ترتيب افتراضي',
       onclick: () => ctx.execute('window.resetLayout'),
     }),
   ]);
@@ -205,7 +205,7 @@ function listFor(app, commandId) {
   if (commandId === 'file.openScene') {
     return ctx.scenes().map((scene) => ({
       label: scene.name,
-      note: scene.current ? 'open' : (scene.path || ''),
+      note: scene.current ? 'مفتوح' : (scene.path || ''),
       run: () => ctx.openScene(scene),
     }));
   }

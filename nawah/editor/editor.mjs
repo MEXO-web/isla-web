@@ -1427,7 +1427,7 @@ export class EditorApp {
       el('tbody', {}, rows),
     ]);
     openModal(this, {
-      title: 'Documentation — section 13 shortcuts', wide: true,
+      title: 'التوثيق — اختصارات القسم ١٣', wide: true,
       body: [
         el('p', { class: 'hint', text: 'The document\'s shortcut table beside what this build actually answers to. A row whose "Bound to" differs was rebound in Preferences.' }),
         table,
@@ -1466,7 +1466,7 @@ export class EditorApp {
       body: [
         el('p', { text: 'Nawah — a game engine written by hand: OpenGL ES 3, no engine library, no maths library.' }),
         el('div', { class: 'kv' }, [el('span', { text: 'Build' }), el('b', { text: 'web (WebAssembly)' })]),
-        el('div', { class: 'kv' }, [el('span', { text: 'مواصفة الواجهة' }), el('b', { text: 'sections 1–4 and 13, first increment' })]),
+        el('div', { class: 'kv' }, [el('span', { text: 'مواصفة الواجهة' }), el('b', { text: 'الأقسام ١–٤ و١٣، الدفعة الأولى' })]),
         el('div', { class: 'kv' }, [el('span', { text: 'Storage' }), el('b', { text: this.persistent ? 'this browser' : 'this session only (storage blocked)' })]),
       ],
       actions: [{ label: 'Close', kind: 'ghost' }],
@@ -1486,7 +1486,7 @@ export class EditorApp {
     this.splash = el('div', { class: 'splash', role: 'status' }, [
       el('div', { class: 'splash-mark', html: icon('entity-new', { size: 34 }) }),
       el('h1', { text: 'nawah' }),
-      el('div', { class: 'splash-version', text: 'editor · sections 1–4, 13' }),
+      el('div', { class: 'splash-version', text: 'المحرر · الأقسام ١–٤ و١٣' }),
       el('div', { class: 'splash-bar' }, [el('div', { class: 'splash-fill' })]),
       el('div', { class: 'splash-step', text: 'checking settings' }),
     ]);
@@ -1612,11 +1612,11 @@ export class EditorApp {
 
   welcomeTour() {
     const steps = [
-      ['Viewport', 'The Scene panel is the world you are editing. Drag to look, scroll to move, click a piece to select it.'],
-      ['Hierarchy', 'Every piece you place appears in the Hierarchy on the left, with the scene file\'s own nodes above them.'],
-      ['Inspector', 'The Inspector edits the selected piece: position, rotation, scale and the three looks the engine has.'],
-      ['Project', 'The Project panel holds the scenes and the street pieces; clicking one places it.'],
-      ['Console', 'The Console shows what the engine says: what loaded, what failed, and why.'],
+      ['المشهد', 'لوحة المشهد هي العالم الذي تعدّله. اسحب للنظر، ومرّر للتحرك، واضغط على قطعة لتحديدها.'],
+      ['العناصر', 'كل قطعة تضعها تظهر في قائمة العناصر على اليسار، وفوقها عُقد ملف المشهد نفسه.'],
+      ['الخصائص', 'لوحة الخصائص تحرّر القطعة المحددة: الموضع والدوران والحجم والأشكال الثلاثة التي يعرفها المحرك.'],
+      ['المشروع', 'لوحة المشروع تحمل المشاهد وقطع الشارع؛ والضغط على واحدة يضعها.'],
+      ['السجل', 'السجل يعرض ما يقوله المحرك: ما حُمّل، وما فشل، ولماذا.'],
     ];
     let at = 0;
     const body = el('div', { class: 'tour' });
@@ -1628,9 +1628,9 @@ export class EditorApp {
         el('h3', { text: title }),
         el('p', { text }),
         el('div', { class: 'tour-actions' }, [
-          el('button', { class: 'btn ghost', text: 'Skip', onclick: () => { this.closeModal(); this.markTourSeen(); } }),
+          el('button', { class: 'btn ghost', text: 'تخطٍّ', onclick: () => { this.closeModal(); this.markTourSeen(); } }),
           el('button', {
-            class: 'btn primary', text: at === steps.length - 1 ? 'Done' : 'Next',
+            class: 'btn primary', text: at === steps.length - 1 ? 'تم' : 'التالي',
             onclick: () => {
               at += 1;
               if (at >= steps.length) { this.closeModal(); this.markTourSeen(); return; }
@@ -1641,7 +1641,7 @@ export class EditorApp {
       );
     };
     paint();
-    openModal(this, { title: 'Welcome to the editor', body: [body] });
+    openModal(this, { title: 'مرحبًا بك في المحرر', body: [body] });
   }
 
   markTourSeen() {
