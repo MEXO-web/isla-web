@@ -85,7 +85,7 @@ export class EditorApp {
     // page's piece bar still reachable at the bottom. Chosen by width, so the
     // same page serves both and the desktop layout is untouched.
     this.phonePanel = prefs.phonePanel || 'scene';
-    this.phone = typeof window !== 'undefined' && window.innerWidth <= 760;
+    this.phone = typeof window !== 'undefined' && window.innerWidth <= 1024;
     this.listeners = new Map();
     this.lastStats = null;
     this.frames = [];
@@ -1738,7 +1738,7 @@ export class EditorApp {
       this.installStatsLoop();
       this.rebuildDock();
       window.addEventListener('resize', () => {
-        const phone = window.innerWidth <= 760;
+        const phone = window.innerWidth <= 1024;
         if (phone !== this.phone) { this.phone = phone; this.rebuildDock(); }
         this.resizeCanvas();
       });

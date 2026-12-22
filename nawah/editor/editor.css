@@ -389,7 +389,7 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
 .nawah-editor .drawer-btn { display: none; }
 .nawah-editor .phone-tabs { display: none; }
 
-@media (max-width: 760px) {
+@media (max-width: 1024px) {
   .nawah-editor { font-size: 13px; }
 
   .nawah-editor .titlebar { height: 44px; padding: 0 6px; gap: 6px; }
