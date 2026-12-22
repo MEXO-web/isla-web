@@ -468,11 +468,15 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
     font: inherit; font-size: 13px; cursor: pointer;
   }
   .nawah-editor .phone-tab.on { background: var(--ed-on); border-color: #1f8f80; color: #a8f5ea; }
-  .nawah-editor .dock { padding-bottom: 210px; }
+  /* The piece bar is fixed over the bottom of the window, so the dock's own
+     panels stop above it rather than running underneath: a panel footer that
+     sits under the bar is a control the person can see and cannot press. The
+     height comes from shell.html, which publishes it as --nawah-placebar. */
+  .nawah-editor .dock { padding-bottom: calc(var(--nawah-placebar, 210px) + 6px); }
   .nawah-editor .phone-pane { border: 0; }
   .nawah-editor .dock { position: relative; }
   .nawah-editor .phone-scene { position: absolute; inset: 0; }
-  .nawah-editor .phone-sheet { position: absolute; inset: 0; background: var(--ed-panel-2); }
+  .nawah-editor .phone-sheet { position: absolute; inset: 0 0 var(--nawah-placebar, 0px) 0; background: var(--ed-panel-2); }
 
   /* the inspector's fields are already one per row; give them room */
   .nawah-editor .field { grid-template-columns: 92px 1fr 20px; }
