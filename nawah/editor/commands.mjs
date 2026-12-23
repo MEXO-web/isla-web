@@ -435,8 +435,11 @@ export function buildCommands() {
     {
       id: 'toolbar.play', label: 'تشغيل', menu: null, section: '4', toolbar: true,
       icon: 'play', shortcut: 'Ctrl+P', group: 'run',
+      // This button runs the simulation, not the engine's pause switch: pressing
+      // it has to make the world move, which is what a person means by play. The
+      // pause and step buttons beside it belong to the paused engine.
       enabled: (ctx) => (ctx.engineReady() ? true : 'المحرك لا يزال يحمّل'),
-      run: (ctx) => ctx.play(),
+      run: (ctx) => ctx.togglePlay(),
       active: (ctx) => ctx.playing(),
     },
     {

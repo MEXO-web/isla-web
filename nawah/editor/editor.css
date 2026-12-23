@@ -507,8 +507,10 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
    drawer: when the drawer is open it covers them, and a chrome that draws over
    the drawer is a drawer you cannot use. The UI agent's tree keeps dropping this
    rule, so it lives here and gets re-added after every merge. */
-.nawah-editor .top-chrome:not(.in-drawer) > .toolbar,
-.nawah-editor .top-chrome:not(.in-drawer) > .phone-tabs { display: none; }
+@media (max-width: 1024px) {
+  .nawah-editor .top-chrome:not(.in-drawer) > .toolbar,
+  .nawah-editor .top-chrome:not(.in-drawer) > .phone-tabs { display: none; }
+}
 
 
 /* Play and stop: the label is the state, and the target is a finger's size. */

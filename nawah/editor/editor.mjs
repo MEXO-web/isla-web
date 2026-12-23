@@ -314,7 +314,7 @@ export class EditorApp {
       angleStep: () => app.angleStepValue,
       toggleAngleSnap: () => app.toggleAngleSnap(),
       snapAngle: (degrees) => (app.angleOn ? Math.round(degrees / app.angleStepValue) * app.angleStepValue : degrees),
-      playing: () => !app.paused,
+
       paused: () => app.paused,
       play: () => app.play(),
       pause: () => app.pause(),
