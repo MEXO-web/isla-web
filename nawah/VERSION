@@ -1,2 +1,2 @@
-eea960a
-eea960a2dfa8040905c3a07908acb53867dc2816 2026-12-24 00:14:23 +0200 editor: the lock set exists before the first placement
+c7a6b52
+c7a6b52b0aa337b76a5b63d0c68d945d79db054d 2026-12-24 00:42:29 +0200 render: the joint block is backed by a buffer for every draw, not only skinned ones
