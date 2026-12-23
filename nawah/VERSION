@@ -1,2 +1,2 @@
-622c66b
-622c66b3c06549bf88be3f0540a487a209f2e9d4 2026-12-24 00:09:34 +0200 web: ask for the frame on every size change, not only the odd one
+eea960a
+eea960a2dfa8040905c3a07908acb53867dc2816 2026-12-24 00:14:23 +0200 editor: the lock set exists before the first placement

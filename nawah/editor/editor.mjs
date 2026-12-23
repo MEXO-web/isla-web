@@ -87,6 +87,13 @@ export class EditorApp {
     this.paused = false;
     this.selectionIndex = -1;
     this.selectionSet = new Set();
+    // The lock set is rebuilt when a project's pieces are restored, which is
+    // later than the first placement on a fresh project - and a placement takes
+    // a history snapshot, which asks this set what is locked. It exists from the
+    // start so that question can always be answered: a piece placed before any
+    // project was restored threw on `this.locked.has` and took the editor down
+    // with it.
+    this.locked = new Set();
     this.pivotMode = 'pivot';
     // Play runs the simulation; until it is pressed nothing falls, because the
     // engine is paused. Editing is locked while it runs.
@@ -403,7 +410,7 @@ export class EditorApp {
       // came back unlocked - the same shape as the colour that never reached the
       // screen: it works until you come back.
       name: this.pieceName(index),
-      locked: this.locked.has(index),
+      locked: !!(this.locked && this.locked.has(index)),
     }));
   }
 
