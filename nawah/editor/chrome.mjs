@@ -107,7 +107,7 @@ export function buildStatusLine() {
   }, [
     el('span', { class: 'status-line-phase', text: 'المرحلة ٢' }),
     el('span', { class: 'status-line-sep', text: '·' }),
-    el('span', { class: 'status-line-item', text: 'الفيزياء حيّة: القطعة تسقط وتستقر' }),
+    el('span', { class: 'status-line-item', 'data-physics': '1', text: 'الفيزياء: تُقرأ' }),
     el('span', { class: 'status-line-sep', text: '·' }),
     el('span', { class: 'status-line-item', text: 'الصلب والشفاف يحجبان' }),
     el('span', { class: 'status-line-sep', text: '·' }),

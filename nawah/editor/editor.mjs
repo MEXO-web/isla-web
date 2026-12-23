@@ -908,6 +908,16 @@ export class EditorApp {
   refresh() {
     if (!this.workspace) return;
     this.pauseOnceReady();
+    // The status line says what the world actually holds. It used to be a
+    // sentence about what physics can do, which told a person nothing about the
+    // scene in front of them.
+    const physicsLine = this.workspace.querySelector('[data-physics]');
+    if (physicsLine) {
+      let bodies = 0;
+      try { bodies = this.bridge.physicsBodies ? this.bridge.physicsBodies() : 0; } catch (error) { bodies = 0; }
+      const running = this.playing ? 'تعمل' : 'ساكنة';
+      physicsLine.textContent = bodies > 0 ? `الفيزياء ${running}: ${bodies} جسم` : 'الفيزياء: لا أجسام';
+    }
     // Anything the panels changed may need a frame; the engine draws only when
     // something is different, so this is how a change that is not a camera move
     // or a piece still gets drawn.
