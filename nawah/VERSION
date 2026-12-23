@@ -1,2 +1,2 @@
-aca4f48
-aca4f48cbda8e58f97c9b1d01a5a8a198611a6b9 2026-12-23 19:54:07 +0200 editor: a hidden or switched-off piece cannot be picked in the viewport
+bde2053
+bde20538828f94bd0c8e63e6086ed4b9f626ef01 2026-12-23 20:01:34 +0200 editor: a piece's colour reaches the model, before and after a reload
