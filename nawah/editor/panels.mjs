@@ -207,6 +207,21 @@ export function renderHierarchy(ctx) {
           onclick: (event) => { event.stopPropagation(); ctx.setPieceActive(piece.index, !on); },
         });
       })(),
+      // Section 5's Lock, next to Active: the piece cannot be moved or deleted
+      // while it is on, which is what a lock is for.
+      (() => {
+        const locked = ctx.pieceLocked ? ctx.pieceLocked(piece.index) : false;
+        return el('button', {
+          class: `row-lock${locked ? ' on' : ''}`, type: 'button',
+          'aria-label': locked ? 'مقفولة — اضغط لفتح القفل' : 'غير مقفولة — اضغط للقفل',
+          'aria-pressed': locked ? 'true' : 'false',
+          title: locked ? 'مقفولة: لا تُحرَّك ولا تُحذف. اضغط لفتح القفل.' : 'غير مقفولة. اضغط لتمنع تحريكها وحذفها بالخطأ.',
+          // An SVG from the icon set, not an emoji: the emoji drew as an empty
+          // box on the phone the last time I used one.
+          html: icon('lock', { size: 11 }),
+          onclick: (event) => { event.stopPropagation(); ctx.togglePieceLock(piece.index); },
+        });
+      })(),
     ]);
     node.dataset.piece = String(piece.index);
     return node;

@@ -81,6 +81,10 @@ export class EditorApp {
     this.pauseOnErrorFlag = false;
     this.assets = [];
     this.renamed = new Map();
+    // Section 5's Lock: a piece the person has pinned so a drag cannot move it by
+    // accident. Editor state, not engine state: it refuses edits, it changes
+    // nothing about how the piece is drawn or simulated.
+    this.locked = new Set();
     this.project = { name: '', path: '', schemaVersion: 2, pieces: [] };
     this.scene = { name: '', path: '' };
     this.dirty = false;
@@ -295,6 +299,8 @@ export class EditorApp {
       setTransformAt: (index, x, y, z, turn, scale) => app.setTransformAt(index, x, y, z, turn, scale),
       setPieceY: (index, y) => app.setPieceY(index, y),
       pieceActive: (index) => app.bridge.pieceActive(index),
+      pieceLocked: (index) => app.locked.has(index),
+      togglePieceLock: (index) => app.togglePieceLock(index),
       setPieceActive: (index, on) => app.setPieceActive(index, on),
       pieceColour: (index) => app.bridge.pieceColour(index),
       setPieceColour: (index, colour) => app.setPieceColour(index, colour),
@@ -579,8 +585,9 @@ export class EditorApp {
   // all move by the same amount rather than collapsing onto one spot.
   async setTransform(index, x, z, turn, scale) {
     const before = this.bridge.applied();
-    this.pushHistory();
     const indices = this.selectionSet.has(index) ? this.selectedIndices() : [index];
+    if (this.refusesLocked(indices)) return;
+    this.pushHistory();
     const anchor = this.piece(index);
     if (!anchor) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
     const dx = x - anchor.x;
@@ -603,8 +610,9 @@ export class EditorApp {
   // while the first edit is queued, so the piece jumps back. One call, one state.
   async setTransformAt(index, x, y, z, turn, scale) {
     const before = this.bridge.applied();
-    this.pushHistory();
     const indices = this.selectionSet.has(index) ? this.selectedIndices() : [index];
+    if (this.refusesLocked(indices)) return;
+    this.pushHistory();
     const anchor = this.piece(index);
     if (!anchor) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
     const dx = x - anchor.x;
@@ -621,6 +629,22 @@ export class EditorApp {
     if (moved === 0) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
     await this.afterChange(before, { select: index });
     this.markDirty();
+  }
+
+  togglePieceLock(index) {
+    if (this.locked.has(index)) this.locked.delete(index);
+    else this.locked.add(index);
+    this.refresh();
+    this.log(this.locked.has(index) ? 'القطعة مقفولة: لا تُحرَّك ولا تُحذف' : 'القطعة غير مقفولة', 'info', 'editor');
+  }
+
+  // Every path that moves or deletes a piece asks this first, so a lock cannot be
+  // walked around by using the inspector instead of the viewport.
+  refusesLocked(indices) {
+    const locked = indices.filter((i) => this.locked.has(i));
+    if (locked.length === 0) return false;
+    this.toast('القطعة مقفولة: افتح القفل من قائمة العناصر أولًا', 'error');
+    return true;
   }
 
   // Section 5's Active state: a piece that is not active is not drawn and not
@@ -650,6 +674,7 @@ export class EditorApp {
   // The height of a piece, on its own. A piece that fell rests at one, and the
   // inspector edits it without disturbing X, Z, turn or scale.
   async setPieceY(index, y) {
+    if (this.refusesLocked([index])) return;
     const before = this.snapshot();
     if (!this.bridge.setPieceY(index, y)) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
     await this.afterChange(before, { select: index });
@@ -755,6 +780,7 @@ export class EditorApp {
   async deleteSelection() {
     const indices = this.selectedIndices();
     if (indices.length === 0) { this.toast('اختر قطعة أولاً', 'error'); return; }
+    if (this.refusesLocked(indices)) return;
     const before = this.bridge.applied();
     this.pushHistory();
     // Highest index first: removing one shifts everything after it down.
