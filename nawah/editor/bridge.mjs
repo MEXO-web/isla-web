@@ -196,6 +196,11 @@ export function createBridge(getModule) {
 
     // ---- the run ---------------------------------------------------------
     setPaused(on) { if (has('NawahSetPaused')) num('NawahSetPaused', on ? 1 : 0); },
+    // Idle: how many frames the engine has drawn, a request for one more, and the
+    // switch that stops everything while the tab is hidden.
+    framesDrawn() { return has('NawahFramesDrawn') ? num('NawahFramesDrawn') : 0; },
+    requestFrame() { if (has('NawahRequestFrame')) num('NawahRequestFrame'); },
+    setHidden(on) { if (has('NawahSetHidden')) num('NawahSetHidden', on ? 1 : 0); },
     // Play runs the simulation; stop puts every piece back exactly as it was.
     playing() { return has('NawahPlaying') ? num('NawahPlaying') === 1 : false; },
     playStart() { return has('NawahPlayStart') ? num('NawahPlayStart') : 0; },

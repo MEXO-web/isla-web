@@ -379,6 +379,15 @@ export class EditorApp {
     // ahead is still in frame and the horizon has not gone; straight down is a
     // camera with nothing to build against.
     if (this.bridge.setPitchLimits) this.bridge.setPitchLimits(-40, 55);
+    // A hidden tab draws nothing and simulates nothing. This is the phone in a
+    // pocket, and it is the difference between a warm handset and a cold one.
+    if (!this.hiddenWired) {
+      this.hiddenWired = true;
+      document.addEventListener('visibilitychange', () => {
+        if (this.bridge.setHidden) this.bridge.setHidden(document.hidden ? 1 : 0);
+        if (!document.hidden && this.bridge.requestFrame) this.bridge.requestFrame();
+      });
+    }
   }
 
   markDirty() {
@@ -898,6 +907,10 @@ export class EditorApp {
   refresh() {
     if (!this.workspace) return;
     this.pauseOnceReady();
+    // Anything the panels changed may need a frame; the engine draws only when
+    // something is different, so this is how a change that is not a camera move
+    // or a piece still gets drawn.
+    if (this.bridge.requestFrame) this.bridge.requestFrame();
     const title = buildTitleBar(this);
     const old = this.workspace.querySelector('.titlebar');
     if (old) old.replaceWith(title);
