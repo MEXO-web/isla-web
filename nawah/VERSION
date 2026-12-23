@@ -1,2 +1,2 @@
-b83d5e8
-b83d5e885d91bcd624e0734b7c458a20a4ce5cdd 2026-12-23 19:21:24 +0200 Engine: Clear in a fresh session returns the editor's view; save writes the piece flags
+00ea139
+00ea1392a04ec5f75480fa6d837f2ac3da0f8387 2026-12-23 19:23:05 +0200 Engine: a loaded street puts back the state each piece was saved with
