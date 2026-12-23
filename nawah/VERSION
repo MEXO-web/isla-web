@@ -1,2 +1,2 @@
-1d98a3d
-1d98a3d28058d8d6784c5f9847a3e6d9225946ab 2026-12-23 19:17:11 +0200 Engine + editor: section 5's Visibility, separate from Active
+b83d5e8
+b83d5e885d91bcd624e0734b7c458a20a4ce5cdd 2026-12-23 19:21:24 +0200 Engine: Clear in a fresh session returns the editor's view; save writes the piece flags
