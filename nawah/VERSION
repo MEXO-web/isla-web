@@ -1,2 +1,2 @@
-604d0f8
-604d0f8b97714b8a281b7f8a8947ca214119546f 2026-12-23 13:17:07 +0200 editor: the tree and the inspector follow the engine's piece count and the selected piece's position
+7f0e2ca
+7f0e2ca76ff7d04359bf3791f1129b627c77099d 2026-12-23 13:17:29 +0200 publish: the deployed tree carries the source commit it came from
