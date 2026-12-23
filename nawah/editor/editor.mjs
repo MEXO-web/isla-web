@@ -394,9 +394,14 @@ export class EditorApp {
   // it is kept. Undo, redo, the project save and the street file all go through
   // this, so a property added to the piece is added here once.
   snapshot() {
-    return this.pieces().map((p) => ({
+    return this.pieces().map((p, index) => ({
       path: p.path, x: p.x, y: p.y || 0, z: p.z, turn: p.turn, scale: p.scale, mode: p.mode,
       active: p.active !== false, visible: p.visible !== false, colour: p.colour || '', layer: p.layer || 0,
+      // Which piece it hangs from. Without this the tree's shape was lost on
+      // every save: the drop held until the page was reloaded, then the piece
+      // was back at the root with the same local numbers and a different place
+      // in the world.
+      parent: this.parentOf(index),
     }));
   }
 
@@ -570,10 +575,12 @@ export class EditorApp {
     try { return this.bridge.pieceParent(index); } catch (error) { return -1; }
   }
 
-  // Reparent through the engine, which refuses a cycle.
-  async setParent(index, parentIndex) {
+  // Reparent through the engine, which refuses a cycle. Keep-world is the
+  // default: the piece stays on its spot and only its place in the tree moves,
+  // so a drop never looks like it teleported the piece somewhere else.
+  async setParent(index, parentIndex, keepWorld = true) {
     const before = this.bridge.applied();
-    if (!this.bridge.setParent(index, parentIndex)) {
+    if (!this.bridge.setParent(index, parentIndex, keepWorld)) {
       this.toast('The engine refused that parent', 'error');
       return false;
     }
@@ -1513,6 +1520,7 @@ export class EditorApp {
     // The project's own state comes back with it: a piece saved switched off
     // opens switched off.
     await this.applyPieceState(pieces);
+    await this.applyParents(pieces);
     this.selectionIndex = -1;
     this.dirty = false;
     this.undoStack.length = 0;
@@ -1520,6 +1528,22 @@ export class EditorApp {
     this.openWorkspace();
     this.log(`opened project ${name}: ${(project.pieces || []).length} piece(s)`, 'info', 'project');
     this.refresh();
+  }
+
+  // The tree's shape is part of the project. The saved local numbers are the
+  // piece's own, so this hangs each piece back under its parent without asking
+  // the engine to keep its world - keep-world here would undo what the file says.
+  async applyParents(pieces) {
+    for (let i = 0; i < pieces.length; i += 1) {
+      const parent = pieces[i].parent;
+      if (typeof parent !== 'number' || parent < 0 || parent === i) continue;
+      const before = this.bridge.applied();
+      if (!this.bridge.setParent(i, parent, false)) {
+        this.log(`piece ${i + 1} lost its parent ${parent + 1} on open`, 'warning', 'project');
+        continue;
+      }
+      await waitForApply(this.bridge, before, { timeoutMs: 5000 });
+    }
   }
 
   saveScene() {

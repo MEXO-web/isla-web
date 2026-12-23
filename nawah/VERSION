@@ -1,2 +1,2 @@
-bde2053
-bde20538828f94bd0c8e63e6086ed4b9f626ef01 2026-12-23 20:01:34 +0200 editor: a piece's colour reaches the model, before and after a reload
+a6e0f17
+a6e0f1732cb5d3ab67345eb1e7b85608d5c8fdbf 2026-12-23 20:12:24 +0200 editor: a project remembers which piece hangs from which

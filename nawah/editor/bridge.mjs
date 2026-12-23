@@ -249,7 +249,11 @@ export function createBridge(getModule) {
     playStop() { return has('NawahPlayStop') ? num('NawahPlayStop') : 0; },
     stepOnce() { return has('NawahStepOnce') ? num('NawahStepOnce') : 0; },
     focusSelected() { return has('NawahFocusSelected') ? num('NawahFocusSelected') : 0; },
-    setParent(index, parentIndex) {
+    // keepWorld: the piece stays where it stands and only its place in the tree
+    // changes. Passing false keeps its local numbers instead, so it moves with
+    // the new parent - the older behaviour, kept for anything that wants it.
+    setParent(index, parentIndex, keepWorld = true) {
+      if (has('NawahSetPieceParentKeeping')) return num('NawahSetPieceParentKeeping', index, parentIndex, keepWorld ? 1 : 0);
       return has('NawahSetPieceParent') ? num('NawahSetPieceParent', index, parentIndex) : 0;
     },
     pieceParent(index) { return has('NawahPieceParent') ? num('NawahPieceParent', index) : -1; },
