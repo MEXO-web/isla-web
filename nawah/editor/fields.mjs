@@ -52,6 +52,44 @@ const numberValue = (raw) => {
   return Number(text);
 };
 
+
+// 6.2: dragging on the property's own name changes the value gradually, which
+// is how a person nudges a number without typing. The label is the handle; a
+// horizontal drag of `step` pixels moves the value by one step.
+const scrub = (handle, input, { step = 1, min, max, onValue }) => {
+  let startX = 0;
+  let startValue = 0;
+  let active = false;
+  handle.classList.add('scrubbable');
+  handle.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    active = true;
+    startX = event.clientX;
+    startValue = numberValue(input.value);
+    if (!Number.isFinite(startValue)) startValue = 0;
+    handle.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (!active) return;
+    const per = step > 0 ? step : 0.1;
+    let next = startValue + Math.round((event.clientX - startX) / 4) * per;
+    if (min !== undefined && next < min) next = min;
+    if (max !== undefined && next > max) next = max;
+    next = Math.round(next * 1000) / 1000;
+    input.value = String(next);
+    onValue(next);
+  });
+  const end = (event) => {
+    if (!active) return;
+    active = false;
+    try { handle.releasePointerCapture(event.pointerId); } catch (error) { /* already released */ }
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  handle.addEventListener('pointerup', end);
+  handle.addEventListener('pointercancel', end);
+};
+
 // ---- 6.4 Float / Integer ------------------------------------------------
 export function fieldNumber({
   label, value = 0, unit = '', min, max, step = 1, integer = false,
@@ -76,9 +114,13 @@ export function fieldNumber({
   input.addEventListener('blur', commit);
   // Double-click selects the value, which is what 6.2 asks of every number field.
   input.addEventListener('dblclick', () => input.select());
+  const labelNode = el('span', { class: 'field-label', text: label, title: 'اسحب أفقيًا على الاسم لتغيير القيمة تدريجيًا' });
+  // Only the field moves during the drag; the value is committed once, on
+  // release, so the panel is not rebuilt under the finger mid-gesture.
+  scrub(labelNode, input, { step, min, max, onValue: (v) => { held = v; } });
   return el('label', { class: `field num-field${axis ? ' axis' : ''}` }, [
     axis ? el('span', { class: 'axis-tag', text: axis }) : null,
-    el('span', { class: 'field-label', text: label }),
+    labelNode,
     input,
     unit ? el('span', { class: 'unit', text: unit }) : null,
   ]);
@@ -107,8 +149,10 @@ export function fieldVector({ label, value, axes = ['x', 'y', 'z'], units = {}, 
     input.addEventListener('change', commit);
     input.addEventListener('blur', commit);
     input.addEventListener('dblclick', () => input.select());
+    const handle = el('span', { class: 'axis-tag', text: axis.toUpperCase(), title: 'اسحب أفقيًا على المحور لتغيير القيمة تدريجيًا' });
+    scrub(handle, input, { step, min, max, onValue: (v) => { current[axis] = v; } });
     return el('div', { class: 'vec-axis' }, [
-      el('span', { class: 'axis-tag', text: axis.toUpperCase() }),
+      handle,
       input,
       units[axis] ? el('span', { class: 'unit', text: units[axis] }) : null,
     ]);

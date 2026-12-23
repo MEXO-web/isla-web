@@ -305,6 +305,15 @@ export function renderInspector(ctx) {
     ]);
   }
 
+  // The chain that links the Scale axes, in its on state with its reason.
+  function scaleChain() {
+    return el('span', {
+      class: 'chain on', role: 'img', 'aria-label': 'محاور المقياس مربوطة',
+      title: 'محاور المقياس مربوطة دائمًا: القطعة في هذا المحرك لها رقم تحجيم واحد، لا ثلاثة.',
+      text: '🔗',
+    });
+  }
+
   function card(title, iconName, children) {
     const body = el('div', { class: 'card-body' }, children);
     const chevron = el('button', {
@@ -431,6 +440,11 @@ export function renderInspector(ctx) {
           step: ctx.angleStep(), unit: '°',
           onCommit: (v) => ctx.setTransform(index, piece.x, piece.z, ctx.snapAngle(v), piece.scale),
         }),
+        // 6.2's chain links the Scale axes. This engine holds one scale number
+        // per piece, not three, so the axes are linked whether the chain is shown
+        // or not: the chip is on and says why, rather than pretending to be a
+        // switch that could turn the link off.
+        scaleChain(),
         numberField('المقياس', piece.scale, {
           step: 0.1, unit: '×', min: 0.01, max: 100,
           title: 'تحجيم موحّد. لا يمكن تحجيم القطعة إلى لا شيء.',

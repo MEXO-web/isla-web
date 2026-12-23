@@ -641,3 +641,10 @@ button.pro-chip.pro-chip-btn { min-height: 44px; min-width: 52px; padding: 0 12p
 .nawah-editor .mask-list { display: flex; flex-direction: column; gap: 2px; max-height: 120px; overflow: auto; }
 .nawah-editor .mask-row { display: flex; align-items: center; gap: 5px; font-size: 11px; }
 .nawah-editor .curve { background: #0a1119; border: 1px solid var(--ed-line); border-radius: 5px; }
+
+/* 6.2: a property's name is a handle. Dragging it sideways changes the value;
+   the cursor says so before the drag starts. */
+.nawah-editor .field-label.scrubbable, .nawah-editor .axis-tag.scrubbable { cursor: ew-resize; user-select: none; touch-action: none; }
+.nawah-editor .field-label.scrubbable:hover, .nawah-editor .axis-tag.scrubbable:hover { color: var(--ed-text); }
+.nawah-editor .chain { font-size: 11px; line-height: 1; padding: 1px 3px; border-radius: 4px; border: 1px solid var(--ed-line); }
+.nawah-editor .chain.on { border-color: #35e0cc; color: #35e0cc; }
