@@ -322,6 +322,17 @@ export function createBridge(getModule) {
     // The person walking, and where they ended up. The arrow chips use these when
     // nothing is selected.
     walkMove(forward, right) { if (has('NawahWalkMove')) call('NawahWalkMove', null, ['number', 'number'], [forward, right]); },
+    // Aim the view. The engine owns the camera and an override is how a caller
+    // asks for a particular shot; the editor uses it to look at a street it has
+    // just made instead of standing behind it.
+    setCamera(eye, target) {
+      const m = module();
+      if (!m || typeof m._NawahSetCameraPosition !== 'function') return false;
+      m._NawahSetCameraPosition(eye[0], eye[1], eye[2]);
+      if (typeof m._NawahSetCameraTarget === 'function') m._NawahSetCameraTarget(target[0], target[1], target[2]);
+      if (typeof m._NawahRequestFrame === 'function') m._NawahRequestFrame();
+      return true;
+    },
     cameraPosition() {
       if (!has('NawahCameraPosition') || !has('NawahCameraPointBuffer')) return null;
       const m = module();

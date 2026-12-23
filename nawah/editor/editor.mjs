@@ -1472,6 +1472,13 @@ export class EditorApp {
     const starter = this.starterStreet();
     this.project.pieces = starter;
     await this.placeAll(starter);
+    // A new project's street is laid to the north of the origin, and the engine's
+    // camera starts behind it looking away - so the first thing a person saw
+    // after making a project was an empty grey viewport with a working toolbar
+    // over it. The view is put on the street that was just made.
+    if (starter.length && this.bridge.setCamera) {
+      this.bridge.setCamera([0, 1.7, 2], [0, 1.1, 16]);
+    }
     const saved = this.readProjectStore();
     if (saved.byName[name]) {
       saved.byName[name].pieces = starter;
