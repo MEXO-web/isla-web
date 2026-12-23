@@ -1184,6 +1184,7 @@ export class EditorApp {
   }
 
   async createProject(name, settings) {
+    await this.ensureEngine();
     try {
       await this.createProjectInner(name, settings);
     } catch (error) {
@@ -1265,6 +1266,7 @@ export class EditorApp {
   }
 
   async openProject(name) {
+    await this.ensureEngine();
     try {
       await this.openProjectInner(name);
     } catch (error) {
@@ -1698,8 +1700,49 @@ export class EditorApp {
 
   async start() {
     this.buildShell();
+    // The engine is not running yet, on purpose: the launcher and the tour are
+    // plain DOM, and nothing of the engine exists until a person enters the
+    // workspace. See ensureEngine().
     await this.runSplash();
     this.showLauncher();
+  }
+
+  // The one door to the engine. Called by the tap that enters the workspace,
+  // never at page load. Idempotent: the page's own start function is.
+  async ensureEngine() {
+    if (this.engineReady()) return true;
+    if (this.engineStarting) return this.engineStarting;
+    const start = window.nawahStartEngine;
+    if (typeof start !== 'function') {
+      this.log('the engine starter is missing from the page', 'error', 'startup');
+      return false;
+    }
+    this.engineStarting = (async () => {
+      const started = this.now();
+      try {
+        await start();
+      } catch (error) {
+        this.log(`the engine did not start: ${error && error.message ? error.message : error}`, 'error', 'startup');
+        this.engineStarting = 0;
+        return false;
+      }
+      // callMain returns as soon as the engine has been entered; the engine's
+      // own ready flag is what says the scene is up.
+      while (this.now() - started < 30000) {
+        if (this.engineReady()) {
+          // The piece bar's chips are built from the catalogue, which only
+          // answers once the engine is up. The page's first attempt gave up
+          // long ago, so ask again now.
+          if (typeof window.__nawahBuildPieceBar === 'function') window.__nawahBuildPieceBar();
+          this.refresh();
+          return true;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      }
+      this.log('the engine was started but never reported ready', 'error', 'startup');
+      return false;
+    })();
+    return this.engineStarting;
   }
 
   buildShell() {
@@ -1762,7 +1805,9 @@ export class EditorApp {
       ['قراءة ملف الإعدادات', () => this.prefsStore.read({}) !== undefined],
       ['فحص مخزن المشاريع', () => Array.isArray(this.listProjects())],
       ['فحص مخطط الملف', () => this.project.schemaVersion === 2],
-      ['انتظار وحدة المحرك', () => !!this.getModule()],
+      // The engine is not loaded at this point and must not be: the splash
+      // checks the DOM-side stores and stops there.
+      ['تجهيز اللوحة', () => true],
     ];
     for (let i = 0; i < steps.length; i += 1) {
       const [label, check] = steps[i];

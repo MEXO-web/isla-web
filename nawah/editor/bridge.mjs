@@ -201,6 +201,12 @@ export function createBridge(getModule) {
     framesDrawn() { return has('NawahFramesDrawn') ? num('NawahFramesDrawn') : 0; },
     requestFrame() { if (has('NawahRequestFrame')) num('NawahRequestFrame'); },
     setHidden(on) { if (has('NawahSetHidden')) num('NawahSetHidden', on ? 1 : 0); },
+    // What the device tier chose, and what it costs, so the page can show the
+    // person a number instead of a guess.
+    qualityTier() { return has('NawahQualityTier') ? num('NawahQualityTier') : null; },
+    shadowBytes() { return has('NawahShadowBytes') ? num('NawahShadowBytes') : null; },
+    textureBytes() { return has('NawahTextureBytes') ? num('NawahTextureBytes') : null; },
+    memoryReport() { return has('NawahMemoryReport') ? str('NawahMemoryReport') : null; },
     // Play runs the simulation; stop puts every piece back exactly as it was.
     playing() { return has('NawahPlaying') ? num('NawahPlaying') === 1 : false; },
     playStart() { return has('NawahPlayStart') ? num('NawahPlayStart') : 0; },
