@@ -1030,6 +1030,33 @@ export class EditorApp {
           this.lastStats = stats;
           this.emit('stats');
         }
+        // A piece can arrive from outside this editor: the page's piece bar, the
+        // shop, an imported file. None of those go through the editor's own
+        // placement path, so the tree and the inspector were showing the street
+        // as it was before the piece landed. The engine's count is the truth, and
+        // a change in it is a reason to repaint.
+        if (this.bridge.pieceCount) {
+          const count = this.bridge.pieceCount();
+          if (this.lastPieceCount !== count) {
+            this.lastPieceCount = count;
+            this.refresh();
+          }
+        }
+        // The same for where the selected piece is: a nudge, a drag or a snap
+        // moves the piece in the engine, and the inspector's numbers were only
+        // repainted when something else happened to ask. The panel now follows
+        // the piece instead of the other way round.
+        const selected = this.bridge.selected ? this.bridge.selected() : -1;
+        if (selected >= 0 && this.bridge.piece) {
+          const piece = this.bridge.piece(selected);
+          if (piece) {
+            const signature = `${selected}:${piece.x.toFixed(2)}:${piece.y.toFixed(2)}:${piece.z.toFixed(2)}:${piece.turn.toFixed(1)}:${piece.scale.toFixed(2)}:${piece.mode}`;
+            if (this.lastPieceSignature !== signature) {
+              this.lastPieceSignature = signature;
+              this.refresh();
+            }
+          }
+        }
       } catch (error) {
         // Not silent. A panel that goes blank because a bridge call failed is
         // how a number that is not there gets trusted; the reason is kept and
