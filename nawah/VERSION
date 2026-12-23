@@ -1,2 +1,2 @@
-63a17ae
-63a17ae09868443ef69440a4d3358fe0ff23ad0b 2026-12-23 14:12:38 +0200 camera: a pan keeps the eye at eye height and moves a bounded step per event, and a mouse press no longer leaves a stale finger behind that swallowed the next drag
+507ba5e
+507ba5ecb2214659409d98e2c80782abd85ef662 2026-12-23 14:29:51 +0200 engine: a queued edit is applied before anything that depends on it - on an idle frame, at play start, and before the world steps - so play never begins from a scene the person did not set
