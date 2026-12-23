@@ -90,6 +90,13 @@ export function createBridge(getModule) {
         index,
         path: str('NawahPiecePath', index),
         mode: has('NawahPieceMode') ? str('NawahPieceMode', index) : 'solid',
+        // The piece's own state, read from the one place that holds it. The
+        // editor's snapshot and the engine's street file both write these, and
+        // both read them from here, so there is no second copy to drift.
+        active: has('NawahPieceActive') ? num('NawahPieceActive', index) !== 0 : true,
+        visible: has('NawahPieceVisible') ? num('NawahPieceVisible', index) !== 0 : true,
+        colour: has('NawahPieceColour') ? str('NawahPieceColour', index) : '',
+        layer: has('NawahPieceLayer') ? num('NawahPieceLayer', index) : 0,
         x: has('NawahPieceX') ? num('NawahPieceX', index) : 0,
         y: has('NawahPieceY') ? num('NawahPieceY', index) : 0,
         z: has('NawahPieceZ') ? num('NawahPieceZ', index) : 0,

@@ -1,2 +1,2 @@
-00ea139
-00ea1392a04ec5f75480fa6d837f2ac3da0f8387 2026-12-23 19:23:05 +0200 Engine: a loaded street puts back the state each piece was saved with
+ea5e795
+ea5e7954a05f4ce8aeab2703255f6022ab52a800 2026-12-23 19:31:48 +0200 Editor: a saved project opens with the state it was saved with, and a save that fails says so

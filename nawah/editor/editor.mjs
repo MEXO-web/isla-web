@@ -390,8 +390,14 @@ export class EditorApp {
 
   // ---- pieces and mutation ------------------------------------------------
 
+  // Everything a piece is, read from the engine - which is the only place any of
+  // it is kept. Undo, redo, the project save and the street file all go through
+  // this, so a property added to the piece is added here once.
   snapshot() {
-    return this.pieces().map((p) => ({ path: p.path, x: p.x, y: p.y || 0, z: p.z, turn: p.turn, scale: p.scale, mode: p.mode }));
+    return this.pieces().map((p) => ({
+      path: p.path, x: p.x, y: p.y || 0, z: p.z, turn: p.turn, scale: p.scale, mode: p.mode,
+      active: p.active !== false, visible: p.visible !== false, colour: p.colour || '', layer: p.layer || 0,
+    }));
   }
 
   pushHistory() {
@@ -871,9 +877,24 @@ export class EditorApp {
   async restore(snapshot) {
     this.bridge.clearPieces();
     await this.placeAll(snapshot);
+    await this.applyPieceState(snapshot);
     this.selectionIndex = -1;
     this.selectionSet.clear();
     this.markDirty();
+  }
+
+  // The placement carries the transform; the state is a second call on the same
+  // piece. One method, because undo, redo and opening a saved project all place
+  // pieces and all have to put their state back.
+  async applyPieceState(list) {
+    const pieces = list || [];
+    for (let i = 0; i < pieces.length && i < this.pieceCount(); i += 1) {
+      const want = pieces[i];
+      if (want.active === false) await this.setPieceActive(i, false);
+      if (want.visible === false) await this.setPieceVisible(i, false);
+      if (want.colour) await this.setPieceColour(i, want.colour);
+      if (want.layer) await this.setPieceLayer(i, want.layer);
+    }
   }
 
   async undo() {
@@ -1470,6 +1491,9 @@ export class EditorApp {
       }
     }
     await this.placeAll(pieces);
+    // The project's own state comes back with it: a piece saved switched off
+    // opens switched off.
+    await this.applyPieceState(pieces);
     this.selectionIndex = -1;
     this.dirty = false;
     this.undoStack.length = 0;
@@ -1493,12 +1517,30 @@ export class EditorApp {
     }
     const store = this.readProjectStore();
     const pieces = this.snapshot();
-    store.byName[this.project.name] = {
-      ...(store.byName[this.project.name] || {}),
-      name: this.project.name, schemaVersion: 2, pieces, savedAt: this.now(),
+    // Two different projects can share a name - one opened from a downloaded
+    // file, one built here. Saving must not overwrite the other one silently, so
+    // the new work goes beside it under the first free name and says which.
+    const existing = store.byName[this.project.name];
+    const sameProject = !existing || !existing.origin || !this.project.path || existing.origin === this.project.path;
+    if (!sameProject) {
+      const base = this.project.name;
+      let n = 2;
+      while (store.byName[`${base} ${n}`]) n += 1;
+      this.project.name = `${base} ${n}`;
+      this.log(`a different project is already called ${base}: saving this one as ${this.project.name}`, 'warning', 'project');
+      this.toast(`هناك مشروع آخر باسم «${base}»، فحُفظ هذا باسم «${this.project.name}»`, 'info');
+    }
+    const key = this.project.name;
+    store.byName[key] = {
+      ...(store.byName[key] || {}),
+      name: key, schemaVersion: 2, pieces, savedAt: this.now(), origin: this.project.path || '',
     };
-    if (!store.order.includes(this.project.name)) store.order.unshift(this.project.name);
-    if (!this.writeProjectStore(store)) return;
+    if (!store.order.includes(key)) store.order.unshift(key);
+    if (!this.writeProjectStore(store)) {
+      // A save that did not happen must not look like one that did.
+      this.toast('لم يُحفظ المشروع: المتصفح رفض الكتابة في التخزين. حرّر مساحة أو اسمح بالتخزين ثم احفظ مرة أخرى.', 'error');
+      return;
+    }
     this.project.pieces = pieces;
     this.dirty = false;
     this.rememberRecent(this.project.name);
