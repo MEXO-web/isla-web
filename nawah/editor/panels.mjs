@@ -410,7 +410,7 @@ export function renderInspector(ctx) {
       const centre = ctx.selectionCentre();
       root.appendChild(el('div', { class: 'insp-head' }, [
         el('span', { class: 'ic-wrap', html: icon('select-all', { size: 15 }) }),
-        el('span', { class: 'row-label', text: `${selection.count} pieces selected` }),
+        el('span', { class: 'row-label', text: `${selection.count} قطع محدّدة` }),
       ]));
       root.appendChild(card('التحديد', 'select-all', [
         el('div', { class: 'kv' }, [el('span', { text: 'المركز' }), el('b', { text: `${fmt(centre.x, 2)}, ${fmt(centre.z, 2)}` })]),
