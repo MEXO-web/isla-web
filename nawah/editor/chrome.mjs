@@ -125,7 +125,7 @@ export function buildMenuBar(app) {
   // because the bar is read by a person.
   const MENU_NAMES = {
     File: 'ملف', Edit: 'تحرير', GameObject: 'العناصر', Component: 'المكوّنات',
-    Assets: 'الأصول', Window: 'النافذة', Help: 'مساعدة',
+    Assets: 'الأصول', Window: 'النافذة', Help: 'مساعدة', 'Scene/Project': 'المشهد/المشروع',
   };
   const roots = app.registry.menuRoots();
   let openRoot = null;

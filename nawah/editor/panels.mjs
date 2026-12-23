@@ -58,10 +58,10 @@ export function renderHierarchy(ctx) {
   const root = el('div', { class: 'panel-body hierarchy' });
   const search = el('input', {
     class: 'search', type: 'search', placeholder: 'ابحث بالاسم أو الموديل أو الوسم  (Ctrl+F)',
-    'aria-label': 'Search the hierarchy',
+    'aria-label': 'ابحث في العناصر',
     oninput: () => { state.filter = search.value.toLowerCase(); paint(); },
   });
-  const tree = el('div', { class: 'tree', role: 'tree', 'aria-label': 'Scene hierarchy', tabindex: '-1' });
+  const tree = el('div', { class: 'tree', role: 'tree', 'aria-label': 'شجرة المشهد', tabindex: '-1' });
   const footer = el('div', { class: 'panel-foot' });
   // A phone has no ctrl key, so a plain tap could only ever replace the
   // selection. This puts the tree in add-mode: every tap adds, and a tap on a
@@ -203,7 +203,7 @@ export function renderHierarchy(ctx) {
       el('span', { class: 'twisty', html: icon('chevron-down', { size: 12 }) }),
       el('span', { class: 'ic-wrap', html: icon('scene', { size: 14 }) }),
       el('span', { class: 'row-label', text: ctx.sceneName() || 'scene' }),
-      el('span', { class: 'row-note', text: 'scene' }),
+      el('span', { class: 'row-note', text: 'مشهد' }),
     ]));
 
     const nodeCount = ctx.nodeCount();
@@ -217,7 +217,7 @@ export function renderHierarchy(ctx) {
         el('span', { class: 'twisty' }),
         el('span', { class: 'ic-wrap', html: icon('mesh', { size: 14 }) }),
         el('span', { class: 'row-label', text: name }),
-        el('span', { class: 'row-note', text: 'scene' }),
+        el('span', { class: 'row-note', text: 'مشهد' }),
       ]));
     }
 
@@ -353,16 +353,16 @@ export function renderInspector(ctx) {
         el('span', { class: 'ic-wrap', html: icon('select-all', { size: 15 }) }),
         el('span', { class: 'row-label', text: `${selection.count} pieces selected` }),
       ]));
-      root.appendChild(card('Selection', 'select-all', [
+      root.appendChild(card('التحديد', 'select-all', [
         el('div', { class: 'kv' }, [el('span', { text: 'المركز' }), el('b', { text: `${fmt(centre.x, 2)}, ${fmt(centre.z, 2)}` })]),
         el('div', { class: 'vec' }, [
-          numberField('Move all X', centre.x, {
+          numberField('حرّك الكل X', centre.x, {
             step: 0.5, onCommit: (value) => {
               const first = ctx.piece(selection.indices[0]);
               ctx.setTransform(selection.indices[0], first.x + (value - centre.x), first.z, first.turn, first.scale);
             },
           }),
-          numberField('Move all Z', centre.z, {
+          numberField('حرّك الكل Z', centre.z, {
             step: 0.5, onCommit: (value) => {
               const first = ctx.piece(selection.indices[0]);
               ctx.setTransform(selection.indices[0], first.x, first.z + (value - centre.z), first.turn, first.scale);
@@ -391,7 +391,7 @@ export function renderInspector(ctx) {
     if (!piece) { root.appendChild(el('div', { class: 'empty', text: 'هذه القطعة لم تعد موجودة.' })); return; }
 
     const nameInput = el('input', {
-      class: 'name-input', type: 'text', value: ctx.pieceName(index), 'aria-label': 'Piece name',
+      class: 'name-input', type: 'text', value: ctx.pieceName(index), 'aria-label': 'اسم القطعة',
       title: 'الاسم الظاهر في قائمة العناصر. المحرك يسمّي القطعة بملفها، فهذا الاسم هنا فقط.',
       onchange: () => { delete nameInput.dataset.dirty; ctx.renamePiece(index, nameInput.value); },
       oninput: () => { nameInput.dataset.dirty = '1'; },
@@ -405,21 +405,21 @@ export function renderInspector(ctx) {
       ]),
     ]));
 
-    root.appendChild(card('Transform', 'transform', [
+    root.appendChild(card('التحويل', 'transform', [
       el('div', { class: 'vec' }, [
-        numberField('Position X', piece.x, { step: 0.5, onCommit: (v) => ctx.setTransform(index, v, piece.z, piece.turn, piece.scale) }),
+        numberField('الموضع X', piece.x, { step: 0.5, onCommit: (v) => ctx.setTransform(index, v, piece.z, piece.turn, piece.scale) }),
         // A piece has a height: a physical one falls and rests, and this is
         // where the height it rests at can be read and typed.
-        numberField('Position Y', ctx.pieceY ? ctx.pieceY(index) : (piece.y || 0), {
+        numberField('الموضع Y', ctx.pieceY ? ctx.pieceY(index) : (piece.y || 0), {
           step: 0.25, title: 'الارتفاع عن الأرض',
           onCommit: (v) => (ctx.setPieceY ? ctx.setPieceY(index, v) : ctx.setTransform(index, piece.x, piece.z, piece.turn, piece.scale)),
         }),
-        numberField('Position Z', piece.z, { step: 0.5, onCommit: (v) => ctx.setTransform(index, piece.x, v, piece.turn, piece.scale) }),
-        numberField('Rotation Y', piece.turn, {
+        numberField('الموضع Z', piece.z, { step: 0.5, onCommit: (v) => ctx.setTransform(index, piece.x, v, piece.turn, piece.scale) }),
+        numberField('الدوران Y', piece.turn, {
           step: ctx.angleStep(), unit: '°',
           onCommit: (v) => ctx.setTransform(index, piece.x, piece.z, ctx.snapAngle(v), piece.scale),
         }),
-        numberField('Scale', piece.scale, {
+        numberField('المقياس', piece.scale, {
           step: 0.1, unit: '×', min: 0.01, max: 100,
           title: 'تحجيم موحّد. لا يمكن تحجيم القطعة إلى لا شيء.',
           onCommit: (v) => ctx.setTransform(index, piece.x, piece.z, piece.turn, v),
@@ -431,7 +431,7 @@ export function renderInspector(ctx) {
       ]),
     ]));
 
-    root.appendChild(card('Mesh Renderer', 'mesh', [
+    root.appendChild(card('مُصيّر الشبكة', 'mesh', [
       // Asset reference: the file the piece was made from, with a Ping that
       // shows it in the project panel.
       el('div', { class: 'kv' }, [el('span', { text: 'الشبكة' }), el('b', { text: baseName(piece.path) })]),
@@ -448,25 +448,25 @@ export function renderInspector(ctx) {
       ]),
       el('div', { class: 'kv' }, [el('span', { text: 'المادة' }), el('b', { text: 'من ملف .glb' })]),
       // Enum: the three looks the renderer has.
-      el('div', { class: 'seg', role: 'group', 'aria-label': 'Piece mode' }, ['solid', 'ghost', 'physical'].map((mode) =>
+      el('div', { class: 'seg', role: 'group', 'aria-label': 'نمط القطعة' }, [['solid', 'صلب'], ['ghost', 'شفاف'], ['physical', 'فيزيائي']].map(([mode, modeLabel]) =>
         el('button', {
-          class: `seg-btn${piece.mode === mode ? ' on' : ''}`, text: mode,
-          title: mode === 'ghost' ? 'شفاف: يُرسم منظورًا ويُستبعد من التصادم' : mode === 'physical' ? 'فيزيائي: الماشي يستطيع دفعها' : 'Solid: bolted down',
+          class: `seg-btn${piece.mode === mode ? ' on' : ''}`, text: modeLabel,
+          title: mode === 'ghost' ? 'شفاف: يُرسم منظورًا ويُستبعد من التصادم' : mode === 'physical' ? 'فيزيائي: الماشي يستطيع دفعها' : 'صلب: مثبّتة لا تتحرك',
           onclick: () => ctx.setMode(index, mode),
         }))),
     ]));
 
-    root.appendChild(card('Identity', 'script', [
+    root.appendChild(card('الهوية', 'script', [
       el('div', { class: 'kv' }, [el('span', { text: 'الترتيب' }), el('b', { text: String(index + 1) })]),
       el('div', { class: 'kv' }, [el('span', { text: 'الأب' }), el('b', { text: parentLabel(ctx, index) })]),
       el('div', { class: 'kv' }, [el('span', { text: 'الوسم / الطبقة' }), el('b', { text: '—' })]),
       unavailableRow('الوسوم والطبقات ليست في المحرك: لا شيء يرشّح بها بعد (القسم ٦٫١)', 'Tag, Layer'),
     ]));
 
-    root.appendChild(card('Collider', 'collider', [
-      unavailableRow('Collision uses the model\'s own bounds; there is no collider to size yet (section 6.3)', 'Capsule / Box'),
+    root.appendChild(card('التصادم', 'collider', [
+      unavailableRow('التصادم يستخدم حدود النموذج نفسه؛ لا يوجد مُصادِم يُضبط حجمه بعد (القسم ٦٫٣)', 'كبسولة / صندوق'),
     ]));
-    root.appendChild(card('Appearance', 'material', [
+    root.appendChild(card('المظهر', 'material', [
       unavailableRow('اللون والمنحنيات وأقنعة الطبقات لا يقابلها حقل في المحرك: ملف .glb يحمل مادته، ولا منحنى ولا قناع لتحريره', 'Colour, Curve, Layer Mask'),
     ]));
 
@@ -539,7 +539,7 @@ export function renderProject(ctx) {
   const root = el('div', { class: 'panel-body project' });
   const search = el('input', {
     class: 'search', type: 'search', placeholder: 'ابحث في الأصول  (Ctrl+Shift+F)',
-    'aria-label': 'Search the project',
+    'aria-label': 'ابحث في الأصول',
     oninput: () => { filter = search.value.toLowerCase(); paint(); },
   });
   const body = el('div', { class: 'project-body' });
@@ -774,7 +774,7 @@ export function renderProfiler(ctx) {
 // it is honest about being a mirror, and it updates at the same rate.
 export function renderGame(ctx) {
   const root = el('div', { class: 'panel-body gameview' });
-  const canvas = el('canvas', { class: 'mirror', 'aria-label': 'Game view' });
+  const canvas = el('canvas', { class: 'mirror', 'aria-label': 'عرض اللعبة' });
   const note = el('div', { class: 'view-note', text: 'مرآة لهدف الرسم — المحرك يرسم لوحة واحدة' });
   root.append(canvas, note);
 
@@ -801,7 +801,7 @@ export function renderGame(ctx) {
 // by the layout, rather than the canvas floating behind the panels.
 export function renderScene(ctx) {
   const root = el('div', { class: 'panel-body sceneview' });
-  const host = el('div', { class: 'viewport-host', 'aria-label': 'Scene view' });
+  const host = el('div', { class: 'viewport-host', 'aria-label': 'عرض المشهد' });
   root.appendChild(host);
   ctx.attachCanvas(host);
 

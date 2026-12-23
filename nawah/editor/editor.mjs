@@ -1208,7 +1208,7 @@ export class EditorApp {
     const template = el('select', { class: 'text', 'aria-label': 'القالب' }, TEMPLATES.map((t) => el('option', { value: t, text: t })));
     const units = el('select', { class: 'text', 'aria-label': 'الوحدات' }, UNITS.map((u) => el('option', { value: u, text: u })));
     const renderer = el('select', { class: 'text', 'aria-label': 'واجهة التصيير' }, [
-      el('option', { value: 'WebGL2', text: 'WebGL2 (the build\'s own target)' }),
+      el('option', { value: 'WebGL2', text: 'WebGL2 (هدف هذا البناء)' }),
       el('option', { value: 'WebGPU', text: 'WebGPU — غير مدمج في هذا المحرك', disabled: true }),
     ]);
     const folders = el('div', { class: 'folder-list', text: 'Assets/Scenes · Assets/Models · Assets/Textures · Assets/Materials · Assets/Animations · Assets/Audio · Assets/Prefabs · Assets/UI · Scripts · Settings · Builds · Cache' });
@@ -1578,8 +1578,8 @@ export class EditorApp {
   // ---- settings dialogs ---------------------------------------------------
 
   preferencesDialog(tab) {
-    const snapStep = el('input', { class: 'text', type: 'number', step: '0.05', min: '0.05', value: String(this.snapStepValue), 'aria-label': 'Grid snap step' });
-    const angleStep = el('input', { class: 'text', type: 'number', step: '1', min: '1', max: '90', value: String(this.angleStepValue), 'aria-label': 'Angle snap step' });
+    const snapStep = el('input', { class: 'text', type: 'number', step: '0.05', min: '0.05', value: String(this.snapStepValue), 'aria-label': 'خطوة المحاذاة على الشبكة' });
+    const angleStep = el('input', { class: 'text', type: 'number', step: '1', min: '1', max: '90', value: String(this.angleStepValue), 'aria-label': 'خطوة محاذاة الزاوية' });
     const rows = this.registry.list().filter((c) => this.registry.shortcutText(c.id));
     const list = el('div', { class: 'rebind-list' });
     for (const command of rows) {
@@ -1639,11 +1639,11 @@ export class EditorApp {
   }
 
   buildSettingsDialog() {
-    const target = el('select', { class: 'text', 'aria-label': 'Build target' }, [
+    const target = el('select', { class: 'text', 'aria-label': 'هدف البناء' }, [
       el('option', { value: 'web', text: 'الويب (WebAssembly، هذا البناء)' }),
       el('option', { value: 'android', text: 'Android (arm64-v8a)' }),
     ]);
-    const quality = el('select', { class: 'text', 'aria-label': 'Quality' }, [
+    const quality = el('select', { class: 'text', 'aria-label': 'الجودة' }, [
       el('option', { value: 'release', text: 'Release' }),
       el('option', { value: 'debug', text: 'Debug' }),
     ]);
@@ -1705,7 +1705,7 @@ export class EditorApp {
     openModal(this, {
       title: 'التوثيق — اختصارات القسم ١٣', wide: true,
       body: [
-        el('p', { class: 'hint', text: 'The document\'s shortcut table beside what this build actually answers to. A row whose "Bound to" differs was rebound in Preferences.' }),
+        el('p', { class: 'hint', text: 'جدول الاختصارات في المستند بجانب ما يستجيب له هذا البناء فعلاً. أي صف يختلف عمود «مربوط بـ» فيه أُعيد ربطه من التفضيلات.' }),
         table,
       ],
       actions: [{ label: 'إغلاق', kind: 'ghost' }],

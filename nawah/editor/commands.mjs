@@ -22,6 +22,10 @@ const off = (reason) => () => reason;
 // What a panel command needs to know: whether the panel is open.
 const panelToggle = (panel) => (ctx) => (ctx.isPanelOpen(panel) ? true : true);
 
+// The Arabic name of each primitive the create menu lists. The menu entry is
+// words a person reads, so it is Arabic; the mesh it would make is still a .glb.
+const SHAPE_AR = { Cube: 'مكعّب', Sphere: 'كرة', Capsule: 'كبسولة', Plane: 'مستوٍ', Cylinder: 'أسطوانة' };
+
 export function buildCommands() {
   return [
     // ---- File (section 3.1) ------------------------------------------------
@@ -202,9 +206,9 @@ export function buildCommands() {
       run: (ctx) => ctx.createEmpty(),
     },
     ...['Cube', 'Sphere', 'Capsule', 'Plane', 'Cylinder'].map((shape) => ({
-      id: `gameobject.3d.${shape.toLowerCase()}`, label: shape, menu: ['GameObject', '3D Object'], section: '3.3',
+      id: `gameobject.3d.${shape.toLowerCase()}`, label: SHAPE_AR[shape], menu: ['GameObject', '3D Object'], section: '3.3',
       icon: 'mesh', group: '3d',
-      enabled: off(`The engine places .glb files and has no primitive ${shape.toLowerCase()} mesh yet; add the .glb to the project and place it from Street Pieces`),
+      enabled: off(`المحرك يضع ملفات .glb وليس لديه شبكة ${SHAPE_AR[shape]} جاهزة بعد؛ أضف ملف .glb إلى المشروع وضعه من قطع الشارع`),
       run: () => {},
     })),
     {
@@ -244,7 +248,7 @@ export function buildCommands() {
       run: (ctx) => ctx.placeKind('lamp'),
     },
     ...['Directional', 'Point', 'Spot', 'Area'].map((kind) => ({
-      id: `gameobject.light.${kind.toLowerCase()}`, label: kind, menu: ['GameObject', 'Light'], section: '3.3',
+      id: `gameobject.light.${kind.toLowerCase()}`, label: { Directional: 'اتجاهي', Point: 'نقطي', Spot: 'بقعة', Area: 'مساحي' }[kind], menu: ['GameObject', 'Light'], section: '3.3',
       icon: 'light', group: 'light',
       enabled: off(kind === 'Area'
         ? 'المحرّك الرسومي فيه شمس اتجاهية واحدة وبلا أضواء مساحية (الخطوة 1 من القسم 21 تُدخل الإضاءة ككيانات)'
@@ -257,22 +261,22 @@ export function buildCommands() {
       enabled: off('توجد كاميرا واحدة يملكها المشهد؛ كيانات الكاميرا تأتي مع عمل عرض اللعبة (الخطوة 3 من القسم 21)'),
       run: () => {},
     },
-    ...[['audioSource', 'Audio Source'], ['audioListener', 'Audio Listener']].map(([k, label]) => ({
+    ...[['audioSource', 'مصدر صوت'], ['audioListener', 'مستقبل صوت']].map(([k, label]) => ({
       id: `gameobject.audio.${k}`, label, menu: ['GameObject', 'Audio'], section: '3.3',
       icon: 'audio', group: 'audio',
       enabled: off('المحرك بلا مازج صوت بعد (القسم 3.5 يذكر لوحة مازج الصوت)'),
       run: () => {},
     })),
     ...['Canvas', 'Panel', 'Button', 'Text', 'Image', 'Slider', 'Toggle', 'Input Field'].map((w) => ({
-      id: `gameobject.ui.${w.toLowerCase().replace(/ /g, '-')}`, label: w, menu: ['GameObject', 'UI'], section: '3.3',
+      id: `gameobject.ui.${w.toLowerCase().replace(/ /g, '-')}`, label: { Canvas: 'لوحة قماشية', Panel: 'لوحة', Button: 'زر', Text: 'نص', Image: 'صورة', Slider: 'شريط تمرير', Toggle: 'مفتاح تبديل', 'Input Field': 'حقل إدخال' }[w], menu: ['GameObject', 'UI'], section: '3.3',
       icon: 'ui', group: 'ui',
-      enabled: off(`Runtime UI widgets are section 9, the next increment after this one; the engine has no widget tree to create ${w} in yet`),
+      enabled: off(`عناصر واجهة وقت التشغيل هي القسم ٩، الزيادة التالية بعد هذه؛ لا شجرة عناصر في المحرك بعد لإنشاء ${w} داخلها`),
       run: () => {},
     })),
     ...['Particle System', 'Decal', 'Volume'].map((w) => ({
-      id: `gameobject.effects.${w.toLowerCase().replace(/ /g, '-')}`, label: w, menu: ['GameObject', 'Effects'], section: '3.3',
+      id: `gameobject.effects.${w.toLowerCase().replace(/ /g, '-')}`, label: { 'Particle System': 'نظام جسيمات', Decal: 'ملصق', Volume: 'حجم' }[w], menu: ['GameObject', 'Effects'], section: '3.3',
       icon: 'effects', group: 'effects',
-      enabled: off(`Effects are not in the renderer yet; nothing would draw a ${w.toLowerCase()}`),
+      enabled: off(`التأثيرات ليست في المُصيّر بعد؛ لا شيء سيرسم ${w} حالياً`),
       run: () => {},
     })),
 
