@@ -145,6 +145,13 @@ export function createBridge(getModule) {
       if (has('NawahSetPieceTransformAt')) return num('NawahSetPieceTransformAt', index, x, y, z, turn, scale);
       return this.setTransform(index, x, z, turn, scale);
     },
+    // Section 5's Active state, and the colour and layer the inspector edits.
+    pieceActive(index) { return has('NawahPieceActive') ? num('NawahPieceActive', index) : 1; },
+    setPieceActive(index, on) { return has('NawahSetPieceActive') ? num('NawahSetPieceActive', index, on ? 1 : 0) : 0; },
+    pieceColour(index) { return has('NawahPieceColour') ? str('NawahPieceColour', index) : ''; },
+    setPieceColour(index, colour) { return has('NawahSetPieceColour') ? call('NawahSetPieceColour', 'number', ['number', 'string'], [index, colour || '']) : 0; },
+    pieceLayer(index) { return has('NawahPieceLayer') ? num('NawahPieceLayer', index) : 0; },
+    setPieceLayer(index, layer) { return has('NawahSetPieceLayer') ? num('NawahSetPieceLayer', index, layer) : 0; },
     setPieceY(index, y) {
       return has('NawahSetPieceY') ? num('NawahSetPieceY', index, y) : 0;
     },

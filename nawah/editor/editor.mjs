@@ -294,6 +294,12 @@ export class EditorApp {
       setTransform: (index, x, z, turn, scale) => app.setTransform(index, x, z, turn, scale),
       setTransformAt: (index, x, y, z, turn, scale) => app.setTransformAt(index, x, y, z, turn, scale),
       setPieceY: (index, y) => app.setPieceY(index, y),
+      pieceActive: (index) => app.bridge.pieceActive(index),
+      setPieceActive: (index, on) => app.setPieceActive(index, on),
+      pieceColour: (index) => app.bridge.pieceColour(index),
+      setPieceColour: (index, colour) => app.setPieceColour(index, colour),
+      pieceLayer: (index) => app.bridge.pieceLayer(index),
+      setPieceLayer: (index, layer) => app.setPieceLayer(index, layer),
       pieceY: (index) => app.pieceY(index),
       snapSelected: () => app.snapSelected(),
       setMode: (index, mode) => app.setMode(index, mode),
@@ -613,6 +619,30 @@ export class EditorApp {
       if (this.bridge.setTransformAt(i, piece.x + dx, targetY, piece.z + dz, piece.turn + dTurn, targetScale)) moved += 1;
     }
     if (moved === 0) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
+    await this.afterChange(before, { select: index });
+    this.markDirty();
+  }
+
+  // Section 5's Active state: a piece that is not active is not drawn and not
+  // simulated. The engine holds the flag; this is the one path to it.
+  async setPieceActive(index, on) {
+    const before = this.snapshot();
+    if (!this.bridge.setPieceActive(index, on)) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
+    await this.afterChange(before, { select: index });
+    this.markDirty();
+    this.log(on ? 'القطعة مفعّلة' : 'القطعة غير مفعّلة: لا تُرسم ولا تُحاكى', 'info', 'editor');
+  }
+
+  async setPieceColour(index, colour) {
+    const before = this.snapshot();
+    if (!this.bridge.setPieceColour(index, colour)) { this.toast(this.bridge.nodeError ? this.bridge.nodeError() : 'لون غير صالح', 'error'); return; }
+    await this.afterChange(before, { select: index });
+    this.markDirty();
+  }
+
+  async setPieceLayer(index, layer) {
+    const before = this.snapshot();
+    if (!this.bridge.setPieceLayer(index, layer)) { this.toast('الطبقة من 0 إلى 31', 'error'); return; }
     await this.afterChange(before, { select: index });
     this.markDirty();
   }

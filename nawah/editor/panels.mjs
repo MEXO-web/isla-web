@@ -7,7 +7,7 @@
 // with the reason, the same rule the menus follow.
 
 import { icon } from './icons.mjs';
-import { fieldNumber, fieldVector, fieldEnum, fieldAssetRef, fieldText } from './fields.mjs';
+import { fieldNumber, fieldVector, fieldEnum, fieldAssetRef, fieldText, fieldBoolean } from './fields.mjs';
 import { PRO_FEATURES } from './chrome.mjs';
 
 const el = (tag, props = {}, children = []) => {
@@ -193,6 +193,20 @@ export function renderHierarchy(ctx) {
       el('span', { class: 'ic-wrap', html: icon(iconForPath(piece.path), { size: 14 }) }),
       el('span', { class: 'row-label', text: name }),
       el('span', { class: 'row-note', text: `${fmt(piece.x, 1)}, ${fmt(piece.z, 1)}` }),
+      // Section 5: each row states the piece's Active state, and the dot is the
+      // switch. An inactive piece stays in the list with its numbers, so it can
+      // be turned back on.
+      (() => {
+        const on = (ctx.pieceActive ? ctx.pieceActive(piece.index) : 1) !== 0;
+        return el('button', {
+          class: `row-active${on ? ' on' : ''}`, type: 'button',
+          'aria-label': on ? 'مفعّل — اضغط لإيقافه' : 'غير مفعّل — اضغط لتفعيله',
+          'aria-pressed': on ? 'true' : 'false',
+          title: on ? 'مفعّل: يُرسم ويُحاكى. اضغط لإيقافه.' : 'غير مفعّل: لا يُرسم ولا يُحاكى. اضغط لتفعيله.',
+          text: on ? '●' : '○',
+          onclick: (event) => { event.stopPropagation(); ctx.setPieceActive(piece.index, !on); },
+        });
+      })(),
     ]);
     node.dataset.piece = String(piece.index);
     return node;
@@ -420,9 +434,14 @@ export function renderInspector(ctx) {
     root.appendChild(el('div', { class: 'insp-head' }, [
       el('span', { class: 'ic-wrap', html: icon('mesh', { size: 15 }) }),
       nameInput,
-      el('label', { class: 'chk', title: 'القطع مفعّلة دائمًا؛ والنمط الشفاف يُخرج القطعة من التصادم' }, [
-        el('input', { type: 'checkbox', checked: true, disabled: true, 'aria-label': 'مفعّل' }), el('span', { text: 'مفعّل' }),
-      ]),
+      // Section 5's Active state, for real: an inactive piece is not drawn and
+      // not simulated. This used to be a disabled checkbox, which is a control
+      // that does nothing.
+      fieldBoolean({
+        label: 'مفعّل', value: (ctx.pieceActive ? ctx.pieceActive(index) : 1) !== 0,
+        help: 'القطعة غير المفعّلة تبقى في المشهد بموضعها وطبقتها، لكنها لا تُرسم ولا تُحاكى',
+        onChange: (on) => ctx.setPieceActive(index, on),
+      }),
     ]));
 
     root.appendChild(card('التحويل', 'transform', [
