@@ -402,6 +402,12 @@ export class EditorApp {
       // was back at the root with the same local numbers and a different place
       // in the world.
       parent: this.parentOf(index),
+      // The editor's own two facts about a piece. Both were missing from the
+      // record, so a renamed piece came back with its file name and a locked one
+      // came back unlocked - the same shape as the colour that never reached the
+      // screen: it works until you come back.
+      name: this.pieceName(index),
+      locked: this.locked.has(index),
     }));
   }
 
@@ -920,6 +926,15 @@ export class EditorApp {
       if (want.visible === false) await this.setPieceVisible(i, false);
       if (want.colour) await this.setPieceColour(i, want.colour);
       if (want.layer) await this.setPieceLayer(i, want.layer);
+    }
+    // The name and the lock belong to the editor, not the engine, so they are
+    // restored here beside the state that does. Rebuilt from the list rather than
+    // added to it: an index from the project before this one must not survive.
+    this.renamed = new Map();
+    this.locked = new Set();
+    for (let i = 0; i < pieces.length && i < this.pieceCount(); i += 1) {
+      if (pieces[i].name) this.renamed.set(i, pieces[i].name);
+      if (pieces[i].locked) this.locked.add(i);
     }
   }
 
