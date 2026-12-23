@@ -1,2 +1,2 @@
-7f0e2ca
-7f0e2ca76ff7d04359bf3791f1129b627c77099d 2026-12-23 13:17:29 +0200 publish: the deployed tree carries the source commit it came from
+a81e331
+a81e3317c478e5e5aeb109036a51de73368587df 2026-12-23 13:58:11 +0200 camera: a wheel zooms and a held right button pans, the near plane comes in to 0.1 m so a piece you stand next to is not cut open, the walker is the only owner of the camera in play, and anti-aliasing is reported as asked-and-answered

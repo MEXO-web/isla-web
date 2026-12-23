@@ -211,6 +211,11 @@ export function createBridge(getModule) {
     setHidden(on) { if (has('NawahSetHidden')) num('NawahSetHidden', on ? 1 : 0); },
     // What the device tier chose, and what it costs, so the page can show the
     // person a number instead of a guess.
+    // Multisampling as two facts: what the tier asked for, and what the context
+    // says it got. A page that printed the ask as if it were the answer was
+    // claiming a setting the device never gave.
+    contextSamples() { return has('NawahContextSamples') ? num('NawahContextSamples') : -1; },
+    antialiasAsked() { return has('NawahAntialiasAsked') ? num('NawahAntialiasAsked') : -1; },
     qualityTier() { return has('NawahQualityTier') ? num('NawahQualityTier') : null; },
     shadowBytes() { return has('NawahShadowBytes') ? num('NawahShadowBytes') : null; },
     textureBytes() { return has('NawahTextureBytes') ? num('NawahTextureBytes') : null; },

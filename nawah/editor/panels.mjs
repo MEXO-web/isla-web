@@ -744,6 +744,16 @@ export function renderProfiler(ctx) {
       ['Vertices', Math.round(stats.vertices).toLocaleString(), 'resident'],
       ['Textures', String(Math.round(stats.textures)), 'distinct on the GPU'],
     ];
+    // Anti-aliasing is reported as what was asked for and what the context
+    // answered, never as a setting the device was assumed to have taken. On the
+    // low tier the page asks for it off; the device may still hand back samples.
+    const asked = ctx.bridge && ctx.bridge.antialiasAsked ? ctx.bridge.antialiasAsked() : -1;
+    const got = ctx.bridge && ctx.bridge.contextSamples ? ctx.bridge.contextSamples() : -1;
+    if (asked >= 0 && got >= 0) {
+      rows.push(['Anti-aliasing', got > 0 ? got + ' samples' : 'none',
+        'the low tier asks for antialiasing off; the context reports what the device gives (' +
+        (asked ? 'asked on' : 'asked off') + ')']);
+    }
     for (const [label, value, note] of rows) {
       root.appendChild(el('div', { class: 'kv', title: note }, [
         el('span', { text: label }), el('b', { text: value }),

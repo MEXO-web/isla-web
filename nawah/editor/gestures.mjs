@@ -10,8 +10,14 @@
 //   already selected        moves that piece along the ground - no picking, no
 //                           hit test, nothing to be wrong about
 //   one finger, nothing
-//   selected                does nothing at all. It does not pan the camera.
-//   two fingers             moves the camera: centroid for look, span for dolly
+//   selected                turns the camera where it stands: horizontal drag
+//                           yaws, vertical drag pitches. It does not pan.
+//   two fingers             moves the camera: centroid for pan, span for dolly
+//
+// On a computer, where there is a wheel and more than one mouse button:
+//   wheel                   zooms towards the pointer
+//   middle or right drag    pans the view
+//   left drag               exactly what one finger does above
 //
 // The one pick left is on the tap, where being a few pixels out is harmless.
 
@@ -179,8 +185,21 @@ export function attachSceneGestures(app) {
   };
 
   const onDown = (event) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    // A mouse has buttons the phone does not. The left one is the finger; the
+    // middle and the right one pan, which is the only way to pan on a desktop.
+    const panButton = event.pointerType === 'mouse' && (event.button === 1 || event.button === 2);
+    if (event.pointerType === 'mouse' && event.button !== 0 && !panButton) return;
     fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (fingers.size === 1 && panButton) {
+      mode = 'pan';
+      start = { x: event.clientX, y: event.clientY };
+      moved = false;
+      grab = null;
+      drag = null;
+      event.preventDefault();
+      if (canvas.setPointerCapture) { try { canvas.setPointerCapture(event.pointerId); } catch (error) { /* not fatal */ } }
+      return;
+    }
     if (fingers.size === 1) {
       start = { x: event.clientX, y: event.clientY };
       moved = false;
@@ -233,6 +252,20 @@ export function attachSceneGestures(app) {
     if (!prev) return;
     fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > DRAG_SLOP) moved = true;
+
+    // A held middle or right button pans: the ground point under the pointer
+    // travels with the pointer, which is the same rule the pinch uses.
+    if (mode === 'pan') {
+      const b0 = bridge();
+      if (b0.panNdc) {
+        const from = ndc(prev.x, prev.y);
+        const to = ndc(event.clientX, event.clientY);
+        b0.panNdc(from.x, from.y, to.x - from.x, to.y - from.y);
+      }
+      if (app.refresh) app.refresh();
+      event.preventDefault();
+      return;
+    }
 
     if (mode === 'pinch' && fingers.size >= 2) {
       const [a, b] = [...fingers.values()];
@@ -354,7 +387,26 @@ export function attachSceneGestures(app) {
     if (wasSingle && canvas.releasePointerCapture) { try { canvas.releasePointerCapture(event.pointerId); } catch (error) { /* gone already */ } }
   };
 
+  // A mouse wheel is a dolly towards whatever is under the pointer. One notch is
+  // a small step; the factor is clamped so a trackpad flick cannot jump the
+  // camera past its anchor in one event.
+  const onWheel = (event) => {
+    const b = bridge();
+    if (!b.zoomAt) return;
+    event.preventDefault();
+    const at = ndc(event.clientX, event.clientY);
+    const factor = Math.max(0.7, Math.min(1.4, Math.exp(-event.deltaY * 0.0006)));
+    b.zoomAt(at.x, at.y, factor);
+    if (app.refresh) app.refresh();
+  };
+
+  // A middle button starts the browser's own autoscroll and swallows the moves
+  // that follow, so the pan below never sees them. The press is taken here.
+  const onMouseDown = (event) => { if (event.button === 1 || event.button === 2) event.preventDefault(); };
+
   canvas.addEventListener('pointerdown', onDown, { passive: false });
+  canvas.addEventListener('mousedown', onMouseDown);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
   canvas.addEventListener('pointermove', onMove, { passive: false });
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
@@ -367,6 +419,8 @@ export function attachSceneGestures(app) {
 
   return { detach() {
     canvas.removeEventListener('pointerdown', onDown);
+    canvas.removeEventListener('mousedown', onMouseDown);
+    canvas.removeEventListener('wheel', onWheel);
     canvas.removeEventListener('pointermove', onMove);
     canvas.removeEventListener('pointerup', onUp);
     canvas.removeEventListener('pointercancel', onUp);
