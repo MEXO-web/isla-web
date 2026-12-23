@@ -1,2 +1,2 @@
-1b65e45
-1b65e4598f42fa775bf2b60f0e282787884d81e5 2026-12-23 23:24:24 +0200 publish: the manifest goes on the page with the engine
+8870b48
+8870b48c9fd50f2669836c33c93dae8d19a2b6b4 2026-12-23 23:29:33 +0200 editor: the page reads assets/manifest.json, and checks a model before it places it

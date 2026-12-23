@@ -1,5 +1,29 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T21:22:00Z",
-  "entries": []
+  "updatedAt": "2026-12-23T21:29:00Z",
+  "entries": [
+    {
+      "id": "traffic-car-a",
+      "label": "سيارة أ",
+      "kind": "vehicle",
+      "url": "https://mexo-web.github.io/isla-web/nawah/scenes/player/car-a.glb",
+      "bytes": 9512,
+      "sha256": "ebfe33e56060f0aa0cb999609b1e267931888c2d70788b0d7c4bb88b0fbedfe6",
+      "licence": {
+        "name": "Own work (Nawah)",
+        "version": "1",
+        "url": "https://mexo-web.github.io/isla-web/nawah/",
+        "author": "MEXO-web",
+        "sourceUrl": "https://github.com/MEXO-web/nawah",
+        "requiresAttribution": false
+      },
+      "credit": "MEXO-web - own asset",
+      "tags": [
+        "car",
+        "traffic"
+      ],
+      "triangles": 116,
+      "vertices": 464
+    }
+  ]
 }
