@@ -520,6 +520,16 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
   .nawah-editor .num, .nawah-editor .text { padding: 8px 8px; font-size: 13px; }
   .nawah-editor .btn { min-height: 40px; padding: 8px 12px; font-size: 13px; }
   .nawah-editor .tree-row.child { padding-top: 8px; padding-bottom: 8px; }
+  /* The three row markers measured 11, 16 and 15 px wide on a 390 screen: a
+     mouse hits those, a thumb does not, and the editor's own rule two blocks up
+     says 44. Each marker now carries a 40 px square to be hit in with the same
+     small glyph inside it, and the row grows to hold them. */
+  .nawah-editor .tree-row.child { min-height: 44px; }
+  .nawah-editor .row-active, .nawah-editor .row-eye, .nawah-editor .row-lock {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 40px; min-height: 40px; padding: 0; border-radius: 8px;
+  }
+  .nawah-editor .row-active:active, .nawah-editor .row-eye:active, .nawah-editor .row-lock:active { background: #1d3f5a; }
   .nawah-editor .tabbar { display: none; }
   .nawah-editor .statusbar { display: none; }
   .nawah-editor .panel-body { padding: 8px; }
