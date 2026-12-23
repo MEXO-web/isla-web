@@ -1,2 +1,2 @@
-2889b14
-2889b142bbeb4225ed2f9fdc4e20f32e81a710e8 2026-12-24 00:06:59 +0200 web: a canvas resize is a reason to draw
+622c66b
+622c66b3c06549bf88be3f0540a487a209f2e9d4 2026-12-24 00:09:34 +0200 web: ask for the frame on every size change, not only the odd one
