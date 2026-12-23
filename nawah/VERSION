@@ -1,2 +1,2 @@
-1e63cd0
-1e63cd07d715aa093fa93845cc7b19f190678bd5 2026-12-23 23:12:38 +0200 render: batch a model's primitives only within one node
+cfbbd7a
+cfbbd7a22a273a7d08ffd1956de37934c65b0845 2026-12-23 23:16:55 +0200 catalogue: the kit sedan is gone, and the scenes that named it point at a car that reads
