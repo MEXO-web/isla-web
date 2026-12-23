@@ -1,2 +1,2 @@
-696159d
-696159d7257169ddb1ace1c2302c774be9cd9ace 2026-12-23 15:39:23 +0200 editor: the tour no longer opens over the launcher and cover the way in - the launcher comes up ready, the tour has its own button, and a first visit still gets it once inside the workspace
+6af0c42
+6af0c425558ea7c574f81cf9bf66a460689c6d9e 2026-12-23 15:42:49 +0200 launcher: every row states a true value next to its label, in Arabic, and the layout-repair note moves to the console

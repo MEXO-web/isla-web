@@ -54,6 +54,12 @@ export class EditorApp {
     const restored = sanitizeLayout(this.layoutStore.read(null), PANELS);
     this.layout = restored.layout;
     this.layoutRepairs = restored.repairs;
+    // A repaired layout is a fact for whoever is debugging, not a sentence for
+    // the first screen a person sees. It goes to the console; the launcher says
+    // "جاهز" and nothing else.
+    if (this.layoutRepairs.length) {
+      console.info('nawah: layout repaired on load:', this.layoutRepairs.join('; '));
+    }
 
     const prefs = this.prefsStore.read({}) || {};
     this.tool = prefs.tool || 'select';
@@ -1917,12 +1923,18 @@ export class EditorApp {
       ]),
       el('div', { class: 'launcher-section' }, [
         el('h2', { text: 'المحرك' }),
-        el('div', { class: 'kv' }, [el('span', { text: 'المشهد' }), el('b', { text: this.bridge.sceneName() || this.currentScenePath() })]),
+        // Every row here says something true and says it in Arabic. The engine
+        // has not been started at the launcher - that is the design - so the
+        // state row says exactly that instead of leaving the state to a chip in
+        // the corner and three labels with nothing a person could read beside
+        // them.
+        el('div', { class: 'kv' }, [el('span', { text: 'الحالة' }), el('b', { text: 'خامل · لم يُطلب تشغيله بعد' })]),
+        el('div', { class: 'kv' }, [el('span', { text: 'المشهد' }), el('b', { text: this.bridge.sceneName() || this.currentScenePath() || 'لم يُفتح مشهد بعد' })]),
         el('div', { class: 'kv' }, [el('span', { text: 'المُصيّر' }), el('b', { text: 'OpenGL ES 3 / WebGL2' })]),
-        el('div', { class: 'kv' }, [el('span', { text: 'التخزين' }), el('b', { text: this.persistent ? 'this browser' : 'this session only' })]),
+        el('div', { class: 'kv' }, [el('span', { text: 'التخزين' }), el('b', { text: this.persistent ? 'هذا المتصفح' : 'هذه الجلسة فقط · التخزين محجوب' })]),
       ]),
       el('div', { class: 'launcher-foot' }, [
-        el('span', { text: this.layoutRepairs.length ? `layout repaired on load: ${this.layoutRepairs.join('; ')}` : 'layout loaded' }),
+        el('span', { text: 'جاهز' }),
         el('span', { class: 'grow' }),
         el('button', { class: 'btn ghost small', text: 'تخطٍّ إلى مساحة العمل', onclick: () => this.openWorkspace() }),
       ]),

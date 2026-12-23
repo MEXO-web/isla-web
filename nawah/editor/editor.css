@@ -251,6 +251,11 @@
 }
 .nawah-editor .num:focus, .nawah-editor .text:focus { outline: 2px solid #2b6f68; outline-offset: -1px; }
 .nawah-editor .kv { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--ed-dim); }
+/* On the launcher a label and its value belong together: spread across the full
+   width, the value sat 600 px from its label and the row read as a label with
+   nothing beside it. */
+.nawah-editor .launcher-section .kv { display: grid; grid-template-columns: 84px 1fr; gap: 12px; max-width: 460px; }
+.nawah-editor .launcher-section .kv b { font-weight: 600; text-align: start; }
 .nawah-editor .kv b { color: #dce8f3; font-weight: 600; }
 .nawah-editor .seg { display: flex; gap: 4px; }
 .nawah-editor .seg-btn { flex: 1 1 0; padding: 4px 6px; border: 1px solid #2a3946; border-radius: 4px; background: #16212c; color: #c9d7e4; font: inherit; font-size: 10.5px; cursor: pointer; }
