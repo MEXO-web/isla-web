@@ -319,7 +319,19 @@ export function attachSceneGestures(app) {
         const p = ndc(event.clientX, event.clientY);
         bridge().pickAt(p.x, p.y);
         debug('tap');
+        // The engine takes the pick between frames, so reading the selection in
+        // the same tick as the call always answers "nothing" and the editor then
+        // clears it again: a tap that hit a piece selected nothing at all, and
+        // the inspector stayed empty. Ask again once a frame has been applied.
         syncSelection();
+        let tries = 0;
+        const settle = () => {
+          tries += 1;
+          syncSelection();
+          if (app.refresh) app.refresh();
+          if (tries < 12) setTimeout(settle, 40);
+        };
+        setTimeout(settle, 40);
       }
       mode = null; start = null; grab = null; moved = false; pinch = null; drag = null;
       clearWalk();
