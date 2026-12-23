@@ -1,2 +1,2 @@
-a27ce9b
-a27ce9b4b0e414b96d306d9cd7dcf6ce569f56e1 2026-12-23 23:58:15 +0200 web: draw to the drawing buffer the page actually gave us
+8414211
+84142114624463bba11e6ad32f110c76bfad4309 2026-12-24 00:00:04 +0200 Revert "web: draw to the drawing buffer the page actually gave us"
