@@ -49,6 +49,23 @@ function tileEl(t) {
       </div>
       <button class="add" type="button"></button>
     </div>`;
+
+  // A tile whose picture does not load is still a tile. Five of the Sketchfab
+  // thumbnails this catalogue names do not resolve, and a broken image with no
+  // fallback looks like a broken shop. The placeholder is drawn here rather than
+  // left to a stylesheet so it cannot go missing with one.
+  const shot = el.querySelector('img');
+  if (shot) {
+    shot.addEventListener('error', () => {
+      const box = el.querySelector('.ph');
+      shot.remove();
+      if (!box) return;
+      box.textContent = String(t.name || '?').slice(0, 1);
+      box.style.cssText = 'display:flex;align-items:center;justify-content:center;' +
+        'font:800 22px/1 inherit;color:#3f5a66;' +
+        'background:repeating-linear-gradient(45deg,#0f1116,#0f1116 6px,#151a22 6px,#151a22 12px)';
+    });
+  }
   paintButton(el, t);
   el.querySelector('.add').addEventListener('click', (e) => { e.stopPropagation(); addTile(t, el); });
   el.querySelector('.ph').addEventListener('click', () => openDetail(t));
