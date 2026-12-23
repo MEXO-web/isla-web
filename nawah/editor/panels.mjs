@@ -7,7 +7,7 @@
 // with the reason, the same rule the menus follow.
 
 import { icon } from './icons.mjs';
-import { fieldNumber, fieldVector, fieldEnum, fieldAssetRef, fieldText, fieldBoolean } from './fields.mjs';
+import { fieldNumber, fieldVector, fieldEnum, fieldAssetRef, fieldText, fieldBoolean, fieldColor } from './fields.mjs';
 import { PRO_FEATURES } from './chrome.mjs';
 
 const el = (tag, props = {}, children = []) => {
@@ -318,6 +318,19 @@ export function renderHierarchy(ctx) {
 
 // ---- Inspector -------------------------------------------------------------
 
+// The colour field speaks in channels; the engine speaks in "#rrggbb". Two small
+// translations, one place.
+function colourFromHex(hex) {
+  const match = /^#([0-9a-fA-F]{6})$/.exec(hex || '');
+  if (!match) return { r: 255, g: 255, b: 255, a: 1 };
+  const n = parseInt(match[1], 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255, a: 1 };
+}
+function hexFromColour(colour) {
+  const channel = (v) => Math.max(0, Math.min(255, Math.round(v || 0))).toString(16).padStart(2, '0');
+  return `#${channel(colour.r)}${channel(colour.g)}${channel(colour.b)}`;
+}
+
 export function renderInspector(ctx) {
   const root = el('div', { class: 'panel-body inspector' });
 
@@ -578,8 +591,18 @@ export function renderInspector(ctx) {
     root.appendChild(card('التصادم', 'collider', [
       unavailableRow('التصادم يستخدم حدود النموذج نفسه؛ لا يوجد مُصادِم يُضبط حجمه بعد (القسم ٦٫٣)', 'كبسولة / صندوق'),
     ]));
+    // The colour is real now: the engine stores it, draws it and saves it with
+    // the project, so it gets a field instead of the row that used to say the
+    // engine had none. The curves and the layer mask still have nothing behind
+    // them and still say so.
     root.appendChild(card('المظهر', 'material', [
-      unavailableRow('اللون والمنحنيات وأقنعة الطبقات لا يقابلها حقل في المحرك: ملف .glb يحمل مادته، ولا منحنى ولا قناع لتحريره', 'اللون، المنحنى، قناع الطبقات'),
+      fieldColor({
+        label: 'اللون',
+        value: colourFromHex(piece.colour),
+        help: 'لون فوق مادة الملف، يُرسم على القطعة ويُحفظ مع المشروع',
+        onChange: (colour) => ctx.setPieceColour(index, hexFromColour(colour)),
+      }),
+      unavailableRow('المنحنيات وأقنعة الطبقات ليست في المحرك بعد: لا منحنى ولا قناع لتحريره', 'المنحنى، قناع الطبقات'),
     ]));
 
     root.appendChild(el('div', { class: 'add-component' }, [
