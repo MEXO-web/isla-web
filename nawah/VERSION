@@ -1,2 +1,2 @@
-507ba5e
-507ba5ecb2214659409d98e2c80782abd85ef662 2026-12-23 14:29:51 +0200 engine: a queued edit is applied before anything that depends on it - on an idle frame, at play start, and before the world steps - so play never begins from a scene the person did not set
+1cb65fa
+1cb65faa2b610f2e7c78046439317d3d377ce893 2026-12-23 15:31:10 +0200 page: the watchdog counts from the moment a start is asked for, so an idle launcher is never told the engine is not running, and a real timeout says the attempt timed out
