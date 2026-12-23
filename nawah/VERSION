@@ -1,2 +1,2 @@
-10537f1
-10537f1dfd2e9658c5ee5626cdf6d49d13e15240 2026-12-23 19:41:03 +0200 physics: reuse a freed body slot so a toggle does not grow the world
+602b046
+602b0461f19941ec2f4481144529d6ce22f923ef 2026-12-23 19:46:26 +0200 editor: a refused piece edit says why it was refused

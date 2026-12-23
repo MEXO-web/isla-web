@@ -655,11 +655,27 @@ export class EditorApp {
     return true;
   }
 
+  // A refused call is not the same as a piece that vanished. The engine says why
+  // it refused and this turns that into the sentence the person needs: an edit
+  // during play is the common case, and telling them their piece is gone when it
+  // is sitting there would be worse than saying nothing.
+  refusal(fallback) {
+    const reason = this.bridge.nodeError ? this.bridge.nodeError() : '';
+    const words = {
+      playing: 'أوقف التشغيل أولًا: لا يمكن تعديل القطعة وهي تُحاكى',
+      missing: 'هذه القطعة لم تعد موجودة',
+      'bad-colour': 'لون غير صالح: اكتبه على صيغة #rrggbb',
+      'bad-layer': 'الطبقة رقم من 0 إلى 31',
+      'bad-mode': 'النمط ليس صلبًا ولا شبحيًا ولا فيزيائيًا',
+    };
+    return words[reason] || fallback;
+  }
+
   // Section 5's Active state: a piece that is not active is not drawn and not
   // simulated. The engine holds the flag; this is the one path to it.
   async setPieceActive(index, on) {
     const before = this.snapshot();
-    if (!this.bridge.setPieceActive(index, on)) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
+    if (!this.bridge.setPieceActive(index, on)) { this.toast(this.refusal('تعذّر تغيير حالة القطعة'), 'error'); return; }
     await this.afterChange(before, { select: index });
     this.markDirty();
     this.log(on ? 'القطعة مفعّلة' : 'القطعة غير مفعّلة: لا تُرسم ولا تُحاكى', 'info', 'editor');
@@ -668,7 +684,7 @@ export class EditorApp {
   // Hidden is not inactive: the piece is off the screen but still in the world.
   async setPieceVisible(index, on) {
     const before = this.snapshot();
-    if (!this.bridge.setPieceVisible(index, on)) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
+    if (!this.bridge.setPieceVisible(index, on)) { this.toast(this.refusal('تعذّر إخفاء القطعة'), 'error'); return; }
     await this.afterChange(before, { select: index });
     this.markDirty();
     this.log(on ? 'القطعة ظاهرة' : 'القطعة مخفيّة: لا تُرسم، لكنها ما زالت في العالم', 'info', 'editor');
@@ -676,14 +692,14 @@ export class EditorApp {
 
   async setPieceColour(index, colour) {
     const before = this.snapshot();
-    if (!this.bridge.setPieceColour(index, colour)) { this.toast(this.bridge.nodeError ? this.bridge.nodeError() : 'لون غير صالح', 'error'); return; }
+    if (!this.bridge.setPieceColour(index, colour)) { this.toast(this.refusal('لون غير صالح'), 'error'); return; }
     await this.afterChange(before, { select: index });
     this.markDirty();
   }
 
   async setPieceLayer(index, layer) {
     const before = this.snapshot();
-    if (!this.bridge.setPieceLayer(index, layer)) { this.toast('الطبقة من 0 إلى 31', 'error'); return; }
+    if (!this.bridge.setPieceLayer(index, layer)) { this.toast(this.refusal('الطبقة من 0 إلى 31'), 'error'); return; }
     await this.afterChange(before, { select: index });
     this.markDirty();
   }
@@ -693,7 +709,7 @@ export class EditorApp {
   async setPieceY(index, y) {
     if (this.refusesLocked([index])) return;
     const before = this.snapshot();
-    if (!this.bridge.setPieceY(index, y)) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
+    if (!this.bridge.setPieceY(index, y)) { this.toast(this.refusal('تعذّر تغيير ارتفاع القطعة'), 'error'); return; }
     await this.afterChange(before, { select: index });
     this.markDirty();
   }
@@ -719,7 +735,10 @@ export class EditorApp {
     // By index first: the path-keyed call only finds a node whose name is exactly
     // that path, which stops being true once two instances share a model.
     const byIndex = this.bridge.setModeAt ? this.bridge.setModeAt(index, mode) : 0;
-    if (!byIndex) this.bridge.setMode(piece.path, mode);
+    if (!byIndex && !this.bridge.setMode(piece.path, mode)) {
+      this.toast(this.refusal('تعذّر تغيير نمط القطعة'), 'error');
+      return;
+    }
     await this.afterChange(this.bridge.applied(), { select: index });
     this.markDirty();
   }

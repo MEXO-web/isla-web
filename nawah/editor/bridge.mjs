@@ -157,6 +157,9 @@ export function createBridge(getModule) {
     setPieceActive(index, on) { return has('NawahSetPieceActive') ? num('NawahSetPieceActive', index, on ? 1 : 0) : 0; },
     pieceVisible(index) { return has('NawahPieceVisible') ? num('NawahPieceVisible', index) : 1; },
     setPieceVisible(index, on) { return has('NawahSetPieceVisible') ? num('NawahSetPieceVisible', index, on ? 1 : 0) : 0; },
+    // Why the last refused call was refused: "playing", "missing", "bad-colour",
+    // "bad-layer" or "bad-mode". Empty after a call that worked.
+    nodeError() { return has('NawahNodeError') ? str('NawahNodeError') : ''; },
     pieceColour(index) { return has('NawahPieceColour') ? str('NawahPieceColour', index) : ''; },
     setPieceColour(index, colour) { return has('NawahSetPieceColour') ? call('NawahSetPieceColour', 'number', ['number', 'string'], [index, colour || '']) : 0; },
     pieceLayer(index) { return has('NawahPieceLayer') ? num('NawahPieceLayer', index) : 0; },
