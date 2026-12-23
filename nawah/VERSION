@@ -1,2 +1,2 @@
-ce37c68
-ce37c68491a0352ca097800df6b28cf4a0ac7f20 2026-12-23 23:34:45 +0200 editor: a fresh open starts the engine instead of showing an empty canvas
+5309d81
+5309d811e758a6e5785c94e89dc171b4ec8fe2a0 2026-12-23 23:37:18 +0200 editor: a fresh open with no project stands on the street, not on an empty floor
