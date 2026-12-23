@@ -1,2 +1,2 @@
-ea5e795
-ea5e7954a05f4ce8aeab2703255f6022ab52a800 2026-12-23 19:31:48 +0200 Editor: a saved project opens with the state it was saved with, and a save that fails says so
+0c0a4bd
+0c0a4bd0effb5f0bf458073347f4602520283b7d 2026-12-23 19:34:39 +0200 Engine: revert the collision rebuild on toggle - it left bodies behind and added duplicates
