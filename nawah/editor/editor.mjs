@@ -1996,7 +1996,11 @@ export class EditorApp {
 
   // ---- the workspace ------------------------------------------------------
 
-  openWorkspace() {
+  async openWorkspace() {
+    // Every way into the workspace comes through here, including "skip to the
+    // workspace" from the launcher, so this is where the engine is brought up.
+    // It is idempotent: createProject and openProject have already asked.
+    await this.ensureEngine();
     if (this.tourTimer) { clearTimeout(this.tourTimer); this.tourTimer = 0; }
     this.pendingTour = false;
     if (!this.workspace.dataset.built) {
