@@ -299,8 +299,20 @@ export class EditorApp {
       setMode: (index, mode) => app.setMode(index, mode),
       createEmpty: () => app.createEmpty(),
       placeKind: (label) => app.placeKindByLabel(label),
-      placeKindByLabel: (label) => app.placeKindByLabel(label),
-      placeAsset: (asset) => app.placeAsset(asset),
+      // Placing from the project browser on a phone: the sheet covers the whole
+      // screen, so the piece lands behind it and the person cannot see what they
+      // just did. Choosing a piece is a choice, the same way choosing a panel is:
+      // the sheet closes and the scene they placed into is on screen.
+      placeKindByLabel: (label) => {
+        const result = app.placeKindByLabel(label);
+        if (app.isPhone() && app.phonePanel === 'project') app.setPhonePanel('scene');
+        return result;
+      },
+      placeAsset: (asset) => {
+        const result = app.placeAsset(asset);
+        if (app.isPhone() && app.phonePanel === 'project') app.setPhonePanel('scene');
+        return result;
+      },
       assets: () => app.assets,
       reimportAll: () => app.reimportAll(),
       nodeCount: () => app.nodeCount(),
@@ -672,7 +684,11 @@ export class EditorApp {
       this.toast(this.bridge.placeError() || 'The piece did not land', 'error');
       return;
     }
-    this.selectionIndex = count - 1;
+    // The piece that just landed is the selection: its row is lit in the tree
+    // and its properties are in the inspector, so it can be moved straight away
+    // instead of hunted for. Placing something and then losing it is the same
+    // fault as placing it out of sight.
+    this.selectPlaced(count - 1);
     this.markDirty();
     this.log(`placed ${label}`, 'info', 'engine');
   }
@@ -683,8 +699,18 @@ export class EditorApp {
     this.pushHistory();
     this.bridge.placePath(asset.url);
     await waitForApply(this.bridge, before, { timeoutMs: 8000 });
-    this.selectionIndex = this.pieceCount() - 1;
+    this.selectPlaced(this.pieceCount() - 1);
     this.markDirty();
+  }
+
+  // A placement makes its piece the selection: one member, focused, and the
+  // engine told so the marker rings it.
+  selectPlaced(index) {
+    if (index < 0) return;
+    this.selectionSet = new Set([index]);
+    this.selectionIndex = index;
+    this.bridge.select(index);
+    this.refresh();
   }
 
   async createEmpty() {
