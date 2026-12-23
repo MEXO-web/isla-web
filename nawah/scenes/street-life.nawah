@@ -1,0 +1,41 @@
+# A street with a road, two pavements, buildings both sides, and people on it.
+# This is the scene the walking proof is filmed on: the camera stands on the
+# pavement and looks down it, so the people walking towards it fill the frame.
+name Street Life
+
+model scenes/packed/models/ground.glb at 0 0 0
+
+# The road surface and the pavements, twenty metres a tile.
+model scenes/city/road-20.glb at 0 0 100
+model scenes/city/road-20.glb at 0 0 120
+model scenes/city/road-20.glb at 0 0 140
+model scenes/city/pavement-20.glb at 3.85 0 100
+model scenes/city/pavement-20.glb at 3.85 0 120
+model scenes/city/pavement-20.glb at 3.85 0 140
+model scenes/city/pavement-20.glb at -3.85 0 100
+model scenes/city/pavement-20.glb at -3.85 0 120
+model scenes/city/pavement-20.glb at -3.85 0 140
+
+# Buildings both sides, alternating so the row does not read as one long wall.
+model scenes/packed/models/b01-plaster.glb at -11 0 96
+model scenes/packed/models/b02-stone.glb at 11 0 96
+model scenes/packed/models/b03-brick.glb at -11 0 112
+model scenes/packed/models/b04-plaster.glb at 11 0 112
+model scenes/packed/models/b05-stone.glb at -11 0 128
+model scenes/packed/models/b09-brick.glb at 11 0 128
+model scenes/packed/models/b10-plaster.glb at -11 0 144
+model scenes/packed/models/b11-stone.glb at 11 0 144
+
+camera.position 3.0 1.68 96
+camera.target 2.2 1.25 118
+camera.fov 56
+
+light.direction 0.42 -0.52 -0.74
+light.color 1.0 0.94 0.85
+light.intensity 3.4
+sky.zenith 0.07 0.18 0.45
+sky.horizon 0.56 0.62 0.70
+sky.ground 0.11 0.11 0.11
+sky.fog 0.0018
+
+script scenes/street-life.lua

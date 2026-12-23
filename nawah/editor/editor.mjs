@@ -81,10 +81,6 @@ export class EditorApp {
     this.pauseOnErrorFlag = false;
     this.assets = [];
     this.renamed = new Map();
-    // Section 5's Lock: a piece the person has pinned so a drag cannot move it by
-    // accident. Editor state, not engine state: it refuses edits, it changes
-    // nothing about how the piece is drawn or simulated.
-    this.locked = new Set();
     this.project = { name: '', path: '', schemaVersion: 2, pieces: [] };
     this.scene = { name: '', path: '' };
     this.dirty = false;
@@ -609,9 +605,8 @@ export class EditorApp {
   // all move by the same amount rather than collapsing onto one spot.
   async setTransform(index, x, z, turn, scale) {
     const before = this.bridge.applied();
-    const indices = this.selectionSet.has(index) ? this.selectedIndices() : [index];
-    if (this.refusesLocked(indices)) return;
     this.pushHistory();
+    const indices = this.selectionSet.has(index) ? this.selectedIndices() : [index];
     const anchor = this.piece(index);
     if (!anchor) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
     const dx = x - anchor.x;
@@ -634,9 +629,8 @@ export class EditorApp {
   // while the first edit is queued, so the piece jumps back. One call, one state.
   async setTransformAt(index, x, y, z, turn, scale) {
     const before = this.bridge.applied();
-    const indices = this.selectionSet.has(index) ? this.selectedIndices() : [index];
-    if (this.refusesLocked(indices)) return;
     this.pushHistory();
+    const indices = this.selectionSet.has(index) ? this.selectedIndices() : [index];
     const anchor = this.piece(index);
     if (!anchor) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
     const dx = x - anchor.x;
@@ -723,7 +717,6 @@ export class EditorApp {
   // The height of a piece, on its own. A piece that fell rests at one, and the
   // inspector edits it without disturbing X, Z, turn or scale.
   async setPieceY(index, y) {
-    if (this.refusesLocked([index])) return;
     const before = this.snapshot();
     if (!this.bridge.setPieceY(index, y)) { this.toast(this.refusal('تعذّر تغيير ارتفاع القطعة'), 'error'); return; }
     await this.afterChange(before, { select: index });
@@ -832,7 +825,6 @@ export class EditorApp {
   async deleteSelection() {
     const indices = this.selectedIndices();
     if (indices.length === 0) { this.toast('اختر قطعة أولاً', 'error'); return; }
-    if (this.refusesLocked(indices)) return;
     const before = this.bridge.applied();
     this.pushHistory();
     // Highest index first: removing one shifts everything after it down.
