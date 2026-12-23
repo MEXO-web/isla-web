@@ -1,2 +1,2 @@
-f2ec8ab
-f2ec8abf28e70f5f88c8ee390af6df45748db134 2026-12-23 23:31:45 +0200 editor: the manifest reader runs on the editor page too
+ce37c68
+ce37c68491a0352ca097800df6b28cf4a0ac7f20 2026-12-23 23:34:45 +0200 editor: a fresh open starts the engine instead of showing an empty canvas
