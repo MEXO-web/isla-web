@@ -310,7 +310,9 @@ export function renderInspector(ctx) {
     return el('span', {
       class: 'chain on', role: 'img', 'aria-label': 'محاور المقياس مربوطة',
       title: 'محاور المقياس مربوطة دائمًا: القطعة في هذا المحرك لها رقم تحجيم واحد، لا ثلاثة.',
-      text: '🔗',
+      // The emoji drew as an empty box on the phone, and a box with nothing in
+      // it is the one thing the screen must not have. The word says it instead.
+      text: 'مربوط',
     });
   }
 
