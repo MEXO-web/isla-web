@@ -1,2 +1,2 @@
-1cb65fa
-1cb65faa2b610f2e7c78046439317d3d377ce893 2026-12-23 15:31:10 +0200 page: the watchdog counts from the moment a start is asked for, so an idle launcher is never told the engine is not running, and a real timeout says the attempt timed out
+696159d
+696159d7257169ddb1ace1c2302c774be9cd9ace 2026-12-23 15:39:23 +0200 editor: the tour no longer opens over the launcher and cover the way in - the launcher comes up ready, the tour has its own button, and a first visit still gets it once inside the workspace

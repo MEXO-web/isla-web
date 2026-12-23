@@ -1877,18 +1877,13 @@ export class EditorApp {
 
   showLauncher() {
     this.launcher.hidden = false;
-    this.pendingTour = !(this.prefsStore.read({}) || {}).tourSeen && !this.tourShown && !this.tourTimer;
-    if (this.pendingTour) {
-      this.pendingTour = false;
-      // Deferred, so the launcher is on screen before a dialog covers it. The
-      // guard matters: a person who taps "new project" inside those 400 ms must
-      // not get the tour over the street they just made.
-      this.tourTimer = setTimeout(() => {
-        this.tourTimer = 0;
-        if (this.launcher.hidden) return;
-        this.welcomeTour();
-      }, 400);
-    }
+    // The tour does not open over the launcher. It used to, and its backdrop
+    // covered all three launcher buttons: the first thing a person did when they
+    // opened the editor did nothing at all. The launcher comes up ready and
+    // untouched, the tour has its own button on it, and a first-time visitor
+    // still gets the tour once - inside the workspace, over the thing it is
+    // explaining, instead of over the way in.
+    this.pendingTour = !(this.prefsStore.read({}) || {}).tourSeen && !this.tourShown;
     this.launcher.textContent = '';
     const recent = (this.recentStore.read([]) || []).slice(0, 5);
     const stats = this.lastStats;
@@ -1907,6 +1902,7 @@ export class EditorApp {
         el('button', { class: 'btn big', text: 'فتح مشروع', onclick: () => this.openProjectDialog() }),
         el('button', { class: 'btn big', text: 'أمثلة', onclick: () => this.openSample() }),
         el('button', { class: 'btn big', text: 'التوثيق', onclick: () => this.showCommandReference() }),
+        el('button', { class: 'btn big', text: 'جولة', title: 'جولة قصيرة في المحرر', onclick: () => this.welcomeTour({ force: true }) }),
       ]),
       el('div', { class: 'launcher-section' }, [
         el('h2', { text: 'المشاريع الأخيرة' }),
@@ -1941,14 +1937,18 @@ export class EditorApp {
   // Shown once, ever, and at the launcher rather than over a scene: the first
   // visit is the only time a person needs it. tourSeen is written when the tour
   // closes by any route - تخط, تم, the ✕, Escape or a tap outside it.
-  welcomeTour() {
+  welcomeTour(options) {
+    const force = !!(options && options.force);
+    // A tour already on screen is not opened twice, whatever asked for it.
+    if (this.tourOpen) return false;
     const prefs = this.prefsStore.read({}) || {};
     // Once ever, and once per page load: showLauncher() runs on more than one
     // path, and two scheduled tours stacked two backdrops. Closing the front one
     // then left the other one on screen, which is a skip button that does
     // nothing. This flag is the guard that makes that impossible.
-    if (prefs.tourSeen || this.tourShown) return false;
+    if (!force && (prefs.tourSeen || this.tourShown)) return false;
     this.tourShown = true;
+    this.tourOpen = true;
     const steps = [
       ['المشهد', 'لوحة المشهد هي العالم الذي تعدّله. اسحب للنظر، ومرّر للتحرك، واضغط على قطعة لتحديدها.'],
       ['العناصر', 'كل قطعة تضعها تظهر في قائمة العناصر على اليسار، وفوقها عُقد ملف المشهد نفسه.'],
@@ -1959,7 +1959,7 @@ export class EditorApp {
     let at = 0;
     let modal = null;
     // The tour closes the dialog it opened, not "the first backdrop in the host".
-    const finish = () => { this.markTourSeen(); if (modal) modal.close(); else this.closeModal(); };
+    const finish = () => { this.tourOpen = false; this.markTourSeen(); if (modal) modal.close(); else this.closeModal(); };
     const body = el('div', { class: 'tour' });
     const paint = () => {
       body.textContent = '';
@@ -1982,7 +1982,7 @@ export class EditorApp {
       );
     };
     paint();
-    modal = openModal(this, { title: 'مرحبًا بك في المحرر', body: [body], onClose: () => this.markTourSeen() });
+    modal = openModal(this, { title: 'مرحبًا بك في المحرر', body: [body], onClose: () => { this.tourOpen = false; this.markTourSeen(); } });
     return true;
   }
 
@@ -2039,7 +2039,10 @@ export class EditorApp {
     // It is idempotent: createProject and openProject have already asked.
     await this.ensureEngine();
     if (this.tourTimer) { clearTimeout(this.tourTimer); this.tourTimer = 0; }
-    this.pendingTour = false;
+    // pendingTour is left alone here on purpose: it is the first-visit flag the
+    // end of this function reads, to open the tour over the workspace. Clearing
+    // it here is what kept a first-time visitor from ever seeing the tour once
+    // it stopped opening over the launcher.
     if (!this.workspace.dataset.built) {
       this.workspace.dataset.built = '1';
       this.workspace.textContent = '';
@@ -2089,6 +2092,12 @@ export class EditorApp {
     this.workspace.hidden = false;
     this.rebuildDock();
     this.refresh();
+    // First visit only, and now over the workspace it explains rather than over
+    // the launcher it used to cover.
+    if (this.pendingTour) {
+      this.pendingTour = false;
+      setTimeout(() => { if (!this.workspace.hidden) this.welcomeTour(); }, 400);
+    }
   }
 }
 
