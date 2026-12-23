@@ -2293,13 +2293,22 @@ export class EditorApp {
         el('span', { text: `${this.registry.list().length} أمرًا` }),
         el('span', { text: `${this.registry.list().filter((c) => this.registry.shortcutText(c.id)).length} اختصارًا` }),
       ]);
+      // A tab is a row a thumb presses, so it carries a shape that says so: an
+      // icon for the panel, the word beside it, and a chevron at the far end
+      // pointing into the screen. A bare full-width bar with the word stranded at
+      // one edge reads as an empty row.
       this.phoneTabs = el('div', { class: 'phone-tabs', role: 'tablist' }, [
-        ['scene', 'المشهد'], ['hierarchy', 'العناصر'], ['inspector', 'الخصائص'],
-        ['project', 'المشروع'], ['console', 'السجل'], ['game', 'اللعبة'],
-      ].map(([panel, label]) => el('button', {
-        class: 'phone-tab', 'data-panel': panel, role: 'tab', text: label,
+        ['scene', 'المشهد', 'scene'], ['hierarchy', 'العناصر', 'select-all'],
+        ['inspector', 'الخصائص', 'panel'], ['project', 'المشروع', 'folder-open'],
+        ['console', 'السجل', 'list'], ['game', 'اللعبة', 'play'],
+      ].map(([panel, label, iconName]) => el('button', {
+        class: 'phone-tab', 'data-panel': panel, role: 'tab', 'aria-label': label,
         onclick: () => this.setPhonePanel(panel),
-      })));
+      }, [
+        el('span', { class: 'ic-wrap', html: icon(iconName, { size: 15 }) }),
+        el('span', { class: 'phone-tab-label', text: label }),
+        el('span', { class: 'ic-wrap phone-tab-go', html: icon('chevron-right', { size: 13 }) }),
+      ])));
       // The tabs and the toolbar are one block, so a phone can hand the whole
       // block to the drawer and give the scene the top of the screen back.
       this.topChrome = el('div', { class: 'top-chrome' }, [toolbar, this.phoneTabs]);

@@ -492,7 +492,20 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
   .nawah-editor .top-chrome.in-drawer .phone-tabs {
     display: flex; flex-direction: column; gap: 6px; padding: 0; background: transparent; border: 0;
   }
-  .nawah-editor .top-chrome.in-drawer .phone-tab { width: 100%; min-height: 44px; text-align: right; padding: 0 12px; }
+  /* A tab in the drawer: icon, word, then a chevron at the far end pointing into
+     the screen. Full width, a lighter face than the drawer behind it, and a
+     48 px height, so it reads as a row to press rather than an empty bar. */
+  .nawah-editor .top-chrome.in-drawer .phone-tab {
+    width: 100%; min-height: 48px; padding: 0 12px; display: flex; align-items: center; gap: 10px;
+    text-align: right; font-size: 14px; font-weight: 600;
+    background: #16212c; border: 1px solid #2a3946; color: #dbe8f4;
+  }
+  .nawah-editor .top-chrome.in-drawer .phone-tab .phone-tab-label { flex: 1 1 auto; text-align: right; }
+  .nawah-editor .top-chrome.in-drawer .phone-tab .phone-tab-go { opacity: .5; transform: rotate(180deg); }
+  .nawah-editor .top-chrome.in-drawer .phone-tab.on {
+    background: #123c37; border-color: #1f8f80; color: #a8f5ea;
+  }
+  .nawah-editor .top-chrome.in-drawer .phone-tab.on .phone-tab-go { opacity: .9; }
 
   /* the panel tabs, and one panel filling what is left */
   .nawah-editor .phone-tabs {
