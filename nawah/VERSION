@@ -1,2 +1,2 @@
-8870b48
-8870b48c9fd50f2669836c33c93dae8d19a2b6b4 2026-12-23 23:29:33 +0200 editor: the page reads assets/manifest.json, and checks a model before it places it
+f2ec8ab
+f2ec8abf28e70f5f88c8ee390af6df45748db134 2026-12-23 23:31:45 +0200 editor: the manifest reader runs on the editor page too
