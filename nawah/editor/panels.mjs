@@ -437,6 +437,32 @@ export function renderInspector(ctx) {
           el('button', { class: 'btn', text: 'حذف الكل', onclick: () => ctx.deleteSelection() }),
         ]),
         el('p', { class: 'hint', text: 'الحقول هنا تحرّك المجموعة كلها؛ وحقول القطعة الواحدة أسفلها تحرّر القطعة المحددة.' }),
+      ]));
+
+      // Section 5: a multiple selection edits what the pieces share. Where they
+      // do not share a value, the field says «متفاوت» instead of showing one
+      // piece's answer as if it were everyone's, and changing it applies to all.
+      const shared = (read) => {
+        const values = selection.indices.map(read);
+        return { same: values.every((v) => v === values[0]), value: values[0] };
+      };
+      const active = shared((i) => (ctx.pieceActive ? ctx.pieceActive(i) : 1) !== 0);
+      const visible = shared((i) => (ctx.pieceVisible ? ctx.pieceVisible(i) : 1) !== 0);
+      const each = (fn) => { for (const i of selection.indices) fn(i); };
+      root.appendChild(card('خصائص مشتركة', 'select-all', [
+        el('div', { class: 'vec' }, [
+          fieldBoolean({
+            label: 'مفعّل', value: active.value, mixed: !active.same,
+            help: 'القطعة غير المفعّلة لا تُرسم ولا تُحاكى؛ تغيير الحقل يطبّق على كل المحدد',
+            onChange: (on) => each((i) => ctx.setPieceActive(i, on)),
+          }),
+          fieldBoolean({
+            label: 'مرئي', value: visible.value, mixed: !visible.same,
+            help: 'مخفيّة تعني لا تُرسم، لكنها تبقى في العالم؛ تغيير الحقل يطبّق على كل المحدد',
+            onChange: (on) => each((i) => ctx.setPieceVisible(i, on)),
+          }),
+        ]),
+        el('p', { class: 'hint', text: '«متفاوت» يعني أن القطع المحددة تختلف في هذه الخصيصة؛ تغيير الحقل يوحّدها كلها.' }),
         el('p', { class: 'hint', text: ctx.pivotMode() === 'center'
           ? 'أداة التدوير تلفّ المجموعة حول مركزها الآن.'
           : 'أداة التدوير تلفّ كل قطعة حول محورها الآن؛ اضغط الزر أعلاه للدوران حول المركز.' }),

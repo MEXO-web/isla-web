@@ -164,11 +164,15 @@ export function fieldVector({ label, value, axes = ['x', 'y', 'z'], units = {}, 
 }
 
 // ---- 6.4 Boolean --------------------------------------------------------
-export function fieldBoolean({ label, value = false, help = '', disabled = false, reason = '', onChange = () => {} }) {
-  const box = el('input', { type: 'checkbox', checked: !!value, disabled: disabled, 'aria-label': label });
+// `mixed` is the third state a shared field needs: the pieces selected do not
+// agree. It shows as the browser's own indeterminate box and the word itself,
+// because a box that is merely half-drawn is not something a person can read.
+export function fieldBoolean({ label, value = false, mixed = false, help = '', disabled = false, reason = '', onChange = () => {} }) {
+  const box = el('input', { type: 'checkbox', checked: !!value, disabled: disabled, 'aria-label': mixed ? `${label}: متفاوت` : label });
+  if (mixed) box.indeterminate = true;
   box.addEventListener('change', () => onChange(box.checked));
-  return el('label', { class: 'field bool-field', title: tip(label, reason || help || 'مفتاح تشغيل/إيقاف') }, [
-    box, el('span', { class: 'field-label', text: label }),
+  return el('label', { class: `field bool-field${mixed ? ' mixed' : ''}`, title: tip(label, mixed ? `${label}: القطع المحددة تختلف هنا` : (reason || help || 'مفتاح تشغيل/إيقاف')) }, [
+    box, el('span', { class: 'field-label', text: mixed ? `${label}: متفاوت` : label }),
   ]);
 }
 
