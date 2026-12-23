@@ -646,5 +646,5 @@ button.pro-chip.pro-chip-btn { min-height: 44px; min-width: 52px; padding: 0 12p
    the cursor says so before the drag starts. */
 .nawah-editor .field-label.scrubbable, .nawah-editor .axis-tag.scrubbable { cursor: ew-resize; user-select: none; touch-action: none; }
 .nawah-editor .field-label.scrubbable:hover, .nawah-editor .axis-tag.scrubbable:hover { color: var(--ed-text); }
-.nawah-editor .chain { font-size: 11px; line-height: 1; padding: 1px 3px; border-radius: 4px; border: 1px solid var(--ed-line); }
+.nawah-editor .chain { align-self: flex-start; justify-self: start; width: fit-content; max-width: 100%; font-size: 10.5px; line-height: 1; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--ed-line); }
 .nawah-editor .chain.on { border-color: #35e0cc; color: #35e0cc; }
