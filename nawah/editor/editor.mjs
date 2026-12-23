@@ -292,6 +292,7 @@ export class EditorApp {
       pieceName: (index) => app.pieceName(index),
       renamePiece: (index, name) => app.renamePiece(index, name),
       setTransform: (index, x, z, turn, scale) => app.setTransform(index, x, z, turn, scale),
+      setTransformAt: (index, x, y, z, turn, scale) => app.setTransformAt(index, x, y, z, turn, scale),
       setPieceY: (index, y) => app.setPieceY(index, y),
       pieceY: (index) => app.pieceY(index),
       snapSelected: () => app.snapSelected(),
@@ -573,6 +574,31 @@ export class EditorApp {
       if (!piece) continue;
       const targetScale = scale > 0 ? scale : piece.scale;
       if (this.bridge.setTransform(i, piece.x + dx, piece.z + dz, piece.turn + dTurn, targetScale)) moved += 1;
+    }
+    if (moved === 0) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
+    await this.afterChange(before, { select: index });
+    this.markDirty();
+  }
+
+  // The whole transform in one engine call. Two calls, one for X/Z and one for
+  // Y, let the second overwrite the first: the engine still holds the old X
+  // while the first edit is queued, so the piece jumps back. One call, one state.
+  async setTransformAt(index, x, y, z, turn, scale) {
+    const before = this.bridge.applied();
+    this.pushHistory();
+    const indices = this.selectionSet.has(index) ? this.selectedIndices() : [index];
+    const anchor = this.piece(index);
+    if (!anchor) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
+    const dx = x - anchor.x;
+    const dz = z - anchor.z;
+    const dTurn = turn - anchor.turn;
+    let moved = 0;
+    for (const i of indices) {
+      const piece = this.piece(i);
+      if (!piece) continue;
+      const targetScale = scale > 0 ? scale : piece.scale;
+      const targetY = i === index ? y : (this.bridge.pieceY ? this.bridge.pieceY(i) : y);
+      if (this.bridge.setTransformAt(i, piece.x + dx, targetY, piece.z + dz, piece.turn + dTurn, targetScale)) moved += 1;
     }
     if (moved === 0) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
     await this.afterChange(before, { select: index });

@@ -7,6 +7,7 @@
 // with the reason, the same rule the menus follow.
 
 import { icon } from './icons.mjs';
+import { fieldNumber, fieldVector, fieldEnum, fieldAssetRef, fieldText } from './fields.mjs';
 import { PRO_FEATURES } from './chrome.mjs';
 
 const el = (tag, props = {}, children = []) => {
@@ -282,7 +283,10 @@ export function renderInspector(ctx) {
   function numberField(label, value, { step = 0.5, unit = 'm', min = null, max = null, title, onCommit }) {
     const input = el('input', {
       class: 'num', type: 'number', step: String(step), value: fmt(value, 3),
-      'aria-label': `${label} (${unit})`, title: title || `${label} in ${unit}`,
+      'aria-label': `${label} (${unit})`,
+      title: title || [label, unit && `الوحدة ${unit}`,
+        (min !== null && max !== null) ? `المدى: من ${min} إلى ${max}` : min !== null ? `أصغر قيمة: ${min}` : max !== null ? `أكبر قيمة: ${max}` : null,
+      ].filter(Boolean).join(' — '),
       onchange: () => {
         const parsed = Number(input.value);
         const bad = !Number.isFinite(parsed) ? 'that is not a number'
@@ -393,7 +397,12 @@ export function renderInspector(ctx) {
     const nameInput = el('input', {
       class: 'name-input', type: 'text', value: ctx.pieceName(index), 'aria-label': 'اسم القطعة',
       title: 'الاسم الظاهر في قائمة العناصر. المحرك يسمّي القطعة بملفها، فهذا الاسم هنا فقط.',
-      onchange: () => { delete nameInput.dataset.dirty; ctx.renamePiece(index, nameInput.value); },
+      onchange: () => {
+        delete nameInput.dataset.dirty;
+        const clean = nameInput.value.trim();
+        if (clean === '') { nameInput.value = ctx.pieceName(index); ctx.toast('اسم القطعة لا يكون فارغًا.', 'error'); return; }
+        ctx.renamePiece(index, clean);
+      },
       oninput: () => { nameInput.dataset.dirty = '1'; },
       onblur: () => { delete nameInput.dataset.dirty; },
     });
@@ -407,14 +416,17 @@ export function renderInspector(ctx) {
 
     root.appendChild(card('التحويل', 'transform', [
       el('div', { class: 'vec' }, [
-        numberField('الموضع X', piece.x, { step: 0.5, onCommit: (v) => ctx.setTransform(index, v, piece.z, piece.turn, piece.scale) }),
-        // A piece has a height: a physical one falls and rests, and this is
-        // where the height it rests at can be read and typed.
-        numberField('الموضع Y', ctx.pieceY ? ctx.pieceY(index) : (piece.y || 0), {
-          step: 0.25, title: 'الارتفاع عن الأرض',
-          onCommit: (v) => (ctx.setPieceY ? ctx.setPieceY(index, v) : ctx.setTransform(index, piece.x, piece.z, piece.turn, piece.scale)),
+        // Vector3 (6.4): the three position axes as adjacent fields that commit
+        // together, so two axes can never move while the third keeps an old value.
+        fieldVector({
+          label: 'الموضع', value: { x: piece.x, y: ctx.pieceY ? ctx.pieceY(index) : (piece.y || 0), z: piece.z },
+          units: { x: 'm', y: 'm', z: 'm' }, step: 0.5,
+          help: 'موضع القطعة في العالم؛ Y هو الارتفاع عن الأرض',
+          onCommit: (v) => {
+            if (ctx.setTransformAt) ctx.setTransformAt(index, v.x, v.y, v.z, piece.turn, piece.scale);
+            else ctx.setTransform(index, v.x, v.z, piece.turn, piece.scale);
+          },
         }),
-        numberField('الموضع Z', piece.z, { step: 0.5, onCommit: (v) => ctx.setTransform(index, piece.x, v, piece.turn, piece.scale) }),
         numberField('الدوران Y', piece.turn, {
           step: ctx.angleStep(), unit: '°',
           onCommit: (v) => ctx.setTransform(index, piece.x, piece.z, ctx.snapAngle(v), piece.scale),
@@ -434,13 +446,13 @@ export function renderInspector(ctx) {
     root.appendChild(card('مُصيّر الشبكة', 'mesh', [
       // Asset reference: the file the piece was made from, with a Ping that
       // shows it in the project panel.
-      el('div', { class: 'kv' }, [el('span', { text: 'الشبكة' }), el('b', { text: baseName(piece.path) })]),
+      fieldAssetRef({
+        label: 'الشبكة', name: baseName(piece.path),
+        help: 'الملف الذي جاءت منه هذه القطعة',
+        onPing: () => ctx.pingAsset(piece.path),
+        pickReason: 'القطعة تُستبدل بقطعة من قطع الشارع، لا بتغيير ملفها',
+      }),
       el('div', { class: 'row-actions' }, [
-        el('button', {
-          class: 'btn small', text: 'اختبار الوصول',
-          title: 'أظهر هذا الأصل في لوحة المشروع',
-          onclick: () => ctx.pingAsset(piece.path),
-        }),
         el('button', {
           class: 'btn small', text: 'نسخ المسار', title: 'انسخ مسار الأصل',
           onclick: () => ctx.copySelectedPath(),
@@ -448,26 +460,30 @@ export function renderInspector(ctx) {
       ]),
       el('div', { class: 'kv' }, [el('span', { text: 'المادة' }), el('b', { text: 'من ملف .glb' })]),
       // Enum: the three looks the renderer has.
-      el('div', { class: 'seg', role: 'group', 'aria-label': 'نمط القطعة' }, [['solid', 'صلب'], ['ghost', 'شفاف'], ['physical', 'فيزيائي']].map(([mode, modeLabel]) =>
-        el('button', {
-          class: `seg-btn${piece.mode === mode ? ' on' : ''}`, text: modeLabel,
-          title: mode === 'ghost' ? 'شفاف: يُرسم منظورًا ويُستبعد من التصادم' : mode === 'physical' ? 'فيزيائي: الماشي يستطيع دفعها' : 'صلب: مثبّتة لا تتحرك',
-          onclick: () => ctx.setMode(index, mode),
-        }))),
+      fieldEnum({
+        label: 'نمط القطعة', value: piece.mode,
+        options: [
+          { value: 'solid', label: 'صلب — مثبّتة لا تتحرك' },
+          { value: 'ghost', label: 'شفاف — يُرسم ويُستبعد من التصادم' },
+          { value: 'physical', label: 'فيزيائي — الماشي يستطيع دفعها' },
+        ],
+        help: 'كيف تشترك القطعة في التصادم',
+        onChange: (mode) => ctx.setMode(index, mode),
+      }),
     ]));
 
     root.appendChild(card('الهوية', 'script', [
       el('div', { class: 'kv' }, [el('span', { text: 'الترتيب' }), el('b', { text: String(index + 1) })]),
       el('div', { class: 'kv' }, [el('span', { text: 'الأب' }), el('b', { text: parentLabel(ctx, index) })]),
       el('div', { class: 'kv' }, [el('span', { text: 'الوسم / الطبقة' }), el('b', { text: '—' })]),
-      unavailableRow('الوسوم والطبقات ليست في المحرك: لا شيء يرشّح بها بعد (القسم ٦٫١)', 'Tag, Layer'),
+      unavailableRow('الوسوم والطبقات ليست في المحرك: لا شيء يرشّح بها بعد (القسم ٦٫١)', 'الوسم، الطبقة'),
     ]));
 
     root.appendChild(card('التصادم', 'collider', [
       unavailableRow('التصادم يستخدم حدود النموذج نفسه؛ لا يوجد مُصادِم يُضبط حجمه بعد (القسم ٦٫٣)', 'كبسولة / صندوق'),
     ]));
     root.appendChild(card('المظهر', 'material', [
-      unavailableRow('اللون والمنحنيات وأقنعة الطبقات لا يقابلها حقل في المحرك: ملف .glb يحمل مادته، ولا منحنى ولا قناع لتحريره', 'Colour, Curve, Layer Mask'),
+      unavailableRow('اللون والمنحنيات وأقنعة الطبقات لا يقابلها حقل في المحرك: ملف .glb يحمل مادته، ولا منحنى ولا قناع لتحريره', 'اللون، المنحنى، قناع الطبقات'),
     ]));
 
     root.appendChild(el('div', { class: 'add-component' }, [
