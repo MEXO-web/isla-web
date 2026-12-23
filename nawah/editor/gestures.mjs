@@ -166,7 +166,14 @@ export function attachSceneGestures(app) {
     const b = bridge();
     const sel = b && b.selected ? b.selected() : -1;
     app.selectionIndex = sel;
-    if (app.selectionSet) app.selectionSet.clear();
+    // The set is what the inspector asks: selectedIndices() reads it, and an
+    // empty set means "no piece selected" no matter what the index says. Clearing
+    // it without putting the selected piece back left a tap that really did
+    // select a piece showing an empty inspector.
+    if (app.selectionSet) {
+      app.selectionSet.clear();
+      if (sel >= 0) app.selectionSet.add(sel);
+    }
     if (app.refresh) app.refresh();
     return sel;
   };
