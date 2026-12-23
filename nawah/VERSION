@@ -1,2 +1,2 @@
-836614e
-836614eb67b20e4a0cce78db6733c65ae94c855a 2026-12-23 23:04:02 +0200 Ship the people and traffic scenes: the site carries what those scenes name
+1e63cd0
+1e63cd07d715aa093fa93845cc7b19f190678bd5 2026-12-23 23:12:38 +0200 render: batch a model's primitives only within one node
