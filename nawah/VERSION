@@ -1,2 +1,2 @@
-f8a370f
-f8a370f9d7aac7604db801dbb94750d704ebf54f 2026-12-24 00:04:50 +0200 web: say the canvas sizes out loud when they change
+2889b14
+2889b142bbeb4225ed2f9fdc4e20f32e81a710e8 2026-12-24 00:06:59 +0200 web: a canvas resize is a reason to draw
