@@ -1,2 +1,2 @@
-beb52d3
-beb52d39e54f44f09fcb4a01f10a8a292bc6ed74 2026-12-23 14:06:10 +0200 build: the wasm stack is half a megabyte, because Jolt's contact job runs out of the 64 KB default with a single dynamic body and the overflow surfaced later as a memory-access trap
+63a17ae
+63a17ae09868443ef69440a4d3358fe0ff23ad0b 2026-12-23 14:12:38 +0200 camera: a pan keeps the eye at eye height and moves a bounded step per event, and a mouse press no longer leaves a stale finger behind that swallowed the next drag

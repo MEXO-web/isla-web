@@ -189,6 +189,11 @@ export function attachSceneGestures(app) {
     // middle and the right one pan, which is the only way to pan on a desktop.
     const panButton = event.pointerType === 'mouse' && (event.button === 1 || event.button === 2);
     if (event.pointerType === 'mouse' && event.button !== 0 && !panButton) return;
+    // A mouse has one pointer and one button down at a time. A pointerup that
+    // landed on another element (the browser takes the middle button for its own
+    // autoscroll) used to leave a stale finger behind, and the next press then
+    // looked like a two-finger pinch and panned nothing at all.
+    if (event.pointerType === 'mouse') fingers.clear();
     fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (fingers.size === 1 && panButton) {
       mode = 'pan';
