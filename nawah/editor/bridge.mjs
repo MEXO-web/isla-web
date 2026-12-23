@@ -179,6 +179,14 @@ export function createBridge(getModule) {
                [path, x, z, turn, scale, mode || 'solid'])
         : 0;
     },
+    // Placed in the air, which is how a piece is put down when the point is to
+    // watch it fall: y is the height the piece is placed at.
+    placeAtHeight(path, x, y, z, turn, scale, mode) {
+      return has('NawahPlaceAtHeight')
+        ? call('NawahPlaceAtHeight', 'number', ['string', 'number', 'number', 'number', 'number', 'number', 'string'],
+               [path, x, y, z, turn, scale, mode || 'physical'])
+        : 0;
+    },
     applied() { return has('NawahApplied') ? num('NawahApplied') : 0; },
     // Place one piece and know when THIS piece landed. The applied counter moves
     // when anything lands, so a load that waits on it moves on after the first
@@ -208,6 +216,10 @@ export function createBridge(getModule) {
     textureBytes() { return has('NawahTextureBytes') ? num('NawahTextureBytes') : null; },
     memoryReport() { return has('NawahMemoryReport') ? str('NawahMemoryReport') : null; },
     // Play runs the simulation; stop puts every piece back exactly as it was.
+    physicsOn() { return has('NawahPhysicsOn') ? num('NawahPhysicsOn') === 1 : false; },
+    physicsBodies() { return has('NawahPhysicsBodyCount') ? num('NawahPhysicsBodyCount') : 0; },
+    physicsSteps() { return has('NawahPhysicsSteps') ? num('NawahPhysicsSteps') : 0; },
+    setPhysics(on) { if (has('NawahSetPhysics')) num('NawahSetPhysics', on ? 1 : 0); },
     playing() { return has('NawahPlaying') ? num('NawahPlaying') === 1 : false; },
     playStart() { return has('NawahPlayStart') ? num('NawahPlayStart') : 0; },
     playStop() { return has('NawahPlayStop') ? num('NawahPlayStop') : 0; },
