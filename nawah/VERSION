@@ -1,2 +1,2 @@
-6af0c42
-6af0c425558ea7c574f81cf9bf66a460689c6d9e 2026-12-23 15:42:49 +0200 launcher: every row states a true value next to its label, in Arabic, and the layout-repair note moves to the console
+4bb6de1
+4bb6de1b9b937416b25eaf0da3be74c635a24b65 2026-12-23 15:52:32 +0200 Editor: project list edge no longer slices a row, taller bottom strip, asset menu labels in Arabic

@@ -11,8 +11,8 @@ export const DEFAULT_SIZES = {
   left: 0.24,
   centre: 0.62,
   right: 0.21,
-  top: 0.72,
-  bottom: 0.28,
+  top: 0.67,
+  bottom: 0.33,
   projectShare: 0.56,
 };
 

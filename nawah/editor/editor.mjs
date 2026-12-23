@@ -1527,15 +1527,15 @@ export class EditorApp {
   assetContextMenu(anchor, entry) {
     const rect = anchor.getBoundingClientRect();
     const items = [
-      ['Rename', true, () => {
+      ['إعادة تسمية', true, () => {
         const next = window.prompt('Asset name', entry.name);
         if (next !== null) this.renameAsset(entry.name, next);
       }, 'The name this session knows the file by'],
-      ['Duplicate (place a copy)', !!entry.path, () => this.placeKindByLabel(entry.path || entry.name), 'ضع نسخة أخرى أمام الكاميرا'],
-      ['Reimport', true, () => { this.reimportAll(); }, 'أعد قراءة الملف الذي استوردته'],
-      ['Copy path', true, () => { this.copyText(entry.path || entry.name); }, 'انسخ مسار الأصل'],
-      ['Delete', entry.imported === true, () => this.deleteAsset(entry.name), entry.imported ? 'Remove it from this session' : 'قطعة من البناء لا يمكن حذفها من الصفحة'],
-      ['Reveal in File Manager', false, () => {}, 'صفحة المتصفح لا تستطيع فتح مدير الملفات'],
+      ['تكرار (ضع نسخة)', !!entry.path, () => this.placeKindByLabel(entry.path || entry.name), 'ضع نسخة أخرى أمام الكاميرا'],
+      ['إعادة استيراد', true, () => { this.reimportAll(); }, 'أعد قراءة الملف الذي استوردته'],
+      ['انسخ المسار', true, () => { this.copyText(entry.path || entry.name); }, 'انسخ مسار الأصل'],
+      ['حذف', entry.imported === true, () => this.deleteAsset(entry.name), entry.imported ? 'Remove it from this session' : 'قطعة من البناء لا يمكن حذفها من الصفحة'],
+      ['إظهار في مدير الملفات', false, () => {}, 'صفحة المتصفح لا تستطيع فتح مدير الملفات'],
     ];
     const menu = el('div', { class: 'menu-panel', role: 'menu', style: `left:${Math.round(rect.left)}px;top:${Math.round(rect.bottom + 2)}px` });
     for (const [label, enabled, run, reason] of items) {
