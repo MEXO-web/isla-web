@@ -720,7 +720,9 @@ export function renderProfiler(ctx) {
     const stats = ctx.stats();
     if (!stats) {
       root.textContent = '';
+      const why = ctx.statsError ? ctx.statsError() : '';
       root.appendChild(el('div', { class: 'hint', text: 'المحرك لم يُبلّغ بعد.' }));
+      if (why) root.appendChild(el('div', { class: 'hint mono', text: why }));
       return;
     }
     if (stats.fps > 0) {

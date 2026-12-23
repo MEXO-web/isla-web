@@ -302,6 +302,7 @@ export class EditorApp {
 
       // view and tools
       engineReady: () => app.engineReady(),
+      statsError: () => app.statsError || '',
       tool: () => app.tool,
       setTool: (tool) => app.setTool(tool),
       space: () => app.space,
@@ -1019,7 +1020,16 @@ export class EditorApp {
           this.lastStats = stats;
           this.emit('stats');
         }
-      } catch (error) { /* the engine may still be loading */ }
+      } catch (error) {
+        // Not silent. A panel that goes blank because a bridge call failed is
+        // how a number that is not there gets trusted; the reason is kept and
+        // shown in الأرقام instead of swallowed.
+        const reason = error && error.message ? error.message : String(error);
+        if (this.statsError !== reason) {
+          this.statsError = reason;
+          this.emit('stats');
+        }
+      }
       if (this.gameOpen()) this.emit('frame');
       // The shop writes what he pressed into localStorage; it lands here, in
       // front of the camera and selected, the first moment the engine can take it.
