@@ -1442,11 +1442,11 @@ export class EditorApp {
     if (!kinds || kinds.length < 2) return [];
     const pathOf = (i) => (kinds[i] && kinds[i].path) || '';
     const street = [
-      { path: pathOf(0), x: 0, y: 0, z: 8, turn: 0, scale: 1, mode: 'solid' },
-      { path: pathOf(0), x: 0, y: 0, z: 28, turn: 0, scale: 1, mode: 'solid' },
-      { path: pathOf(1), x: 5.5, y: 0, z: 8, turn: 0, scale: 1, mode: 'solid' },
+      { path: pathOf(0), x: 0, y: 0, z: -6, turn: 0, scale: 1, mode: 'solid' },
+      { path: pathOf(0), x: 0, y: 0, z: -26, turn: 0, scale: 1, mode: 'solid' },
+      { path: pathOf(1), x: 5.5, y: 0, z: -6, turn: 0, scale: 1, mode: 'solid' },
     ];
-    if (kinds.length > 5) street.push({ path: pathOf(5), x: -6, y: 0, z: 18, turn: 0, scale: 1, mode: 'solid' });
+    if (kinds.length > 5) street.push({ path: pathOf(5), x: -6, y: 0, z: -16, turn: 0, scale: 1, mode: 'solid' });
     return street.filter((piece) => piece.path);
   }
 
@@ -1476,9 +1476,10 @@ export class EditorApp {
     // camera starts behind it looking away - so the first thing a person saw
     // after making a project was an empty grey viewport with a working toolbar
     // over it. The view is put on the street that was just made.
-    if (starter.length && this.bridge.setCamera) {
-      this.bridge.setCamera([0, 1.7, 2], [0, 1.1, 16]);
-    }
+    // The engine's camera starts behind the origin looking down -Z. A starter
+    // street laid at +Z stood behind it, which is the empty grey viewport a new
+    // project opened on. It is laid where the camera is already looking.
+
     const saved = this.readProjectStore();
     if (saved.byName[name]) {
       saved.byName[name].pieces = starter;
