@@ -660,3 +660,13 @@ button.pro-chip.pro-chip-btn { min-height: 44px; min-width: 52px; padding: 0 12p
 .nawah-editor .row-lock { background: none; border: 0; padding: 0 2px; font-size: 10px; line-height: 1; cursor: pointer; opacity: .45; }
 .nawah-editor .row-lock.on { opacity: 1; }
 .nawah-editor .row-lock:hover { opacity: 1; }
+
+/* Section 5: Active and Visibility are different states, so they look different.
+   Inactive: out of the world, the name goes italic and dim. Hidden: off the
+   screen but still there, the name dims but stays upright. */
+.nawah-editor .tree-row.inactive .row-label { color: var(--ed-dim-2); font-style: italic; }
+.nawah-editor .tree-row.hidden-piece .row-label { color: var(--ed-dim-2); }
+.nawah-editor .tree-row.inactive.hidden-piece .row-label { text-decoration: line-through; }
+.nawah-editor .row-eye { background: none; border: 0; padding: 0 2px; line-height: 1; cursor: pointer; color: var(--ed-dim-2); opacity: .5; }
+.nawah-editor .row-eye.on { opacity: 1; color: var(--ed-dim); }
+.nawah-editor .row-eye:hover { opacity: 1; color: var(--ed-text); }

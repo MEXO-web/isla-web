@@ -299,6 +299,8 @@ export class EditorApp {
       setTransformAt: (index, x, y, z, turn, scale) => app.setTransformAt(index, x, y, z, turn, scale),
       setPieceY: (index, y) => app.setPieceY(index, y),
       pieceActive: (index) => app.bridge.pieceActive(index),
+      pieceVisible: (index) => app.bridge.pieceVisible(index),
+      setPieceVisible: (index, on) => app.setPieceVisible(index, on),
       pieceLocked: (index) => app.locked.has(index),
       togglePieceLock: (index) => app.togglePieceLock(index),
       setPieceActive: (index, on) => app.setPieceActive(index, on),
@@ -655,6 +657,15 @@ export class EditorApp {
     await this.afterChange(before, { select: index });
     this.markDirty();
     this.log(on ? 'القطعة مفعّلة' : 'القطعة غير مفعّلة: لا تُرسم ولا تُحاكى', 'info', 'editor');
+  }
+
+  // Hidden is not inactive: the piece is off the screen but still in the world.
+  async setPieceVisible(index, on) {
+    const before = this.snapshot();
+    if (!this.bridge.setPieceVisible(index, on)) { this.toast('هذه القطعة لم تعد موجودة', 'error'); return; }
+    await this.afterChange(before, { select: index });
+    this.markDirty();
+    this.log(on ? 'القطعة ظاهرة' : 'القطعة مخفيّة: لا تُرسم، لكنها ما زالت في العالم', 'info', 'editor');
   }
 
   async setPieceColour(index, colour) {

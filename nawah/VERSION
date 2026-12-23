@@ -1,2 +1,2 @@
-4d9a055
-4d9a055e68d32c21544449966dd9a08cba625739 2026-12-23 19:06:03 +0200 Engine: the camera override is wired, so the API is used rather than exported
+1d98a3d
+1d98a3d28058d8d6784c5f9847a3e6d9225946ab 2026-12-23 19:17:11 +0200 Engine + editor: section 5's Visibility, separate from Active

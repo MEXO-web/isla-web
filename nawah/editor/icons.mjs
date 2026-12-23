@@ -83,6 +83,7 @@ export const ICONS = {
   'chevron-down': '<path d="M5 9l7 7 7-7"/>',
   'grip': '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>',
   'eye': '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/>',
+  'eye-off': '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 20L20 4"/>',
   'lock': '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
   'download': '<path d="M12 4v11M8 11l4 4 4-4"/><path d="M4 19h16"/>',
   'upload': '<path d="M12 20V9M8 12l4-4 4 4"/><path d="M4 5h16"/>',

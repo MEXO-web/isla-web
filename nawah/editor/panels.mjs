@@ -103,7 +103,7 @@ export function renderHierarchy(ctx) {
     const focused = ctx.selection().index === piece.index;
     const hasChildren = ctx.pieces().some((p) => p.index !== piece.index && ctx.parentOf(p.index) === piece.index);
     const node = el('div', {
-      class: `tree-row child${selected ? ' selected' : ''}${focused ? ' focused' : ''}`,
+      class: `tree-row child${selected ? ' selected' : ''}${focused ? ' focused' : ''}${(ctx.pieceActive && ctx.pieceActive(piece.index) === 0) ? ' inactive' : ''}${(ctx.pieceVisible && ctx.pieceVisible(piece.index) === 0) ? ' hidden-piece' : ''}`,
       role: 'treeitem', 'aria-selected': selected ? 'true' : 'false', tabindex: '0',
       style: `padding-left:${8 + depth * 14}px`, draggable: 'true',
       onclick: (event) => {
@@ -205,6 +205,21 @@ export function renderHierarchy(ctx) {
           title: on ? 'مفعّل: يُرسم ويُحاكى. اضغط لإيقافه.' : 'غير مفعّل: لا يُرسم ولا يُحاكى. اضغط لتفعيله.',
           text: on ? '●' : '○',
           onclick: (event) => { event.stopPropagation(); ctx.setPieceActive(piece.index, !on); },
+        });
+      })(),
+      // Section 5's Visibility, next to Active and deliberately not the same
+      // thing: hidden is off the screen but still in the world, inactive is out
+      // of the world. The two markers differ (a dot and an eye) and so do the
+      // rows, so an inactive piece and a hidden one cannot be mistaken.
+      (() => {
+        const shown = (ctx.pieceVisible ? ctx.pieceVisible(piece.index) : 1) !== 0;
+        return el('button', {
+          class: `row-eye${shown ? ' on' : ''}`, type: 'button',
+          'aria-label': shown ? 'ظاهرة — اضغط لإخفائها' : 'مخفيّة — اضغط لإظهارها',
+          'aria-pressed': shown ? 'true' : 'false',
+          title: shown ? 'ظاهرة: تُرسم. اضغط لإخفائها عن الشاشة مع بقائها في العالم.' : 'مخفيّة: لا تُرسم، لكنها ما زالت في العالم وتُحاكى. اضغط لإظهارها.',
+          html: icon(shown ? 'eye' : 'eye-off', { size: 12 }),
+          onclick: (event) => { event.stopPropagation(); ctx.setPieceVisible(piece.index, !shown); },
         });
       })(),
       // Section 5's Lock, next to Active: the piece cannot be moved or deleted
@@ -452,6 +467,11 @@ export function renderInspector(ctx) {
       // Section 5's Active state, for real: an inactive piece is not drawn and
       // not simulated. This used to be a disabled checkbox, which is a control
       // that does nothing.
+      fieldBoolean({
+        label: 'مرئي', value: (ctx.pieceVisible ? ctx.pieceVisible(index) : 1) !== 0,
+        help: 'مخفيّة تعني لا تُرسم، لكنها تبقى في العالم وتُحاكى؛ وهذا يختلف عن إيقاف التفعيل',
+        onChange: (on) => ctx.setPieceVisible(index, on),
+      }),
       fieldBoolean({
         label: 'مفعّل', value: (ctx.pieceActive ? ctx.pieceActive(index) : 1) !== 0,
         help: 'القطعة غير المفعّلة تبقى في المشهد بموضعها وطبقتها، لكنها لا تُرسم ولا تُحاكى',
