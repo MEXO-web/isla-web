@@ -144,8 +144,13 @@ export function buildMenuBar(app) {
     const menu = buildMenuPanel(app, rootName, { onDone: close });
     menu.classList.add('menu-panel');
     const rect = anchor.getBoundingClientRect();
-    menu.style.left = `${Math.round(rect.left)}px`;
+    // On a phone the menu opens from inside a drawer 78% of the screen wide, so
+    // it is kept on the screen instead of running off the right edge.
+    const width = ctx.isPhone ? 244 : 0;
+    const left = ctx.isPhone ? Math.max(6, Math.min(rect.left, window.innerWidth - width - 6)) : rect.left;
+    menu.style.left = `${Math.round(left)}px`;
     menu.style.top = `${Math.round(rect.bottom + 2)}px`;
+    if (ctx.isPhone) menu.style.maxHeight = `${Math.max(180, window.innerHeight - rect.bottom - 24)}px`;
     document.body.appendChild(menu);
     openMenu = menu;
     const firstEnabled = menu.querySelector('.menu-item:not(.disabled)');
@@ -153,15 +158,22 @@ export function buildMenuBar(app) {
   };
 
   for (const root of roots) {
+    const label = MENU_NAMES[root] || root;
+    // On a phone the menus are rows in the drawer, so each one carries the same
+    // shape as a panel tab: the word, and a chevron saying it opens something.
+    // Four bare words stacked under the tabs read as a broken list.
     const button = el('button', {
       class: 'menu-root', role: 'menuitem', 'aria-haspopup': 'true', 'aria-expanded': 'false',
-      text: MENU_NAMES[root] || root,
+      ...(ctx.isPhone ? { 'aria-label': label } : { text: label }),
       onclick: (event) => {
         event.stopPropagation();
         if (openRoot === root) close(); else openMenuFor(root, event.currentTarget);
       },
       onmouseenter: (event) => { if (openRoot && openRoot !== root) openMenuFor(root, event.currentTarget); },
-    });
+    }, ctx.isPhone ? [
+      el('span', { class: 'menu-root-label', text: label }),
+      el('span', { class: 'ic-wrap menu-root-go', html: icon('chevron-down', { size: 13 }) }),
+    ] : null);
     bar.appendChild(button);
   }
 

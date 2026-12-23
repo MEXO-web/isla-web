@@ -455,7 +455,16 @@ body:has(.modal-backdrop) .nawah-editor .toolbar { display: none !important; }
     transform: translateX(-102%); transition: transform .18s ease; overflow-y: auto;
   }
   .nawah-editor .menubar.open { transform: translateX(0); box-shadow: 12px 0 40px #000000a0; }
-  .nawah-editor .menu-root { padding: 14px 12px; border-radius: 8px; font-size: 15px; text-align: right; }
+  /* The menus under the tabs: the same row as a panel tab, so the drawer ends on
+     something that is clearly a control rather than four bare words. */
+  .nawah-editor .menubar .menu-root {
+    min-height: 48px; padding: 0 12px; margin: 0 0 6px; display: flex; align-items: center; gap: 10px;
+    border: 1px solid #2a3946; border-radius: 8px; background: #16212c; color: #dbe8f4;
+    font-size: 14px; font-weight: 600; text-align: right;
+  }
+  .nawah-editor .menubar .menu-root .menu-root-label { flex: 1 1 auto; text-align: right; }
+  .nawah-editor .menubar .menu-root .menu-root-go { opacity: .5; }
+  .nawah-editor .menubar .menu-root[aria-expanded="true"] { background: #123c37; border-color: #1f8f80; }
   /* Destinations at the foot of the drawer, set apart from the menus. */
   .nawah-editor .drawer-destination {
     margin: 0 0 8px; border: 1px solid #2a3946; background: #101a24; color: #eaf2f9;

@@ -1338,6 +1338,10 @@ export class EditorApp {
     this.drawerOutside = (event) => {
       if (!bar.classList.contains('open')) return;
       if (bar.contains(event.target)) return;
+      // A menu opened from the drawer is appended to the body, not to the bar, so
+      // it is part of the drawer for this purpose: tapping a command in it must
+      // not close the drawer out from under the menu.
+      if (event.target.closest && event.target.closest('.menu-panel')) return;
       const toggle = event.target.closest && event.target.closest('.drawer-btn');
       if (toggle) return;
       this.closeDrawer();
