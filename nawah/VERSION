@@ -1,2 +1,2 @@
-8414211
-84142114624463bba11e6ad32f110c76bfad4309 2026-12-24 00:00:04 +0200 Revert "web: draw to the drawing buffer the page actually gave us"
+d41de26
+d41de268bda07413b2d24f3559e97d7db04d02a3 2026-12-24 00:02:33 +0200 web: believe the canvas the page ends up with
