@@ -585,6 +585,9 @@ export class EditorApp {
   // default: the piece stays on its spot and only its place in the tree moves,
   // so a drop never looks like it teleported the piece somewhere else.
   async setParent(index, parentIndex, keepWorld = true) {
+    // A reparent goes on the undo stack like any other change. It did not, so a
+    // drop could not be taken back at all.
+    this.pushHistory();
     const before = this.bridge.applied();
     if (!this.bridge.setParent(index, parentIndex, keepWorld)) {
       this.toast('The engine refused that parent', 'error');
@@ -910,6 +913,10 @@ export class EditorApp {
     this.bridge.clearPieces();
     await this.placeAll(snapshot);
     await this.applyPieceState(snapshot);
+    // Undo has to put the tree back too, not only the pieces: without this a
+    // reparent survived an undo, because the pieces were re-placed and the shape
+    // was never re-applied.
+    await this.applyParents(snapshot);
     this.selectionIndex = -1;
     this.selectionSet.clear();
     this.markDirty();
