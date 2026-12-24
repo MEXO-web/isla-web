@@ -16,6 +16,15 @@ model scenes/city/pavement-20.glb at -3.85 0 100
 model scenes/city/pavement-20.glb at -3.85 0 120
 model scenes/city/pavement-20.glb at -3.85 0 140
 
+# A second pavement tile each side: the frontages stand at 7.4 m, so one
+# 2.2 m strip left a bare verge between the pavement and the shopfronts.
+model scenes/city/pavement-20.glb at 6.35 0 100
+model scenes/city/pavement-20.glb at -6.35 0 100
+model scenes/city/pavement-20.glb at 6.35 0 120
+model scenes/city/pavement-20.glb at -6.35 0 120
+model scenes/city/pavement-20.glb at 6.35 0 140
+model scenes/city/pavement-20.glb at -6.35 0 140
+
 # Behind each pavement: packed dirt, then pale sand at the outer edge. Four
 # surfaces a person can tell apart - asphalt, pavers, dirt, sand - instead of
 # one grey sheet, and the kerb on the pavement tile is what separates the road
@@ -33,15 +42,20 @@ model scenes/city/sand-20.glb at -15.0 0 100
 model scenes/city/sand-20.glb at -15.0 0 120
 model scenes/city/sand-20.glb at -15.0 0 140
 
-# Buildings both sides, alternating so the row does not read as one long wall.
-model scenes/packed/models/b01-plaster.glb at -11 0 96
-model scenes/packed/models/b02-stone.glb at 11 0 96
-model scenes/packed/models/b03-brick.glb at -11 0 112
-model scenes/packed/models/b04-plaster.glb at 11 0 112
-model scenes/packed/models/b05-stone.glb at -11 0 128
-model scenes/packed/models/b09-brick.glb at 11 0 128
-model scenes/packed/models/b10-plaster.glb at -11 0 144
-model scenes/packed/models/b11-stone.glb at 11 0 144
+# Buildings both sides, frontages to the street. The kit places every
+# frontage on its own local +Z, so a building needs rot -90 on the right
+# and rot 90 on the left to face the road; placed without rotation the row
+# shows nothing but blank side walls, which is what it did until now.
+# Spacing is each building's own width plus half a metre, so the row reads
+# as a street and not as towers on a lawn.
+model scenes/packed/models/b01-plaster.glb at -7.40 0 90.00 rot 90
+model scenes/packed/models/b03-brick.glb at -7.40 0 96.30 rot 90
+model scenes/packed/models/b05-stone.glb at -7.45 0 103.00 rot 90
+model scenes/packed/models/b10-plaster.glb at -7.35 0 109.50 rot 90
+model scenes/packed/models/b02-stone.glb at 7.40 0 90.00 rot -90
+model scenes/packed/models/b04-plaster.glb at 7.35 0 100.80 rot -90
+model scenes/packed/models/b09-brick.glb at 7.45 0 112.00 rot -90
+model scenes/packed/models/b11-stone.glb at 7.40 0 118.20 rot -90
 
 camera.position 3.0 1.68 96
 camera.target 2.2 1.25 118
