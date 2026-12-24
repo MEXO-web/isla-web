@@ -61,11 +61,12 @@ camera.position 3.0 1.68 96
 camera.target 2.2 1.25 118
 camera.fov 56
 
-# The sun stands about 38 degrees up and 45 degrees off the right of frame,
-# which puts it square enough on the left row to light the upper frontage
-# while the right row still shadows its ground floor - the shadow band on the
-# road stays long, and the bounce term is what keeps the shaded part readable.
-light.direction -0.60 -0.62 -0.50
+# The sun stays where it was: low and off the left, so the right row is lit
+# and the pavement the camera stands on stays warm. Moving it off the right
+# lights the left frontage and shadows the whole foreground, which is the
+# wrong trade for this frame - the ground bounce is what keeps the shaded
+# row readable instead.
+light.direction 0.42 -0.52 -0.74
 light.color 1.0 0.94 0.85
 light.intensity 3.4
 sky.zenith 0.07 0.18 0.45
