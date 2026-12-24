@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T21:29:00Z",
+  "updatedAt": "2026-12-24T08:03:54Z",
   "entries": [
     {
       "id": "traffic-car-a",
@@ -24,6 +24,25 @@
       ],
       "triangles": 116,
       "vertices": 464
+    },
+    {
+      "id": "poly-rolls-royce",
+      "label": "Rolls Royce",
+      "kind": "vehicle",
+      "url": "https://raw.githubusercontent.com/MEXO-web/nawah-assets/b386a5741c8bc1401ea3a7dd221742fa2862a942/cars/1d9ec236-045a-44e6-8805-048378d618d8.glb",
+      "bytes": 434060,
+      "sha256": "6b68b7bafd443b87f7e96301da59528778bfd5ec4bd2c1c58c417b22f91fcc56",
+      "licence": {
+        "name": "CC BY 3.0",
+        "version": "3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0/",
+        "author": "David Sirera",
+        "sourceUrl": "https://poly.pizza/m/3DtJTlxgO_U",
+        "requiresAttribution": true
+      },
+      "credit": "David Sirera - CC BY 3.0",
+      "triangles": 8540,
+      "vertices": 15242
     }
   ]
 }

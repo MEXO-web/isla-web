@@ -1686,6 +1686,11 @@ export class EditorApp {
     const current = this.currentScenePath();
     return [
       { name: 'street kit', path: 'scenes/street-kit.nawah', current: current === 'scenes/street-kit.nawah' },
+      // The street with people on it: six walking, two standing, two cars. It is
+      // on the site already (the publish ships it with its script and models);
+      // this is the list that makes it openable from the menu rather than only
+      // from a URL a person has to know.
+      { name: 'شارع فيه ناس', path: 'scenes/street-life.nawah', current: current === 'scenes/street-life.nawah' },
       { name: 'empty street', path: 'scenes/empty.nawah', current: current === 'scenes/empty.nawah' },
     ];
   }
