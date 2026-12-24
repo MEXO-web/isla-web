@@ -1,2 +1,2 @@
-c7a6b52
-c7a6b52b0aa337b76a5b63d0c68d945d79db054d 2026-12-24 00:42:29 +0200 render: the joint block is backed by a buffer for every draw, not only skinned ones
+369cd5b
+369cd5bf73aa86efaff647f9da742a8c60b58572 2026-12-24 10:04:25 +0200 shell: the nothing-was-drawn banner waits for the scene to arrive
