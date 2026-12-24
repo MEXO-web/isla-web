@@ -16,6 +16,23 @@ model scenes/city/pavement-20.glb at -3.85 0 100
 model scenes/city/pavement-20.glb at -3.85 0 120
 model scenes/city/pavement-20.glb at -3.85 0 140
 
+# Behind each pavement: packed dirt, then pale sand at the outer edge. Four
+# surfaces a person can tell apart - asphalt, pavers, dirt, sand - instead of
+# one grey sheet, and the kerb on the pavement tile is what separates the road
+# from the walkway.
+model scenes/city/dirt-20.glb at 8.0 0 100
+model scenes/city/dirt-20.glb at 8.0 0 120
+model scenes/city/dirt-20.glb at 8.0 0 140
+model scenes/city/dirt-20.glb at -8.0 0 100
+model scenes/city/dirt-20.glb at -8.0 0 120
+model scenes/city/dirt-20.glb at -8.0 0 140
+model scenes/city/sand-20.glb at 15.0 0 100
+model scenes/city/sand-20.glb at 15.0 0 120
+model scenes/city/sand-20.glb at 15.0 0 140
+model scenes/city/sand-20.glb at -15.0 0 100
+model scenes/city/sand-20.glb at -15.0 0 120
+model scenes/city/sand-20.glb at -15.0 0 140
+
 # Buildings both sides, alternating so the row does not read as one long wall.
 model scenes/packed/models/b01-plaster.glb at -11 0 96
 model scenes/packed/models/b02-stone.glb at 11 0 96
