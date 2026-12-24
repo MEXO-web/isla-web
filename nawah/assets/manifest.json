@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-24T08:03:54Z",
+  "updatedAt": "2026-12-24T08:20:00Z",
   "entries": [
     {
       "id": "traffic-car-a",
@@ -29,9 +29,9 @@
       "id": "poly-rolls-royce",
       "label": "Rolls Royce",
       "kind": "vehicle",
-      "url": "https://raw.githubusercontent.com/MEXO-web/nawah-assets/b386a5741c8bc1401ea3a7dd221742fa2862a942/cars/1d9ec236-045a-44e6-8805-048378d618d8.glb",
-      "bytes": 434060,
-      "sha256": "6b68b7bafd443b87f7e96301da59528778bfd5ec4bd2c1c58c417b22f91fcc56",
+      "url": "https://github.com/MEXO-web/nawah-assets/raw/e85386c4f1b80ff2f8611de944d75ac2e531da55/cars/rolls-royce-metres.glb",
+      "bytes": 434128,
+      "sha256": "3c4626ab33d2b2d5e66f67eba8c01eb90e0e276449a837c8a1f8c43f43768602",
       "licence": {
         "name": "CC BY 3.0",
         "version": "3.0",
