@@ -41,10 +41,12 @@ local f = people.spawn(MAN, -4.6, 108.0, PAVE)
 people.tint(f, 0.58, 0.52, 0.30)
 people.do_(f, "idle", 900)
 
--- Traffic: one lane each way.
-local car = people.car("scenes/player/car-a.glb", -1.4, 92.0)
+-- Traffic: one lane each way. Quaternius' Cars pack, CC0 - the boxes are gone.
+-- SportsCar 3,075 triangles, NormalCar1 2,954, body and wheels as separate
+-- meshes with six materials each, against the 128-triangle box they replace.
+local car = people.car("scenes/player/SportsCar.glb", -1.4, 92.0)
 people.route(car, { -1.4, 92.0, -1.4, 150.0, -1.4, 92.0 }, 6.5)
-local car2 = people.car("scenes/player/car-b.glb", 1.4, 148.0)
+local car2 = people.car("scenes/player/NormalCar1.glb", 1.4, 148.0)
 people.route(car2, { 1.4, 148.0, 1.4, 86.0, 1.4, 148.0 }, 5.5)
 
 print("street: " .. people.count() .. " actors")
