@@ -1,31 +1,45 @@
 -- People and traffic on the street.
 --
--- Walkers go both ways along each pavement, so they meet in the middle; what
--- happens when they do is the engine's: it rolls for a greeting, and when it
--- lands both stop, turn to each other and talk for a few seconds before walking
--- on. Somebody who reaches a corner may stop for a cigarette instead. Nothing
--- here schedules that - the script says where people walk, and stages one
--- moment: the man on the corner who is already smoking when the scene opens.
-local walkers = {
-    { "scenes/player/person-a.glb",  3.6, 99.0,  3.6, 132.0, 1.25 },
-    { "scenes/player/person-b.glb",  4.2, 110.0, 4.2, 90.0,  1.10 },
-    { "scenes/player/person-c.glb",  3.3, 120.0, 3.3, 96.0,  1.30 },
-    { "scenes/player/person-b.glb", -3.6, 104.0, -3.6, 136.0, 1.20 },
-    { "scenes/player/person-c.glb", -4.2, 128.0, -4.2, 92.0, 1.28 },
-    { "scenes/player/person-a.glb", -3.3, 116.0, -3.3, 140.0, 1.15 },
-}
-for _, walker in ipairs(walkers) do
-    local who = people.spawn(walker[1], walker[2], walker[3])
-    people.route(who, { walker[2], walker[3], walker[4], walker[5] }, walker[6])
-end
+-- The people are Quaternius' Animated Men (CC0), converted from the pack's FBX
+-- to glTF by tools/merge-clips.py's sibling step: body and clips come out of
+-- one file, authored on one skeleton, so there is no retarget to get wrong. That
+-- is the whole reason for this pack: the Universal bodies plus the Universal
+-- Animation Library are two rigs, and merging them is a retarget problem, not a
+-- file copy.
+--
+-- people.spawn takes a height because the pavement tile's top face is at 0.14 m:
+-- a body placed at 0 stands inside the paving rather than on it.
+local MAN = "scenes/player/real/man.glb"
+local PAVE = 0.14
 
--- Two standing beside the pavement, talking.
-people.spawn("scenes/player/person-c.glb", 5.4, 103.0)
-people.spawn("scenes/player/person-a.glb", 6.1, 103.5)
+-- One crossing the near pavement briskly.
+local a = people.spawn(MAN, 4.2, 96.0, PAVE)
+people.tint(a, 0.62, 0.20, 0.18)
+people.route(a, { 4.2, 96.0, 4.2, 138.0 }, 1.45)
 
--- The man on the corner, smoking.
-local smoker = people.spawn("scenes/player/person-b.glb", 4.9, 100.5)
-people.do_(smoker, "smoke", 600)
+-- One the other way, slow.
+local b = people.spawn(MAN, -3.6, 132.0, PAVE)
+people.tint(b, 0.22, 0.26, 0.44)
+people.route(b, { -3.6, 132.0, -3.6, 94.0 }, 0.95)
+
+-- Pacing there and back.
+local c = people.spawn(MAN, 3.4, 104.0, PAVE)
+people.scale(c, 1.05)
+people.tint(c, 0.44, 0.36, 0.20)
+people.route(c, { 3.4, 104.0, 3.4, 126.0, 3.4, 104.0 }, 1.10)
+
+-- Two standing and talking.
+local d = people.spawn(MAN, 5.6, 101.0, PAVE)
+people.scale(d, 0.94)
+people.tint(d, 0.30, 0.34, 0.26)
+people.do_(d, "idle", 900)
+local e = people.spawn(MAN, 6.2, 101.6, PAVE)
+people.do_(e, "idle", 900)
+
+-- One standing still, watching the road.
+local f = people.spawn(MAN, -4.6, 108.0, PAVE)
+people.tint(f, 0.58, 0.52, 0.30)
+people.do_(f, "idle", 900)
 
 -- Traffic: one lane each way.
 local car = people.car("scenes/player/car-a.glb", -1.4, 92.0)
