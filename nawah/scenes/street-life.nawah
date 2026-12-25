@@ -42,6 +42,17 @@ model scenes/city/sand-20.glb at -15.0 0 100
 model scenes/city/sand-20.glb at -15.0 0 120
 model scenes/city/sand-20.glb at -15.0 0 140
 
+# Parked cars along the kerb: the Quaternius Cars pack, CC0. Five of the seven
+# stand at the kerb while two drive their routes in the script; a street where
+# every car is moving reads as a race track, and a street with none reads as a
+# diorama. Each is about 3,200 triangles, body and four wheels as separate
+# meshes.
+model scenes/player/Taxi.glb at 2.45 0.0 98.0 rot 0
+model scenes/player/SUV.glb at -2.45 0.0 108.0 rot 180
+model scenes/player/SportsCar2.glb at 2.45 0.0 118.0 rot 0
+model scenes/player/NormalCar2.glb at -2.45 0.0 126.0 rot 180
+model scenes/player/Cop.glb at 2.45 0.0 134.0 rot 0
+
 # Buildings both sides, frontages to the street. The kit places every
 # frontage on its own local +Z, so a building needs rot -90 on the right
 # and rot 90 on the left to face the road; placed without rotation the row
