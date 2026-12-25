@@ -1,2 +1,2 @@
-091c076
-091c076f859f879ecd398344d93fc0745d478be6 2026-12-26 01:45:55 +0200 the body reader must not gate the response: gating it deadlocked the load it was meant to watch
+5ee2540
+5ee25408219118656a0f309f9c5f76ff7b477047 2026-12-26 01:55:32 +0200 the counter names the settings it measured under, and its window starts at the first drawn frame
