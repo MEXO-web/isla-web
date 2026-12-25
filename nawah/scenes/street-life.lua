@@ -1,31 +1,46 @@
 -- People and traffic on the street.
 --
--- Walkers go both ways along each pavement, so they meet in the middle; what
--- happens when they do is the engine's: it rolls for a greeting, and when it
--- lands both stop, turn to each other and talk for a few seconds before walking
--- on. Somebody who reaches a corner may stop for a cigarette instead. Nothing
--- here schedules that - the script says where people walk, and stages one
--- moment: the man on the corner who is already smoking when the scene opens.
-local walkers = {
-    { "scenes/player/person-a.glb",  3.6, 99.0,  3.6, 132.0, 1.25 },
-    { "scenes/player/person-b.glb",  4.2, 110.0, 4.2, 90.0,  1.10 },
-    { "scenes/player/person-c.glb",  3.3, 120.0, 3.3, 96.0,  1.30 },
-    { "scenes/player/person-b.glb", -3.6, 104.0, -3.6, 136.0, 1.20 },
-    { "scenes/player/person-c.glb", -4.2, 128.0, -4.2, 92.0, 1.28 },
-    { "scenes/player/person-a.glb", -3.3, 116.0, -3.3, 140.0, 1.15 },
-}
-for _, walker in ipairs(walkers) do
-    local who = people.spawn(walker[1], walker[2], walker[3])
-    people.route(who, { walker[2], walker[3], walker[4], walker[5] }, walker[6])
-end
+-- The people are the Quaternius base characters (CC0) with the Universal
+-- Animation Library's clips merged into the body by tools/merge-clips.py. The
+-- merge composes each clip's rotations into the body's rest frame and renames
+-- the four the street uses to the words the engine looks up: walk, walk_formal,
+-- idle, talk.
+--
+-- Four behaviours, not six copies of the same walk: someone crossing the street
+-- one way, someone pacing back and forth, two standing and talking, and someone
+-- standing still watching the road. Speeds differ, and so do heights and cloth
+-- colours, because the free pack gives two bodies and variety has to come from
+-- somewhere.
+local MALE = "scenes/player/real/male.glb"
+local FEMALE = "scenes/player/real/female.glb"
 
--- Two standing beside the pavement, talking.
-people.spawn("scenes/player/person-c.glb", 5.4, 103.0)
-people.spawn("scenes/player/person-a.glb", 6.1, 103.5)
+-- One way along the near pavement, brisk.
+local a = people.spawn(FEMALE, 4.2, 96.0)
+people.route(a, { 4.2, 96.0, 4.2, 138.0 }, 1.45)
 
--- The man on the corner, smoking.
-local smoker = people.spawn("scenes/player/person-b.glb", 4.9, 100.5)
-people.do_(smoker, "smoke", 600)
+-- One way the other way, slow amble.
+local b = people.spawn(MALE, -3.6, 132.0)
+people.tint(b, 0.22, 0.26, 0.44)
+people.route(b, { -3.6, 132.0, -3.6, 94.0 }, 0.95)
+
+-- Pacing back and forth on the far pavement: there and back, then there again.
+local c = people.spawn(MALE, 3.4, 104.0)
+people.scale(c, 1.04)
+people.tint(c, 0.44, 0.36, 0.20)
+people.route(c, { 3.4, 104.0, 3.4, 126.0, 3.4, 104.0 }, 1.10)
+
+-- Two standing and talking to each other.
+local d = people.spawn(FEMALE, 5.6, 101.0)
+people.scale(d, 0.95)
+people.tint(d, 0.58, 0.20, 0.18)
+people.do_(d, "talk", 900)
+local e = people.spawn(MALE, 6.2, 101.6)
+people.do_(e, "talk", 900)
+
+-- Standing still, watching the road, hands at their sides.
+local f = people.spawn(FEMALE, -4.6, 108.0)
+people.tint(f, 0.30, 0.34, 0.26)
+people.do_(f, "idle", 900)
 
 -- Traffic: one lane each way.
 local car = people.car("scenes/player/car-a.glb", -1.4, 92.0)
