@@ -1,2 +1,2 @@
-0877513
-0877513adba370c54b4b0ebe9446a18024e5a4f2 2026-12-26 01:38:48 +0200 publish to a named path, so a review build can be measured without moving the live page
+6c1e97d
+6c1e97d249bb6568829c022feed414627c0ac5af 2026-12-26 01:39:36 +0200 the load verdict follows the response body, not just its headers; a throwing send cannot hold the count; the boot line is a life signal
