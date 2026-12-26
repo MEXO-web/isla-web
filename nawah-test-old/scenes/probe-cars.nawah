@@ -1,0 +1,13 @@
+# Two scripted cars, standing still, close up: what colour do they actually draw?
+model scenes/player/car-a.glb at -2.4 0 10
+model scenes/player/car-b.glb at 2.4 0 10
+camera.position 0.0 1.7 1.0
+camera.target 0.0 0.9 11.0
+camera.fov 55
+light.direction 0.42 -0.52 -0.74
+light.color 1.0 0.94 0.85
+light.intensity 3.4
+sky.zenith 0.07 0.18 0.45
+sky.horizon 0.56 0.62 0.70
+sky.ground 0.34 0.31 0.27
+sky.fog 0.0018
