@@ -1,2 +1,2 @@
-5ee2540
-5ee25408219118656a0f309f9c5f76ff7b477047 2026-12-26 01:55:32 +0200 the counter names the settings it measured under, and its window starts at the first drawn frame
+5e260a7
+5e260a7f9b97e180c6477b21a21270335a8de759 2026-12-26 02:01:03 +0200 the tier defaults to mid, low gets 1.5x and 512 px textures, and the badge states the context's real sample count
