@@ -1,2 +1,2 @@
-2fbc8cc
-2fbc8cc7710991f276b2e8f947ca0dc9955fd7a4 2026-12-26 13:15:14 +0200 the water edge fades over tens of pixels and the reflection is blurred, so it reads as water and not a decal
+4c2783f
+4c2783f7a8f0b67ba2a6e4cb9747ac236589a1bf 2026-12-26 13:39:00 +0200 materials carry roles decided from geometry, and the road is wet because of its role not its name
