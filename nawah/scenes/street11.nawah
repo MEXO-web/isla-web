@@ -1,14 +1,14 @@
 # The user street network as the street. "[FREE] City Road Layout Mockup"
 # by 99.Miles (Sketchfab) - CC-BY-4.0.
-# This copy, city-road-p768.glb, is his file with one node removed:
+# This copy, city-road-tex.glb, is his file with one node removed:
 # Road.002_OLD_SIDEWALK_TRIMSHEET_0. That node is a pavement sheet lying at
 # y 0.22 across the whole carriageway, over the asphalt at y 0.04, so it hid
 # his asphalt, his lane markings, his crossings and his bike lanes.
 # Nothing else changed: geometry, materials and textures are his.
 name Street Avenue
 
-model scenes/city/city-road-noplate.glb at 0 0 0
-model scenes/materials/ground-base.glb at 0 -0.05 -148
+model scenes/city/city-road-tex.glb at 0 0 0
+model scenes/materials/ground-base.glb at 0 -0.45 0
 
 # Houses 15.0 m beyond his pavement edges: his pavements end at z -164 and
 # z -126, so the frontages stand at z -179 and z -111.
@@ -63,5 +63,5 @@ light.intensity 2.8
 sky.ambient 1.0
 sky.zenith 0.07 0.18 0.45
 sky.horizon 0.66 0.62 0.54
-sky.ground 0.42 0.35 0.27
+sky.ground 0.02 0.02 0.05
 sky.fog 0.0012
