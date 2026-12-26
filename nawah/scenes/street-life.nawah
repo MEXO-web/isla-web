@@ -85,7 +85,7 @@ camera.fov 56
 light.direction 0.42 -0.52 -0.74
 light.color 1.0 0.94 0.85
 light.intensity 2.6
-sky.ambient 0.72
+sky.ambient 0.90
 sky.zenith 0.07 0.18 0.45
 # The horizon is the fog colour, and the fog has to be the colour of the sun or
 # the far end of the street reads as a grey wall. Warm, low-saturation gold.
