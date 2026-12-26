@@ -1,77 +1,46 @@
-# The user's own road model as the street, not as scenery in the distance.
-# Coordinates come from the model itself: the carriageway at z 85..95 runs
-# x -19.4..-3.5 with its surface at y 1.45, so the lanes are at -16 and -7 and
-# everything placed on it takes that height.
-name Street Avenue
+# The user street network as the street. "[FREE] City Road Layout Mockup"
+# by 99.Miles (Sketchfab) - CC-BY-4.0.
+# This copy, city-road-noplate.glb, is his file with one node removed:
+# Road.002_OLD_SIDEWALK_TRIMSHEET_0, a pavement sheet at y 0.22 over the asphalt.
+# Nothing else changed: geometry, materials and textures are his.
+# Camera sits on the flat asphalt deck the file really has: the widest
+# ground-level run measured from the mesh is x -31..30 at z -97, deck y 3.29.
+name GTA V
 
-model scenes/city/road-20.glb at -18.75 0 60
-model scenes/city/road-20.glb at -13.15 0 60
-model scenes/city/road-20.glb at -18.75 0 80
-model scenes/city/road-20.glb at -13.15 0 80
-model scenes/city/road-20.glb at -18.75 0 100
-model scenes/city/road-20.glb at -13.15 0 100
+model scenes/city/city-road-noplate.glb at 0 0 0
+model scenes/materials/ground-base.glb at -30 3.24 -215
 
-# Traffic, standing on the asphalt: one lane each way.
-model scenes/player/Aventador-lite.glb at  -16.5 1.506 84 rot 0
-model scenes/player/PorscheTurbo-lite.glb at -6.5 0 90 rot 180
-model scenes/player/PorscheCarrera-lite.glb at -16.5 0 98 rot 0
-model scenes/player/Nissan240Z-lite.glb at -6.5 0 106 rot 180
-model scenes/player/CopCruiser.glb at -16.5 0 114 rot 0
-model scenes/player/F150Raptor-lite.glb at -6.5 0 122 rot 180
+model scenes/packed/models/b05-stone.glb at -30.50 3.39 -117 rot 0 scale 1.00
+model scenes/packed/models/b00-brick.glb at -20.80 3.39 -117 rot 0 scale 1.00
+model scenes/packed/models/b03-brick.glb at -11.40 3.39 -117 rot 0 scale 1.00
+model scenes/packed/models/b02-stone.glb at -1.55 3.39 -117 rot 0 scale 1.00
+model scenes/packed/models/b07-plaster.glb at 9.35 3.39 -117 rot 0 scale 1.00
+model scenes/packed/models/b09-brick.glb at 18.30 3.39 -117 rot 0 scale 1.00
+model scenes/packed/models/b04-plaster.glb at 28.60 3.39 -117 rot 0 scale 1.00
 
-# Houses on both sides, real sizes, uneven in z and in height.
+model scenes/packed/models/b05-stone.glb at -30.50 3.39 -77 rot 180 scale 1.00
+model scenes/packed/models/b00-brick.glb at -20.80 3.39 -77 rot 180 scale 1.00
+model scenes/packed/models/b03-brick.glb at -11.40 3.39 -77 rot 180 scale 1.00
+model scenes/packed/models/b02-stone.glb at -1.55 3.39 -77 rot 180 scale 1.00
+model scenes/packed/models/b07-plaster.glb at 9.35 3.39 -77 rot 180 scale 1.00
+model scenes/packed/models/b09-brick.glb at 18.30 3.39 -77 rot 180 scale 1.00
+model scenes/packed/models/b04-plaster.glb at 28.60 3.39 -77 rot 180 scale 1.00
 
-# Grass between the pavement and the houses: the Poly Haven grass_ground
-# material (CC0) on a 90 m strip each side, repeating at its own 2.51 m tile.
-model scenes/materials/ground-base.glb at 0 -0.02 0
-model scenes/materials/grass-left.glb at 0 -0.02 84
-model scenes/materials/grass-right.glb at 0 -0.02 84
-model scenes/materials/kerb-left.glb at 0 -0.02 84
-model scenes/materials/kerb-right.glb at 0 -0.02 84
-model scenes/materials/ground-left.glb at 0 -0.02 84
-model scenes/materials/ground-right.glb at 0 -0.02 84
+model scenes/player/Aventador-lite.glb at 0 3.39 -97 rot 90
+model scenes/player/PorscheTurbo-lite.glb at 14 3.39 -100 rot 90
+model scenes/player/Nissan240Z-lite.glb at 26 3.39 -97 rot 90
+model scenes/player/person-a.glb at 6 3.49 -103 rot 90
+model scenes/player/person-b.glb at 18 3.49 -91 rot 90
+model scenes/player/person-c.glb at -12 3.49 -103 rot 90
 
-model scenes/player/real/man.glb at -11.5 0 69.5 scale 0.36 name player-body mode ghost
-model scenes/street/junction-4way.glb at -11.00 0 110 rot 0
-model scenes/street/contact-shadow.glb at -16.5 0 84
-model scenes/street/contact-shadow.glb at -6.5 0 90
-model scenes/street/contact-shadow.glb at -16.5 0 98
-model scenes/street/contact-shadow.glb at -6.5 0 106
-model scenes/street/contact-shadow.glb at -16.5 0 114
-model scenes/street/contact-shadow.glb at -6.5 0 122
-
-script scenes/street-life.lua
-
-camera.position -11.5 1.68 66
-camera.target -11.5 1.25 112
-camera.fov 58
-
-light.direction -0.4390 -0.6428 -0.6270
+camera.position -28 4.99 -97
+camera.target 30 4.85 -97
+camera.fov 62
+light.direction -0.42 -0.72 -0.55
 light.color 1.0 0.94 0.85
-light.intensity 2.4
+light.intensity 2.8
 sky.ambient 1.0
 sky.zenith 0.07 0.18 0.45
 sky.horizon 0.66 0.62 0.54
 sky.ground 0.42 0.35 0.27
-sky.fog 0.0022
-material.wet asphalt_bare,road_generic,road_new,road_wear_transparent,road_worned
-material.coat body_2black,body_black,body_metal,car_paint,fairheaven_lt80_bodymat,license,numberplates_misk_u,paint,plate,vehicle_generic_smallspecmap__paint_1_.005
-material.wetness 0.85
-
-# shops: walk the road edge to its measured end
-
-# shops: walk the road edge to where the carriageway actually ends (z 102)
-model scenes/shop/shop-a.glb at -24.91 0 56.00 rot 90 scale 0.98
-model scenes/shop/shop-b.glb at -5.75 0 56.00 rot -90 scale 0.92
-model scenes/shop/shop-c.glb at -23.32 0 62.12 rot 90 scale 0.94
-model scenes/shop/shop-d.glb at -10.34 0 62.12 rot -90 scale 0.93
-model scenes/shop/shop-a.glb at -28.65 0 69.77 rot 90 scale 0.98
-model scenes/shop/shop-b.glb at -9.22 0 69.77 rot -90 scale 0.93
-model scenes/shop/shop-c.glb at -24.33 0 77.72 rot 90 scale 0.91
-model scenes/shop/shop-d.glb at -3.73 0 77.72 rot -90 scale 0.91
-model scenes/shop/shop-a.glb at -27.29 0 85.35 rot 90 scale 0.98
-model scenes/shop/shop-b.glb at -6.22 0 85.35 rot -90 scale 0.86
-model scenes/shop/shop-c.glb at -26.46 0 91.47 rot 90 scale 0.94
-model scenes/shop/shop-d.glb at -4.70 0 91.47 rot -90 scale 0.94
-model scenes/shop/shop-a.glb at -19.32 0 98.07 rot 90 scale 0.90
-model scenes/shop/shop-b.glb at -0.90 0 98.07 rot -90 scale 1.03
+sky.fog 0.0012
