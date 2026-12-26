@@ -1,0 +1,46 @@
+# The user street network as the street. "[FREE] City Road Layout Mockup"
+# by 99.Miles (Sketchfab) - CC-BY-4.0.
+# This copy, city-road-noplate.glb, is his file with one node removed:
+# Road.002_OLD_SIDEWALK_TRIMSHEET_0, a pavement sheet at y 0.22 over the asphalt.
+# Nothing else changed: geometry, materials and textures are his.
+# Camera sits on the flat asphalt deck the file really has: the widest
+# ground-level run measured from the mesh is x -31..30 at z -97, deck y 3.29.
+name GTA V
+
+model scenes/city/city-road-noplate.glb at 0 0 0
+model scenes/materials/ground-base.glb at -30 3.24 -215
+
+model scenes/packed/models/b05-stone.glb at -30.50 3.39 -117 rot 180 scale 1.00
+model scenes/packed/models/b00-brick.glb at -20.80 3.39 -117 rot 180 scale 1.00
+model scenes/packed/models/b03-brick.glb at -11.40 3.39 -117 rot 180 scale 1.00
+model scenes/packed/models/b02-stone.glb at -1.55 3.39 -117 rot 180 scale 1.00
+model scenes/packed/models/b07-plaster.glb at 9.35 3.39 -117 rot 180 scale 1.00
+model scenes/packed/models/b09-brick.glb at 18.30 3.39 -117 rot 180 scale 1.00
+model scenes/packed/models/b04-plaster.glb at 28.60 3.39 -117 rot 180 scale 1.00
+
+model scenes/packed/models/b05-stone.glb at -30.50 3.39 -77 rot 0 scale 1.00
+model scenes/packed/models/b00-brick.glb at -20.80 3.39 -77 rot 0 scale 1.00
+model scenes/packed/models/b03-brick.glb at -11.40 3.39 -77 rot 0 scale 1.00
+model scenes/packed/models/b02-stone.glb at -1.55 3.39 -77 rot 0 scale 1.00
+model scenes/packed/models/b07-plaster.glb at 9.35 3.39 -77 rot 0 scale 1.00
+model scenes/packed/models/b09-brick.glb at 18.30 3.39 -77 rot 0 scale 1.00
+model scenes/packed/models/b04-plaster.glb at 28.60 3.39 -77 rot 0 scale 1.00
+
+model scenes/player/Aventador-lite.glb at 0 3.39 -97 rot 90
+model scenes/player/PorscheTurbo-lite.glb at 14 3.39 -100 rot 90
+model scenes/player/Nissan240Z-lite.glb at 26 3.39 -97 rot 90
+model scenes/player/person-a.glb at 6 3.49 -103 rot 90
+model scenes/player/person-b.glb at 18 3.49 -91 rot 90
+model scenes/player/person-c.glb at -12 3.49 -103 rot 90
+
+camera.position -28 4.99 -97
+camera.target 30 4.85 -97
+camera.fov 62
+light.direction -0.42 -0.72 -0.55
+light.color 1.0 0.94 0.85
+light.intensity 2.8
+sky.ambient 1.0
+sky.zenith 0.07 0.18 0.45
+sky.horizon 0.66 0.62 0.54
+sky.ground 0.42 0.35 0.27
+sky.fog 0.0012
