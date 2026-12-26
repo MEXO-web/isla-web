@@ -1,0 +1,92 @@
+# The user street network as the street: one model, his geometry and his
+# textures, nothing of ours. "[FREE] City Road Layout Mockup" by 99.Miles
+# (Sketchfab) - CC-BY-4.0.
+name Street Avenue
+
+model scenes/city/city-road.glb at 0 0 0
+
+# Ground under everything: the road model is roads and pavements only, so the
+# houses would stand on nothing without this.
+model scenes/packed/models/ground.glb at 0 0.30 0
+
+# Houses: 15.0 m back from the pavement edge on both sides.
+# The pavement edges of this model are z +20 (north) and z -13 (south),
+# so the frontages stand at z +35 and z -28. Uneven spacing (2-7 m gaps),
+# uneven scale (0.92-1.12), house types mixed: that is the randomness.
+
+model scenes/packed/models/b02-stone.glb at -150.00 0.35 35 rot 180 scale 1.05
+model scenes/packed/models/b12-corner-brick.glb at -132.93 0.35 35 rot 180 scale 0.94
+model scenes/packed/models/b08-stone.glb at -122.37 0.35 35 rot 180 scale 1.11
+model scenes/packed/models/b03-brick.glb at -106.86 0.35 35 rot 180 scale 0.94
+model scenes/packed/models/b09-brick.glb at -94.44 0.35 35 rot 180 scale 1.10
+model scenes/packed/models/b00-brick.glb at -81.48 0.35 35 rot 180 scale 1.04
+model scenes/packed/models/b06-brick.glb at -62.37 0.35 35 rot 180 scale 1.11
+model scenes/packed/models/b12-corner-brick.glb at -47.14 0.35 35 rot 180 scale 1.11
+model scenes/packed/models/b01-plaster.glb at -33.99 0.35 35 rot 180 scale 1.10
+model scenes/packed/models/b02-stone.glb at -23.19 0.35 35 rot 180 scale 1.03
+model scenes/packed/models/b08-stone.glb at -7.95 0.35 35 rot 180 scale 1.11
+model scenes/packed/models/b09-brick.glb at 9.63 0.35 35 rot 180 scale 0.94
+model scenes/packed/models/b12-corner-brick.glb at 18.43 0.35 35 rot 180 scale 1.06
+model scenes/packed/models/b00-brick.glb at 29.45 0.35 35 rot 180 scale 1.11
+model scenes/packed/models/b12-corner-brick.glb at 46.14 0.35 35 rot 180 scale 1.06
+model scenes/packed/models/b02-stone.glb at 60.89 0.35 35 rot 180 scale 0.97
+model scenes/packed/models/b00-brick.glb at 76.48 0.35 35 rot 180 scale 1.08
+model scenes/packed/models/b10-plaster.glb at 91.97 0.35 35 rot 180 scale 1.04
+model scenes/packed/models/b09-brick.glb at 101.06 0.35 35 rot 180 scale 1.11
+model scenes/packed/models/b07-plaster.glb at 112.71 0.35 35 rot 180 scale 0.93
+model scenes/packed/models/b11-stone.glb at 126.16 0.35 35 rot 180 scale 1.02
+model scenes/packed/models/b08-stone.glb at 139.62 0.35 35 rot 180 scale 0.98
+model scenes/packed/models/b08-stone.glb at 153.89 0.35 35 rot 180 scale 1.09
+model scenes/packed/models/b11-stone.glb at 167.79 0.35 35 rot 180 scale 0.98
+
+model scenes/packed/models/b04-plaster.glb at -150.00 0.35 -28 rot 0 scale 0.94
+model scenes/packed/models/b11-stone.glb at -135.87 0.35 -28 rot 0 scale 1.04
+model scenes/packed/models/b00-brick.glb at -123.36 0.35 -28 rot 0 scale 1.11
+model scenes/packed/models/b09-brick.glb at -108.97 0.35 -28 rot 0 scale 1.12
+model scenes/packed/models/b10-plaster.glb at -97.32 0.35 -28 rot 0 scale 1.12
+model scenes/packed/models/b02-stone.glb at -88.80 0.35 -28 rot 0 scale 1.01
+model scenes/packed/models/b07-plaster.glb at -73.33 0.35 -28 rot 0 scale 0.96
+model scenes/packed/models/b01-plaster.glb at -62.61 0.35 -28 rot 0 scale 1.11
+model scenes/packed/models/b03-brick.glb at -54.04 0.35 -28 rot 0 scale 0.97
+model scenes/packed/models/b09-brick.glb at -44.64 0.35 -28 rot 0 scale 1.00
+model scenes/packed/models/b06-brick.glb at -35.58 0.35 -28 rot 0 scale 0.96
+model scenes/packed/models/b05-stone.glb at -24.09 0.35 -28 rot 0 scale 1.01
+model scenes/packed/models/b00-brick.glb at -12.47 0.35 -28 rot 0 scale 1.03
+model scenes/packed/models/b08-stone.glb at 1.00 0.35 -28 rot 0 scale 1.01
+model scenes/packed/models/b05-stone.glb at 13.89 0.35 -28 rot 0 scale 1.00
+model scenes/packed/models/b00-brick.glb at 25.71 0.35 -28 rot 0 scale 0.99
+model scenes/packed/models/b01-plaster.glb at 37.38 0.35 -28 rot 0 scale 1.03
+model scenes/packed/models/b07-plaster.glb at 49.04 0.35 -28 rot 0 scale 1.02
+model scenes/packed/models/b04-plaster.glb at 61.12 0.35 -28 rot 0 scale 0.95
+model scenes/packed/models/b00-brick.glb at 76.28 0.35 -28 rot 0 scale 1.03
+model scenes/packed/models/b10-plaster.glb at 88.26 0.35 -28 rot 0 scale 1.06
+model scenes/packed/models/b09-brick.glb at 99.80 0.35 -28 rot 0 scale 0.98
+model scenes/packed/models/b12-corner-brick.glb at 113.05 0.35 -28 rot 0 scale 1.11
+model scenes/packed/models/b01-plaster.glb at 128.34 0.35 -28 rot 0 scale 0.94
+model scenes/packed/models/b03-brick.glb at 137.20 0.35 -28 rot 0 scale 1.00
+model scenes/packed/models/b05-stone.glb at 150.07 0.35 -28 rot 0 scale 0.98
+model scenes/packed/models/b00-brick.glb at 162.13 0.35 -28 rot 0 scale 1.00
+
+# Traffic: on the carriageway, one lane each way, standing on the road
+# surface at y 0.35 - not on the grass, not floating.
+model scenes/player/Aventador-lite.glb at -30 0.35 8 rot 90
+model scenes/player/PorscheTurbo-lite.glb at 10 0.35 0 rot -90
+model scenes/player/Nissan240Z-lite.glb at 60 0.35 8 rot 90
+
+# People on the pavement, walking along it.
+model scenes/player/person-a.glb at -20 0.45 16 rot 90
+model scenes/player/person-b.glb at -8 0.45 16 rot 90
+model scenes/player/person-c.glb at 30 0.45 -9 rot -90
+
+camera.position -95 16 72
+camera.target 45 0 -6
+camera.fov 52
+
+light.direction -0.42 -0.72 -0.55
+light.color 1.0 0.94 0.85
+light.intensity 2.8
+sky.ambient 1.0
+sky.zenith 0.07 0.18 0.45
+sky.horizon 0.66 0.62 0.54
+sky.ground 0.42 0.35 0.27
+sky.fog 0.0012
