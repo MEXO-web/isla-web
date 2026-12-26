@@ -48,10 +48,12 @@ model scenes/city/sand-20.glb at -15.0 0 140
 # diorama. Each is about 3,200 triangles, body and four wheels as separate
 # meshes.
 model scenes/player/Aventador.glb at 2.45 0.0 98.0 rot 0
-model scenes/player/SUV.glb at -2.45 0.0 108.0 rot 180
-model scenes/player/SportsCar2.glb at 2.45 0.0 118.0 rot 0
-model scenes/player/NormalCar2.glb at -2.45 0.0 126.0 rot 180
-model scenes/player/Cop.glb at 2.45 0.0 134.0 rot 0
+model scenes/player/PorscheTurbo.glb at -2.45 0.0 104.0 rot 180
+model scenes/player/PorscheCarrera.glb at 2.45 0.0 110.0 rot 0
+model scenes/player/Nissan240Z.glb at -2.45 0.0 116.0 rot 180
+model scenes/player/CopCruiser.glb at 2.45 0.0 122.0 rot 0
+model scenes/player/Datsun240K-lite.glb at -2.45 0.0 128.0 rot 180
+model scenes/player/F150Raptor.glb at 2.45 0.0 134.0 rot 0
 
 # Buildings both sides, frontages to the street. The kit places every
 # frontage on its own local +Z, so a building needs rot -90 on the right
