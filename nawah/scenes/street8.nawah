@@ -1,0 +1,128 @@
+# The user street network as the street. "[FREE] City Road Layout Mockup"
+# by 99.Miles (Sketchfab) - CC-BY-4.0.
+# Measured: the carriageway at this stretch is z -159..-132, and its own
+# OLD_SIDEWALK_TRIMSHEET node lies at y 0.22 on top of the asphalt (y 0.04),
+# which is why the road read as one pale plate. So the asphalt strip sits at
+# y 0.26 - above that sheet - 11.2 m wide, kerbs on both edges, and the pale
+# model surface beyond the kerbs becomes the pavement.
+name Street Avenue
+
+model scenes/city/city-road.glb at 0 0 0
+model scenes/materials/ground-base.glb at 0 -0.45 0
+
+# Asphalt: two 5.6 m lanes, 20 m tiles, x -50..150.
+model scenes/city/road-20.glb at -50 0.26 -151.6
+model scenes/city/road-20.glb at -50 0.26 -146.0
+model scenes/city/road-20.glb at -30 0.26 -151.6
+model scenes/city/road-20.glb at -30 0.26 -146.0
+model scenes/city/road-20.glb at -10 0.26 -151.6
+model scenes/city/road-20.glb at -10 0.26 -146.0
+model scenes/city/road-20.glb at 10 0.26 -151.6
+model scenes/city/road-20.glb at 10 0.26 -146.0
+model scenes/city/road-20.glb at 30 0.26 -151.6
+model scenes/city/road-20.glb at 30 0.26 -146.0
+model scenes/city/road-20.glb at 50 0.26 -151.6
+model scenes/city/road-20.glb at 50 0.26 -146.0
+model scenes/city/road-20.glb at 70 0.26 -151.6
+model scenes/city/road-20.glb at 70 0.26 -146.0
+model scenes/city/road-20.glb at 90 0.26 -151.6
+model scenes/city/road-20.glb at 90 0.26 -146.0
+model scenes/city/road-20.glb at 110 0.26 -151.6
+model scenes/city/road-20.glb at 110 0.26 -146.0
+model scenes/city/road-20.glb at 130 0.26 -151.6
+model scenes/city/road-20.glb at 130 0.26 -146.0
+model scenes/city/road-20.glb at 150 0.26 -151.6
+model scenes/city/road-20.glb at 150 0.26 -146.0
+
+# Centre line on the asphalt.
+model scenes/street/markings-centre-20.glb at -50 0.28 -148.8
+model scenes/street/markings-centre-20.glb at -30 0.28 -148.8
+model scenes/street/markings-centre-20.glb at -10 0.28 -148.8
+model scenes/street/markings-centre-20.glb at 10 0.28 -148.8
+model scenes/street/markings-centre-20.glb at 30 0.28 -148.8
+model scenes/street/markings-centre-20.glb at 50 0.28 -148.8
+model scenes/street/markings-centre-20.glb at 70 0.28 -148.8
+model scenes/street/markings-centre-20.glb at 90 0.28 -148.8
+model scenes/street/markings-centre-20.glb at 110 0.28 -148.8
+model scenes/street/markings-centre-20.glb at 130 0.28 -148.8
+model scenes/street/markings-centre-20.glb at 150 0.28 -148.8
+
+# Kerbs on both edges of the carriageway.
+model scenes/packed/models/kerb-pavement-20.glb at -50 0.26 -154.4
+model scenes/packed/models/kerb-pavement-20.glb at -50 0.26 -143.2
+model scenes/packed/models/kerb-pavement-20.glb at -30 0.26 -154.4
+model scenes/packed/models/kerb-pavement-20.glb at -30 0.26 -143.2
+model scenes/packed/models/kerb-pavement-20.glb at -10 0.26 -154.4
+model scenes/packed/models/kerb-pavement-20.glb at -10 0.26 -143.2
+model scenes/packed/models/kerb-pavement-20.glb at 10 0.26 -154.4
+model scenes/packed/models/kerb-pavement-20.glb at 10 0.26 -143.2
+model scenes/packed/models/kerb-pavement-20.glb at 30 0.26 -154.4
+model scenes/packed/models/kerb-pavement-20.glb at 30 0.26 -143.2
+model scenes/packed/models/kerb-pavement-20.glb at 50 0.26 -154.4
+model scenes/packed/models/kerb-pavement-20.glb at 50 0.26 -143.2
+model scenes/packed/models/kerb-pavement-20.glb at 70 0.26 -154.4
+model scenes/packed/models/kerb-pavement-20.glb at 70 0.26 -143.2
+model scenes/packed/models/kerb-pavement-20.glb at 90 0.26 -154.4
+model scenes/packed/models/kerb-pavement-20.glb at 90 0.26 -143.2
+model scenes/packed/models/kerb-pavement-20.glb at 110 0.26 -154.4
+model scenes/packed/models/kerb-pavement-20.glb at 110 0.26 -143.2
+model scenes/packed/models/kerb-pavement-20.glb at 130 0.26 -154.4
+model scenes/packed/models/kerb-pavement-20.glb at 130 0.26 -143.2
+model scenes/packed/models/kerb-pavement-20.glb at 150 0.26 -154.4
+model scenes/packed/models/kerb-pavement-20.glb at 150 0.26 -143.2
+
+# Houses: 15.0 m beyond the kerb line, so frontages at z -169.6 and z -128.2.
+
+model scenes/packed/models/b07-plaster.glb at -45.00 0.35 -169.6 rot 180 scale 1.03
+model scenes/packed/models/b01-plaster.glb at -29.61 0.35 -169.6 rot 180 scale 1.03
+model scenes/packed/models/b11-stone.glb at -17.74 0.35 -169.6 rot 180 scale 1.09
+model scenes/packed/models/b07-plaster.glb at -7.21 0.35 -169.6 rot 180 scale 1.11
+model scenes/packed/models/b11-stone.glb at 6.46 0.35 -169.6 rot 180 scale 0.97
+model scenes/packed/models/b07-plaster.glb at 19.48 0.35 -169.6 rot 180 scale 0.95
+model scenes/packed/models/b09-brick.glb at 34.83 0.35 -169.6 rot 180 scale 1.13
+model scenes/packed/models/b02-stone.glb at 48.49 0.35 -169.6 rot 180 scale 1.01
+model scenes/packed/models/b07-plaster.glb at 64.28 0.35 -169.6 rot 180 scale 1.06
+model scenes/packed/models/b01-plaster.glb at 78.41 0.35 -169.6 rot 180 scale 0.99
+model scenes/packed/models/b09-brick.glb at 90.43 0.35 -169.6 rot 180 scale 0.98
+model scenes/packed/models/b00-brick.glb at 99.31 0.35 -169.6 rot 180 scale 1.12
+model scenes/packed/models/b01-plaster.glb at 116.60 0.35 -169.6 rot 180 scale 0.97
+model scenes/packed/models/b06-brick.glb at 124.79 0.35 -169.6 rot 180 scale 1.05
+model scenes/packed/models/b01-plaster.glb at 138.55 0.35 -169.6 rot 180 scale 0.96
+
+model scenes/packed/models/b01-plaster.glb at -45.00 0.35 -128.2 rot 0 scale 0.96
+model scenes/packed/models/b07-plaster.glb at -36.09 0.35 -128.2 rot 0 scale 1.01
+model scenes/packed/models/b06-brick.glb at -20.45 0.35 -128.2 rot 0 scale 1.12
+model scenes/packed/models/b02-stone.glb at -2.89 0.35 -128.2 rot 0 scale 0.96
+model scenes/packed/models/b00-brick.glb at 10.88 0.35 -128.2 rot 0 scale 0.97
+model scenes/packed/models/b04-plaster.glb at 22.77 0.35 -128.2 rot 0 scale 0.97
+model scenes/packed/models/b04-plaster.glb at 40.65 0.35 -128.2 rot 0 scale 1.05
+model scenes/packed/models/b04-plaster.glb at 58.06 0.35 -128.2 rot 0 scale 0.95
+model scenes/packed/models/b02-stone.glb at 71.38 0.35 -128.2 rot 0 scale 0.98
+model scenes/packed/models/b05-stone.glb at 87.30 0.35 -128.2 rot 0 scale 1.13
+model scenes/packed/models/b01-plaster.glb at 99.31 0.35 -128.2 rot 0 scale 1.07
+model scenes/packed/models/b01-plaster.glb at 112.64 0.35 -128.2 rot 0 scale 1.12
+model scenes/packed/models/b06-brick.glb at 126.55 0.35 -128.2 rot 0 scale 1.14
+model scenes/packed/models/b07-plaster.glb at 141.27 0.35 -128.2 rot 0 scale 0.98
+
+# Traffic in the two lanes.
+model scenes/player/Aventador-lite.glb at 20 0.30 -151.6 rot 90
+model scenes/player/PorscheTurbo-lite.glb at 70 0.30 -146.0 rot -90
+model scenes/player/Nissan240Z-lite.glb at -10 0.30 -151.6 rot 90
+
+# People on the pavement, outside the kerb.
+model scenes/player/person-a.glb at 30 0.40 -140 rot 90
+model scenes/player/person-b.glb at 45 0.40 -140 rot 90
+model scenes/player/person-c.glb at 60 0.40 -157 rot -90
+
+camera.position 49 2.00 -148.8
+camera.target 150 1.60 -148.8
+camera.fov 62
+
+light.direction -0.42 -0.72 -0.55
+light.color 1.0 0.94 0.85
+light.intensity 2.8
+sky.ambient 1.0
+sky.zenith 0.07 0.18 0.45
+sky.horizon 0.66 0.62 0.54
+sky.ground 0.42 0.35 0.27
+sky.fog 0.0012
