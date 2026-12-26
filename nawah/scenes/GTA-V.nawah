@@ -7,7 +7,7 @@
 # ground-level run measured from the mesh is x -31..30 at z -97, deck y 3.29.
 name GTA V
 
-model scenes/city/city-road-noplate.glb at 0 0 0
+model scenes/city/city-road-nograss.glb at 0 0 0
 model scenes/materials/ground-base.glb at -30 3.24 -215
 
 model scenes/packed/models/b05-stone.glb at -30.50 3.39 -117 rot 0 scale 1.00
