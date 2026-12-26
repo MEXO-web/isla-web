@@ -1,2 +1,2 @@
-5f213d5
-5f213d5fe5ecd1cac9ea5987dd3e923fda4ca3ee 2026-12-26 09:04:36 +0200 exposure 0.55: the first cut toward the reference's 89-101
+c7793a6
+c7793a667d91b4b65526271a848fdf406f60486b 2026-12-26 09:08:51 +0200 the cache id setter is C linkage: inside the namespace the page could not find it
