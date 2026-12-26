@@ -1,0 +1,67 @@
+# The user street network as the street. "[FREE] City Road Layout Mockup"
+# by 99.Miles (Sketchfab) - CC-BY-4.0.
+# This copy, city-road-clean.glb, is his file with one node removed:
+# Road.002_OLD_SIDEWALK_TRIMSHEET_0. That node is a pavement sheet lying at
+# y 0.22 across the whole carriageway, over the asphalt at y 0.04, so it hid
+# his asphalt, his lane markings, his crossings and his bike lanes.
+# Nothing else changed: geometry, materials and textures are his.
+name Street Avenue
+
+model scenes/city/city-road-clean.glb at 0 0 0
+model scenes/materials/ground-base.glb at 0 -0.45 0
+
+# Houses 15.0 m beyond his pavement edges: his pavements end at z -164 and
+# z -126, so the frontages stand at z -179 and z -111.
+
+model scenes/packed/models/b11-stone.glb at -45.00 0.30 -179 rot 180 scale 1.08
+model scenes/packed/models/b05-stone.glb at -34.19 0.30 -179 rot 180 scale 1.04
+model scenes/packed/models/b06-brick.glb at -19.72 0.30 -179 rot 180 scale 1.02
+model scenes/packed/models/b06-brick.glb at -6.22 0.30 -179 rot 180 scale 1.05
+model scenes/packed/models/b00-brick.glb at 7.20 0.30 -179 rot 180 scale 0.97
+model scenes/packed/models/b08-stone.glb at 19.62 0.30 -179 rot 180 scale 1.03
+model scenes/packed/models/b09-brick.glb at 33.62 0.30 -179 rot 180 scale 1.10
+model scenes/packed/models/b04-plaster.glb at 45.21 0.30 -179 rot 180 scale 1.10
+model scenes/packed/models/b05-stone.glb at 63.53 0.30 -179 rot 180 scale 1.12
+model scenes/packed/models/b10-plaster.glb at 76.83 0.30 -179 rot 180 scale 1.15
+model scenes/packed/models/b06-brick.glb at 86.92 0.30 -179 rot 180 scale 1.11
+model scenes/packed/models/b07-plaster.glb at 102.82 0.30 -179 rot 180 scale 1.09
+model scenes/packed/models/b04-plaster.glb at 119.10 0.30 -179 rot 180 scale 1.02
+model scenes/packed/models/b10-plaster.glb at 136.08 0.30 -179 rot 180 scale 0.97
+
+model scenes/packed/models/b08-stone.glb at -45.00 0.30 -111 rot 0 scale 1.12
+model scenes/packed/models/b07-plaster.glb at -26.20 0.30 -111 rot 0 scale 1.09
+model scenes/packed/models/b08-stone.glb at -13.59 0.30 -111 rot 0 scale 1.06
+model scenes/packed/models/b05-stone.glb at 3.63 0.30 -111 rot 0 scale 1.04
+model scenes/packed/models/b01-plaster.glb at 16.95 0.30 -111 rot 0 scale 1.12
+model scenes/packed/models/b05-stone.glb at 29.20 0.30 -111 rot 0 scale 1.02
+model scenes/packed/models/b08-stone.glb at 42.76 0.30 -111 rot 0 scale 1.03
+model scenes/packed/models/b03-brick.glb at 56.02 0.30 -111 rot 0 scale 1.06
+model scenes/packed/models/b02-stone.glb at 68.11 0.30 -111 rot 0 scale 1.11
+model scenes/packed/models/b05-stone.glb at 85.76 0.30 -111 rot 0 scale 1.05
+model scenes/packed/models/b05-stone.glb at 98.84 0.30 -111 rot 0 scale 1.13
+model scenes/packed/models/b07-plaster.glb at 109.35 0.30 -111 rot 0 scale 1.14
+model scenes/packed/models/b01-plaster.glb at 121.77 0.30 -111 rot 0 scale 1.09
+model scenes/packed/models/b03-brick.glb at 134.81 0.30 -111 rot 0 scale 0.99
+
+# Traffic on his asphalt, in the two lanes.
+model scenes/player/Aventador-lite.glb at 20 0.10 -152 rot 90
+model scenes/player/PorscheTurbo-lite.glb at 70 0.10 -145 rot -90
+model scenes/player/Nissan240Z-lite.glb at -10 0.10 -152 rot 90
+
+# People on his pavement.
+model scenes/player/person-a.glb at 30 0.20 -161 rot 90
+model scenes/player/person-b.glb at 45 0.20 -161 rot 90
+model scenes/player/person-c.glb at 60 0.20 -128 rot -90
+
+camera.position 49 1.80 -148
+camera.target 150 1.55 -148
+camera.fov 62
+
+light.direction -0.42 -0.72 -0.55
+light.color 1.0 0.94 0.85
+light.intensity 2.8
+sky.ambient 1.0
+sky.zenith 0.07 0.18 0.45
+sky.horizon 0.66 0.62 0.54
+sky.ground 0.42 0.35 0.27
+sky.fog 0.0012
