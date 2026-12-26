@@ -1,2 +1,2 @@
-705f955
-705f95572f4a62de6fe35b6ae1820dec95d539f8 2026-12-26 10:02:44 +0200 a piece can hang from another: the file carries par, the load hangs the tree, and a delete takes what hangs from it
+2040519
+2040519841cf007098a5d7263fa6a9c71030debd 2026-12-26 10:10:01 +0200 the shadow pass skips what cannot reach the shadow sphere: 587 of 1497 draws a frame, and only 1.4% of its triangles
