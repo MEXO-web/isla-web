@@ -7,8 +7,8 @@
 # Nothing else changed: geometry, materials and textures are his.
 name Street Avenue
 
-model scenes/city/city-road-p768.glb at 0 0 0
-model scenes/materials/ground-base.glb at 0 -0.45 0
+model scenes/city/city-road-noplate.glb at 0 0 0
+model scenes/materials/ground-base.glb at 0 -0.05 -148
 
 # Houses 15.0 m beyond his pavement edges: his pavements end at z -164 and
 # z -126, so the frontages stand at z -179 and z -111.
