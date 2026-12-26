@@ -83,6 +83,15 @@ export class EditorApp {
     this.renamed = new Map();
     this.project = { name: '', path: '', schemaVersion: 2, pieces: [] };
     this.scene = { name: '', path: '' };
+    // A URL that names a scene names the project too: the title bar is the only
+    // place a person can see what they are looking at, and 'مشروع بدون اسم' over
+    // a street that has a name reads as somebody else's project.
+    const openingScene = new URLSearchParams(window.location.search).get('scene');
+    if (openingScene) {
+      const base = openingScene.split('/').pop().replace(/\.nawah$/, '');
+      const words = base.replace(/[-_]+/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
+      this.project = { name: words, path: openingScene, schemaVersion: 2, pieces: [] };
+    }
     this.dirty = false;
     this.paused = false;
     this.selectionIndex = -1;
@@ -1693,7 +1702,7 @@ export class EditorApp {
       { name: 'شارع فيه ناس', path: 'scenes/street-life.nawah', current: current === 'scenes/street-life.nawah' },
       // The avenue with the shop row: the scene Ahmed asked for by name, so it
       // is in the list he opens rather than a URL he has to be told.
-      { name: 'GTA V', path: 'scenes/street-avenue.nawah', current: current === 'scenes/street-avenue.nawah' },
+      { name: 'GTA V', path: 'scenes/GTA-V.nawah', current: current === 'scenes/GTA-V.nawah' },
       { name: 'empty street', path: 'scenes/empty.nawah', current: current === 'scenes/empty.nawah' },
     ];
   }
