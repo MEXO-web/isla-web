@@ -1,0 +1,18 @@
+# Survey of the user street network alone, from above, so the layout can be
+# measured before anything is placed on it.
+# Model: "[FREE] City Road Layout Mockup" by 99.Miles (Sketchfab) - CC-BY-4.0
+name Street Survey
+
+model scenes/city/city-road.glb at 0 0 0
+
+camera.position 0 260 -40
+camera.target 0 0 0
+camera.fov 60
+
+light.direction -0.40 -0.80 -0.45
+light.intensity 3.0
+sky.ambient 1.0
+sky.zenith 0.07 0.18 0.45
+sky.horizon 0.66 0.62 0.54
+sky.ground 0.42 0.35 0.27
+sky.fog 0.0008
