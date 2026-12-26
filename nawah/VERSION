@@ -1,2 +1,2 @@
-3c721b8
-3c721b8238541f668e1cdd70788058983683d067 2026-12-26 14:07:38 +0200 The ground follows the pavement's real edge, not a fixed width
+f6080b8
+f6080b85d72248bd57c2c5d4cc569136f57c4fd7 2026-12-26 14:09:02 +0200 No gaps in the ground field: 0.25 m edge cells instead of dropped cells
