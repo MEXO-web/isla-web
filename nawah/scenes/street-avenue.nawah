@@ -4,34 +4,36 @@
 # everything placed on it takes that height.
 name Street Avenue
 
-model scenes/city/city-road.glb at 0 0 0
+model scenes/city/city-road-noplate.glb at 0 0 0
 
 # Traffic, standing on the asphalt: one lane each way.
-model scenes/player/Aventador-lite.glb at -16.5 1.45 84 rot 0
-model scenes/player/PorscheTurbo-lite.glb at -6.5 1.42 90 rot 180
-model scenes/player/PorscheCarrera-lite.glb at -16.5 1.36 98 rot 0
-model scenes/player/Nissan240Z-lite.glb at -6.5 1.30 106 rot 180
-model scenes/player/CopCruiser.glb at -16.5 1.22 114 rot 0
-model scenes/player/F150Raptor-lite.glb at -6.5 1.12 122 rot 180
+model scenes/player/Aventador-lite.glb at  -16.5 1.506 84 rot 0
+model scenes/player/PorscheTurbo-lite.glb at -6.5 1.482 90 rot 180
+model scenes/player/PorscheCarrera-lite.glb at -16.5 1.418 98 rot 0
+model scenes/player/Nissan240Z-lite.glb at -6.5 1.096 106 rot 180
+model scenes/player/CopCruiser.glb at -16.5 1.096 114 rot 0
+model scenes/player/F150Raptor-lite.glb at -6.5 0.856 122 rot 180
 
 # Houses on both sides, real sizes, uneven in z and in height.
-model scenes/packed/models/b00-brick.glb at -34 1.4 78 rot 90
-model scenes/packed/models/b03-brick.glb at -34 1.4 92 rot 90
-model scenes/packed/models/b06-brick.glb at -34 1.4 107 rot 90
-model scenes/packed/models/b01-plaster.glb at -34 1.4 124 rot 90
-model scenes/packed/models/b10-plaster.glb at -34 1.4 138 rot 90
-model scenes/packed/models/b02-stone.glb at 10 1.4 80 rot -90
-model scenes/packed/models/b05-stone.glb at 10 1.4 95 rot -90
-model scenes/packed/models/b09-brick.glb at 10 1.4 110 rot -90
-model scenes/packed/models/b04-plaster.glb at 10 1.4 126 rot -90
-model scenes/packed/models/b11-stone.glb at 10 1.4 141 rot -90
 
 # Grass between the pavement and the houses: the Poly Haven grass_ground
 # material (CC0) on a 90 m strip each side, repeating at its own 2.51 m tile.
+model scenes/materials/ground-base.glb at 0 0.70 0
+model scenes/materials/grass-left.glb at 0 1.695 0
+model scenes/materials/grass-right.glb at 0 1.695 0
+model scenes/materials/kerb-left.glb at 0 1.509 0
+model scenes/materials/kerb-right.glb at 0 1.509 0
 model scenes/materials/ground-left.glb at 0 1.69 0
 model scenes/materials/ground-right.glb at 0 1.69 0
 
 model scenes/player/real/man.glb at -11.5 1.45 69.5 scale 0.36 name player-body mode ghost
+model scenes/street/junction-4way.glb at -11.00 1.29 110 rot 0
+model scenes/street/contact-shadow.glb at -16.5 1.52 84
+model scenes/street/contact-shadow.glb at -6.5 1.50 90
+model scenes/street/contact-shadow.glb at -16.5 1.44 98
+model scenes/street/contact-shadow.glb at -6.5 1.12 106
+model scenes/street/contact-shadow.glb at -16.5 1.12 114
+model scenes/street/contact-shadow.glb at -6.5 0.88 122
 
 script scenes/street-life.lua
 
@@ -39,7 +41,7 @@ camera.position -11.5 3.10 66
 camera.target -11.5 2.70 112
 camera.fov 58
 
-light.direction 0.0000 -0.9063 -0.4226
+light.direction -0.4390 -0.6428 -0.6270
 light.color 1.0 0.94 0.85
 light.intensity 2.4
 sky.ambient 1.0
@@ -50,3 +52,21 @@ sky.fog 0.0022
 material.wet asphalt_bare,road_generic,road_new,road_wear_transparent,road_worned
 material.coat body_2black,body_black,body_metal,car_paint,fairheaven_lt80_bodymat,license,numberplates_misk_u,paint,plate,vehicle_generic_smallspecmap__paint_1_.005
 material.wetness 0.85
+
+# shops: walk the road edge to its measured end
+
+# shops: walk the road edge to where the carriageway actually ends (z 102)
+model scenes/shop/shop-a.glb at -24.91 1.49 56.00 rot 90 scale 0.98
+model scenes/shop/shop-b.glb at -5.75 1.49 56.00 rot -90 scale 0.92
+model scenes/shop/shop-c.glb at -23.32 1.49 62.12 rot 90 scale 0.94
+model scenes/shop/shop-d.glb at -10.34 1.49 62.12 rot -90 scale 0.93
+model scenes/shop/shop-a.glb at -28.65 1.49 69.77 rot 90 scale 0.98
+model scenes/shop/shop-b.glb at -9.22 1.49 69.77 rot -90 scale 0.93
+model scenes/shop/shop-c.glb at -24.33 1.49 77.72 rot 90 scale 0.91
+model scenes/shop/shop-d.glb at -3.73 1.49 77.72 rot -90 scale 0.91
+model scenes/shop/shop-a.glb at -27.29 1.49 85.35 rot 90 scale 0.98
+model scenes/shop/shop-b.glb at -6.22 1.49 85.35 rot -90 scale 0.86
+model scenes/shop/shop-c.glb at -26.46 1.46 91.47 rot 90 scale 0.94
+model scenes/shop/shop-d.glb at -4.70 1.46 91.47 rot -90 scale 0.94
+model scenes/shop/shop-a.glb at -19.32 1.40 98.07 rot 90 scale 0.90
+model scenes/shop/shop-b.glb at -0.90 1.40 98.07 rot -90 scale 1.03
