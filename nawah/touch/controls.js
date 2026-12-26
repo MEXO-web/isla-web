@@ -64,59 +64,103 @@
   function pushLook(dx, dy) { call("NawahInputLook", [dx, dy]); }
 
   /* ---------- geometry ---------- */
+  /* The reference is a landscape file: 640x448, a phone held sideways. So is the layout
+   * below - every centre is the reference's own, as a fraction of the screen, and every
+   * size is the reference's diameter as a fraction of the screen's height, floored at the
+   * 44 pt touch minimum. In portrait the same layout still stands (with a "turn the phone"
+   * hint over it), because the game is played sideways. */
   function vw() { return window.innerWidth; }
   function vh() { return window.innerHeight; }
-  function dia(scale) {           // diameter for a reference scale token
-    var d = { small: 0.0531, medium: 0.075, large: 0.0906 }[scale] * vw();
+  var REF_D = { small: 34 / REF_H, medium: 48 / REF_H, large: 58 / REF_H };  // 2 x the half-widths
+  function sizeFor(scale, H, W) {
     var min = { small: 44, medium: 48, large: 56 }[scale];
-    return Math.round(Math.min(Math.max(d, min), min * 1.4));
+    return Math.round(Math.min(Math.max(REF_D[scale] * H, min), 0.16 * W));
   }
   var MARGIN = 12;
 
-  // Reference centres, clamped inside the screen and pulled together no closer than
-  // 1.05 button diameters so a thumb cannot land between two controls.
   function place() {
-    var W = vw(), H = vh(), L = dia("large"), Md = dia("medium"), S = dia("small");
-    var gapL = Math.round(L * 1.09);        // 63/58 in the reference: the steer pair's spacing
-    var gapR = Math.round(L * 1.15);        // 61/58 in the reference; widened so the two rims clear by 8px
-    var x0 = MARGIN + L / 2, x1 = W - MARGIN - L / 2;
+    var W = vw(), H = vh();
+    var L = sizeFor("large", H, W), Md = sizeFor("medium", H, W), S = sizeFor("small", H, W);
     var p = {};
-    p.steerLeft  = { x: x0,                y: H - MARGIN - L / 2, d: L };
-    p.steerRight = { x: x0 + gapL,         y: H - MARGIN - L / 2, d: L };
-    p.gas        = { x: x1,                y: H - MARGIN - L / 2, d: L };
-    p.brake      = { x: x1 - gapR,         y: H - MARGIN - L / 2, d: L };
-    // The right thumb's cluster is an arc in the reference (enter 607,246 / fire 554,310 /
-    // sprint 520,348). A 390pt-wide screen cannot hold three 48pt circles on one row, so the
-    // arc keeps its order and its side as a vertical stack, one button diameter apart.
-    var xR = W - MARGIN - Md / 2, step = Md + 8;
-    var yBrake = H - MARGIN - L / 2;
-    p.handbrake  = { x: xR, y: yBrake - Math.round(L / 2 + step - Md / 2), d: Md };
-    p.fire       = { x: xR, y: p.handbrake.y - step, d: Md };
-    p.horn       = { x: W - MARGIN - S / 2, y: p.fire.y - step, d: S };
-    p.camera     = { x: W - MARGIN - S / 2, y: p.horn.y - step, d: S };
-    // on foot: stick bottom-left, actions stacked on the right thumb
-    var stick = Math.round(Math.min(Math.max(0.34 * vw(), 116), 152));
-    p.pedMove    = { x: MARGIN + stick / 2, y: H - MARGIN - stick / 2, d: stick };
-    p.sprint     = { x: xR, y: H - MARGIN - Md / 2, d: Md };
-    p.fireFoot   = { x: xR, y: p.sprint.y - step, d: Md };
-    p.jump       = { x: xR, y: p.fireFoot.y - step, d: Md };
-    p.enterCar   = { x: xR, y: p.jump.y - step, d: Md };
+    function at(id, ref, d) {
+      var x = Math.min(Math.max(ref[0] / REF_W * W, MARGIN + d / 2), W - MARGIN - d / 2);
+      var y = Math.min(Math.max(ref[1] / REF_H * H, MARGIN + d / 2), H - MARGIN - d / 2);
+      p[id] = { x: x, y: y, d: d };
+    }
+    at("steerLeft", REF.steerLeft, L);   at("steerRight", REF.steerRight, L);
+    at("brake", REF.brake, L);           at("gas", REF.gas, L);
+    var stick = Math.round(Math.min(Math.max(0.30 * H, 112), 0.34 * W));
+    at("pedMove", REF.pedMove, stick);
+    at("sprint", REF.sprint, Md); at("enterCar", REF.enterCar, Md); at("jump", REF.jump, Md);
+
+    /* The secondary buttons sit on ONE arc, fanned off the thumb that rests between the
+     * pedals - the same fan the reference draws (enter 607,246 -> fire 554,310 -> sprint
+     * 520,348 in its 640x448 space), at equal 27-degree steps so the spacing between rims
+     * is equal too. A column of buttons read as scattered; an arc reads as a cluster. */
+    var R = Math.round(Math.min(0.34 * H, 0.30 * W));
+    function fan(cx, cy, items, startDeg, step) {
+      step = step || -27;
+      for (var i = 0; i < items.length; i++) {
+        var a = (startDeg + i * step) * Math.PI / 180;
+        p[items[i].id] = { x: cx + R * Math.cos(a), y: cy - R * Math.sin(a), d: items[i].d };
+      }
+    }
+    var thumbX = (p.gas.x + p.brake.x) / 2, thumbY = (p.gas.y + p.brake.y) / 2;
+    fan(thumbX, thumbY, [{ id: "handbrake", d: Md }, { id: "fire", d: Md },
+                         { id: "horn", d: S }, { id: "camera", d: S }], 168);
+    // on foot the same fan hangs off the sprint button
+    fan(p.sprint.x, p.sprint.y, [{ id: "fireFoot", d: Md }, { id: "jump", d: Md },
+                                 { id: "enterCar", d: Md }], 168);
+    separate(p, st.mode === "drive"
+      ? ["steerLeft", "steerRight", "gas", "brake", "handbrake", "fire", "horn", "camera"]
+      : ["pedMove", "sprint", "fireFoot", "jump", "enterCar"]);
     return p;
+  }
+  /* Two round controls never overlap and never touch: push them apart along the shortest
+   * line until every pair clears by 4 px. The reference's own rows are close (horn and
+   * camera sit 48 units apart with 34-unit circles), and a phone at 360 px tall shrinks
+   * that to less than the 44 pt floor. */
+  function separate(p, keys) {
+    var MIN = 4;
+    for (var pass = 0; pass < 60; pass++) {
+      var moved = false;
+      for (var i = 0; i < keys.length; i++) for (var j = i + 1; j < keys.length; j++) {
+        var a = p[keys[i]], b = p[keys[j]];
+        var need = (a.d + b.d) / 2 + MIN;
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var dist = Math.hypot(dx, dy) || 0.01;
+        if (dist >= need) continue;
+        var push = (need - dist) / 2 + 0.5;
+        var ux = dx / dist, uy = dy / dist;
+        if (Math.abs(dy) < 1) { ux = dx >= 0 ? 1 : -1; uy = 0; }  // a same-row pair splits sideways
+        a.x -= ux * push; a.y -= uy * push;
+        b.x += ux * push; b.y += uy * push;
+        moved = true;
+      }
+      for (var k = 0; k < keys.length; k++) {
+        var c = p[keys[k]], r = c.d / 2;
+        c.x = Math.min(Math.max(c.x, MARGIN + r), vw() - MARGIN - r);
+        c.y = Math.min(Math.max(c.y, MARGIN + r), vh() - MARGIN - r);
+      }
+      if (!moved) break;
+    }
   }
 
   /* ---------- art ---------- */
   var GLYPH = {
-    left:   '<path d="M20 8 12 16l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
-    right:  '<path d="M12 8l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
-    up:     '<path d="M8 19 16 11l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
-    down:   '<path d="M8 13l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
-    parking:'<circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M13 21V11h4a3 3 0 0 1 0 6h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
-    horn:   '<path d="M11 13H8a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h3l6 4V9l-6 4z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M22 13a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
-    camera: '<rect x="6" y="11" width="20" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M12 11l2-3h4l2 3" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><circle cx="16" cy="17.5" r="3.2" fill="none" stroke="currentColor" stroke-width="2.1"/>',
-    car:    '<path d="M7 20v-4l2.4-5.2A3 3 0 0 1 12.1 9h7.8a3 3 0 0 1 2.7 1.8L25 16v4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M7 16h18" stroke="currentColor" stroke-width="2.1"/><circle cx="11" cy="21.5" r="1.9" fill="currentColor"/><circle cx="21" cy="21.5" r="1.9" fill="currentColor"/>',
-    run:    '<path d="M13 22l3-5 2 3 4 1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="9.5" r="2.2" fill="currentColor"/><path d="M12 14l4-2 4 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
-    fire:   '<circle cx="16" cy="16" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 5v4M16 23v4M5 16h4M23 16h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
-    jump:   '<path d="M10 22l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>'
+    left:   '<path d="M20 8 12 16l8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    right:  '<path d="M12 8l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    up:     '<path d="M8 19 16 11l8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    down:   '<path d="M8 13l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    parking:'<circle cx="16" cy="17" r="8.5" fill="none" stroke="currentColor" stroke-width="3.0"/><path d="M16 8.5V4.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M16 4.5h5.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><circle cx="16" cy="17" r="2.6" fill="currentColor"/>',
+    horn:   '<path d="M11 13H8a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h3l6 4V9l-6 4z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M22 13a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>',
+    camera: '<rect x="6" y="11" width="20" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M12 11l2-3h4l2 3" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><circle cx="16" cy="17.5" r="3.2" fill="none" stroke="currentColor" stroke-width="2.8"/>',
+    car:    '<path d="M7 20v-4l2.4-5.2A3 3 0 0 1 12.1 9h7.8a3 3 0 0 1 2.7 1.8L25 16v4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M7 16h18" stroke="currentColor" stroke-width="2.8"/><circle cx="11" cy="21.5" r="1.9" fill="currentColor"/><circle cx="21" cy="21.5" r="1.9" fill="currentColor"/>',
+    run:    '<path d="M13 22l3-5 2 3 4 1" fill="none" stroke="currentColor" stroke-width="3.0" stroke-linecap="round"/><circle cx="18" cy="9.5" r="2.2" fill="currentColor"/><path d="M12 14l4-2 4 2" fill="none" stroke="currentColor" stroke-width="3.0" stroke-linecap="round"/>',
+    fire:   '<circle cx="16" cy="16" r="9.5" fill="none" stroke="currentColor" stroke-width="3.0"/><circle cx="16" cy="16" r="5" fill="none" stroke="currentColor" stroke-width="3.0"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/>',
+    move:   '<path d="M16 3l5.5 7h-11zM16 29l5.5-7h-11zM3 16l7-5.5v11zM29 16l-7-5.5v11z" fill="currentColor"/>',
+    rotate: '<rect x="9" y="4" width="14" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="3.0"/><path d="M23 12a8 8 0 1 1-3 9" fill="none" stroke="currentColor" stroke-width="3.0" stroke-linecap="round"/>',
+    jump:   '<path d="M10 22l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>'
   };
 
   var CSS = ''
@@ -126,24 +170,32 @@
   + '#nawah-touch .nt-look{position:absolute;inset:0;pointer-events:auto;touch-action:none}'
   + '#nawah-touch .nt-btn{position:absolute;display:flex;align-items:center;justify-content:center;'
   + 'border-radius:50%;pointer-events:auto;touch-action:none;color:#fff;'
-  + 'background:rgba(10,12,14,.52);border:2px solid rgba(255,255,255,.78);'
-  + 'box-shadow:0 2px 10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.25);'
-  + '-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);'
-  + 'transition:background .06s linear,transform .06s linear;will-change:transform}'
-  + '#nawah-touch .nt-btn svg{width:56%;height:56%;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}'
-  + '#nawah-touch .nt-btn.on{background:rgba(255,255,255,.72);border-color:#fff;color:#101214;transform:scale(.94)}'
+  + 'background:radial-gradient(circle at 50% 34%,rgba(255,255,255,.13),rgba(6,8,10,.60) 72%);'
+  + 'border:3.5px solid rgba(255,255,255,.92);'
+  + 'box-shadow:0 3px 12px rgba(0,0,0,.45),inset 0 0 14px rgba(0,0,0,.35);'
+  + '-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);'
+  + 'transition:background .05s linear,transform .05s linear,box-shadow .05s linear;will-change:transform}'
+  + '#nawah-touch .nt-btn svg{width:60%;height:60%;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.75))}'
+  + '#nawah-touch .nt-btn.on{background:rgba(255,255,255,.94);border-color:#fff;color:#0c0e10;'
+  + 'transform:scale(.93);box-shadow:0 0 0 6px rgba(255,255,255,.22),0 0 18px rgba(255,255,255,.35)}'
   + '#nawah-touch .nt-btn.off{display:none}'
   + '#nawah-touch .nt-stick{position:absolute;border-radius:50%;pointer-events:auto;touch-action:none;'
   + 'background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.10),rgba(12,14,16,.38) 62%);'
   + 'border:1.5px solid rgba(255,255,255,.42);box-shadow:inset 0 0 22px rgba(0,0,0,.35)}'
-  + '#nawah-touch .nt-nub{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;'
+  + '#nawah-touch .nt-nub{position:absolute;left:50%;top:50%;width:38%;height:38%;margin:-19% 0 0 -19%;'
   + 'border-radius:50%;background:rgba(255,255,255,.82);border:1.5px solid rgba(255,255,255,.9);'
   + 'box-shadow:0 2px 8px rgba(0,0,0,.4)}'
+  + '#nawah-touch .nt-stick svg{position:absolute;left:50%;top:50%;width:84%;height:84%;margin:-42% 0 0 -42%;'
+  + 'color:rgba(255,255,255,.85);pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}'
+  + '#nawah-touch .nt-rotate{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:none;'
+  + 'align-items:center;gap:8px;color:#fff;background:rgba(10,12,14,.72);border:2px solid rgba(255,255,255,.6);'
+  + 'border-radius:16px;padding:8px 12px;font-size:11px;pointer-events:none;white-space:nowrap}'
+  + '#nawah-touch .nt-rotate svg{width:22px;height:22px}'
   + '#nawah-touch .nt-mode{position:absolute;pointer-events:auto;touch-action:none;color:#fff;'
-  + 'background:rgba(10,12,14,.52);border:2px solid rgba(255,255,255,.6);border-radius:14px;'
+  + 'background:rgba(6,8,10,.66);border:2.5px solid rgba(255,255,255,.8);border-radius:14px;'
   + 'padding:7px 10px;font-size:10px;letter-spacing:.4px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}';
 
-  var root, look, btns = {}, stick, nub;
+  var root, look, btns = {}, stick, nub, rotateHint;
 
   function el(tag, cls, html) {
     var e = document.createElement(tag);
@@ -291,6 +343,7 @@
     stickC.x = p.pedMove.x; stickC.y = p.pedMove.y; stickR = p.pedMove.d / 2;
     modeChip.style.left = Math.round(MARGIN) + "px";
     modeChip.style.top = Math.round(MARGIN) + "px";
+    if (rotateHint) rotateHint.style.display = H > W ? "flex" : "none";
     paint();
   }
   function paint() {
@@ -320,13 +373,14 @@
     button("camera", "camera", "كاميرا");
     button("sprint", "run", "جري"); button("enterCar", "car", "اركب");
     button("fire", "fire", "ضرب"); button("jump", "jump", "نطة");
-    stick = el("div", "nt-stick"); nub = el("div", "nt-nub"); stick.appendChild(nub); root.appendChild(stick);
+    stick = el("div", "nt-stick", svg("move")); nub = el("div", "nt-nub"); stick.appendChild(nub); root.appendChild(stick);
+    rotateHint = el("div", "nt-rotate", svg("rotate") + "<span>لفّ التليفون بالعرض</span>"); root.appendChild(rotateHint);
     modeChip = el("div", "nt-mode", "وضع المشي");
     modeChip.addEventListener("pointerdown", function (e) {
       e.preventDefault(); e.stopPropagation();
       st.mode = st.mode === "drive" ? "foot" : "drive";
       if (st.mode === "foot") { call("NawahWalkerShow", [1]); }
-      paint();
+      layout(); paint();
     });
     root.appendChild(modeChip);
     wireStick(); wireLook();
@@ -394,9 +448,19 @@
 
   function report() {
     var rs = rects();
+    var icons = Object.keys(btns).map(function (id) {
+      var b = btns[id], sv = b.querySelector("svg");
+      var kids = sv ? sv.querySelectorAll("path,circle,rect").length : 0;
+      return { id: id, drawn: kids, ok: kids > 0, hidden: b.classList.contains("off") };
+    });
+    var shell = root ? window.getComputedStyle(root) : null;
     var area = rs.reduce(function (s, r) { return s + Math.PI * (r.w / 2) * (r.w / 2); }, 0);
     return {
       viewport: { w: vw(), h: vh(), dpr: window.devicePixelRatio },
+      display: shell ? shell.display : "absent",
+      opacity: shell ? shell.opacity : null,
+      icons: icons,
+      iconsMissing: icons.filter(function (i) { return !i.ok; }).map(function (i) { return i.id; }),
       mode: st.mode,
       controls: rs,
       count: rs.length,
