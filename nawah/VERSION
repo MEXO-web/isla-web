@@ -1,2 +1,2 @@
-7cd6cea
-7cd6cea73ad56d7519b19f3de93100e4eb648904 2026-12-26 09:59:11 +0200 every queued request names its street, a transform names its piece, a street is checked before the open one is cleared, and its numbers are checked before they are used
+705f955
+705f95572f4a62de6fe35b6ae1820dec95d539f8 2026-12-26 10:02:44 +0200 a piece can hang from another: the file carries par, the load hangs the tree, and a delete takes what hangs from it
