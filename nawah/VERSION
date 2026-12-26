@@ -1,2 +1,2 @@
-2082213
-2082213b1cc29d7c62330ae2fbd03def59c0e28d 2026-12-26 08:36:45 +0200 a copy of the lit street under its own name, so a cached scene cannot hide a lighting change
+14ae930
+14ae9300e6c5bf350479ffa06fed40ea9348587b 2026-12-26 08:47:13 +0200 every run-time file URL carries the build id: a publish is a new URL, so the cache cannot serve the previous scene
