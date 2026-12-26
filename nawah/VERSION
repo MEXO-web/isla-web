@@ -1,2 +1,2 @@
-7102c3f
-7102c3f9defd7b58c7761378769c6c5ef9fcb9ae 2026-12-26 13:12:46 +0200 the probe captures radiance, not a tone-mapped picture, so water reflects the street instead of flat grey
+2fbc8cc
+2fbc8cc7710991f276b2e8f947ca0dc9955fd7a4 2026-12-26 13:15:14 +0200 the water edge fades over tens of pixels and the reflection is blurred, so it reads as water and not a decal
