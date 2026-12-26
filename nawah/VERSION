@@ -1,2 +1,2 @@
-4c2783f
-4c2783f7a8f0b67ba2a6e4cb9747ac236589a1bf 2026-12-26 13:39:00 +0200 materials carry roles decided from geometry, and the road is wet because of its role not its name
+505b65a
+505b65aceb7de51e88d88685cf96e55a9d57955f 2026-12-26 13:42:37 +0200 grass_ground from Poly Haven on the strips beside the road, and an index of every model the scene loads
