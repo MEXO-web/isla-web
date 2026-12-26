@@ -46,4 +46,5 @@ sky.horizon 0.66 0.62 0.54
 sky.ground 0.42 0.35 0.27
 sky.fog 0.0022
 material.wet asphalt_bare,road_generic,road_new,road_wear_transparent,road_worned
+material.coat body_2black,body_black,body_metal,car_paint,fairheaven_lt80_bodymat,license,numberplates_misk_u,paint,plate,vehicle_generic_smallspecmap__paint_1_.005
 material.wetness 0.85

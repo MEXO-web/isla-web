@@ -1,48 +1,6 @@
 {
-  "schemaVersion": 1,
-  "updatedAt": "2026-12-24T08:20:00Z",
-  "entries": [
-    {
-      "id": "traffic-car-a",
-      "label": "سيارة أ",
-      "kind": "vehicle",
-      "url": "https://mexo-web.github.io/isla-web/nawah/scenes/player/car-a.glb",
-      "bytes": 9512,
-      "sha256": "ebfe33e56060f0aa0cb999609b1e267931888c2d70788b0d7c4bb88b0fbedfe6",
-      "licence": {
-        "name": "Own work (Nawah)",
-        "version": "1",
-        "url": "https://mexo-web.github.io/isla-web/nawah/",
-        "author": "MEXO-web",
-        "sourceUrl": "https://github.com/MEXO-web/nawah",
-        "requiresAttribution": false
-      },
-      "credit": "MEXO-web - own asset",
-      "tags": [
-        "car",
-        "traffic"
-      ],
-      "triangles": 116,
-      "vertices": 464
-    },
-    {
-      "id": "poly-rolls-royce",
-      "label": "Rolls Royce",
-      "kind": "vehicle",
-      "url": "https://github.com/MEXO-web/nawah-assets/raw/e85386c4f1b80ff2f8611de944d75ac2e531da55/cars/rolls-royce-metres.glb",
-      "bytes": 434128,
-      "sha256": "3c4626ab33d2b2d5e66f67eba8c01eb90e0e276449a837c8a1f8c43f43768602",
-      "licence": {
-        "name": "CC BY 3.0",
-        "version": "3.0",
-        "url": "https://creativecommons.org/licenses/by/3.0/",
-        "author": "David Sirera",
-        "sourceUrl": "https://poly.pizza/m/3DtJTlxgO_U",
-        "requiresAttribution": true
-      },
-      "credit": "David Sirera - CC BY 3.0",
-      "triangles": 8540,
-      "vertices": 15242
-    }
-  ]
+ "schemaVersion": 1,
+ "updatedAt": "2026-12-26T11:45:33Z",
+ "entries": [],
+ "note": "Emptied on 2026-12-26 at the user's request. Every model the street uses is stored inside the engine (scenes/, Assets/Library/) and listed in assets/library.index.json; nothing is downloaded at run time. The previous catalogue is preserved at git tag store-archive-2026-12-26."
 }
