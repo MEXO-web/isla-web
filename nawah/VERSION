@@ -1,2 +1,2 @@
-0ab962f
-0ab962fe351027fe6d8746cbec79412f406a9896 2026-12-26 09:38:06 +0200 the sun gives less again: the shade sits at 0.51 of the lit face, and the sky cannot pay more without lifting the whole frame
+7cd6cea
+7cd6cea73ad56d7519b19f3de93100e4eb648904 2026-12-26 09:59:11 +0200 every queued request names its street, a transform names its piece, a street is checked before the open one is cleared, and its numbers are checked before they are used
