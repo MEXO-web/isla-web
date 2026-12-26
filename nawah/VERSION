@@ -1,2 +1,2 @@
-431625a
-431625a8d0659c5d3ab5b33343f137e31ca2ebfe 2026-12-26 10:15:04 +0200 the round trip test fails with a reason instead of hanging: no browser, no port, no answer, and a backstop that says where it got to
+dbad451
+dbad4515539db6300739b011a8e21c351596d63b 2026-12-26 12:21:59 +0200 the street carries the six cars the user sent, and the offscreen renderer opens the scene it is given
