@@ -5,9 +5,9 @@ name Street Survey
 
 model scenes/city/city-road.glb at 0 0 0
 
-camera.position 0 260 -40
+camera.position 0 700 -60
 camera.target 0 0 0
-camera.fov 60
+camera.fov 55
 
 light.direction -0.40 -0.80 -0.45
 light.intensity 3.0
