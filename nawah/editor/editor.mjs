@@ -1691,6 +1691,9 @@ export class EditorApp {
       // this is the list that makes it openable from the menu rather than only
       // from a URL a person has to know.
       { name: 'شارع فيه ناس', path: 'scenes/street-life.nawah', current: current === 'scenes/street-life.nawah' },
+      // The avenue with the shop row: the scene Ahmed asked for by name, so it
+      // is in the list he opens rather than a URL he has to be told.
+      { name: 'GTA V', path: 'scenes/street-avenue.nawah', current: current === 'scenes/street-avenue.nawah' },
       { name: 'empty street', path: 'scenes/empty.nawah', current: current === 'scenes/empty.nawah' },
     ];
   }
