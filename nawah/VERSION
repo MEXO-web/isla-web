@@ -1,2 +1,2 @@
-14ae930
-14ae9300e6c5bf350479ffa06fed40ea9348587b 2026-12-26 08:47:13 +0200 every run-time file URL carries the build id: a publish is a new URL, so the cache cannot serve the previous scene
+09bf790
+09bf7906a5886b3c0ab32801032c96b45c122181 2026-12-26 08:56:14 +0200 the cache id is shown in the counter, and a failure to pass it is no longer silent
