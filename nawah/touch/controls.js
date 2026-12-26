@@ -401,8 +401,9 @@
   }
   /* the page decides it is the editor a moment after load, so look again */
   function watchEditor() {
+    var forced = new URLSearchParams(location.search).get("touch") === "1";
     var check = function () {
-      if (!root) return;
+      if (!root || forced) return;          // an explicit ?touch=1 wins over the editor check
       var editor = !!window.__nawahEditorMode;
       root.style.display = editor ? "none" : "block";
     };
