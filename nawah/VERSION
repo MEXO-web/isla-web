@@ -1,2 +1,2 @@
-b71a91d
-b71a91dc84de9abe1568dbe7d69250c39369136e 2026-12-26 09:35:21 +0200 the scene text format has its own tests: a scale that is not a size is refused with its line, and a 600 character path arrives whole
+0ab962f
+0ab962fe351027fe6d8746cbec79412f406a9896 2026-12-26 09:38:06 +0200 the sun gives less again: the shade sits at 0.51 of the lit face, and the sky cannot pay more without lifting the whole frame
