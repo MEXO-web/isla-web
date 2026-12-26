@@ -1,2 +1,2 @@
-0257762
-0257762396a0a58eeb20af42dc180e21469cf55a 2026-12-26 02:07:32 +0200 the sample count is re-asked until it answers: a cached zero says no MSAA for the life of the page
+431625a
+431625a8d0659c5d3ab5b33343f137e31ca2ebfe 2026-12-26 10:15:04 +0200 the round trip test fails with a reason instead of hanging: no browser, no port, no answer, and a backstop that says where it got to
