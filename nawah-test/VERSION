@@ -1,2 +1,2 @@
-5e260a7
-5e260a7f9b97e180c6477b21a21270335a8de759 2026-12-26 02:01:03 +0200 the tier defaults to mid, low gets 1.5x and 512 px textures, and the badge states the context's real sample count
+0257762
+0257762396a0a58eeb20af42dc180e21469cf55a 2026-12-26 02:07:32 +0200 the sample count is re-asked until it answers: a cached zero says no MSAA for the life of the page
