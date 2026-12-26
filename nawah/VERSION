@@ -1,2 +1,2 @@
-fed263d
-fed263d34469cce47812cf080e06a745c765f9cf 2026-12-26 02:08:13 +0200 low renders at 1.5x with 512 px textures; mid stays for renderers known to carry it
+d9a9b4d
+d9a9b4d1cf13cb0edc1a9b1d434cc2da0af01735 2026-12-26 08:27:21 +0200 the sky gives more and the sun gives less: shadows at the reference ratio, and a fog that is the colour of the sun
