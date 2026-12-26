@@ -1,2 +1,2 @@
-2040519
-2040519841cf007098a5d7263fa6a9c71030debd 2026-12-26 10:10:01 +0200 the shadow pass skips what cannot reach the shadow sphere: 587 of 1497 draws a frame, and only 1.4% of its triangles
+6c6fdc8
+6c6fdc8338ccf040213cc2460886e333c68a95ba 2026-12-26 10:12:14 +0200 the ambient occlusion readback is throttled to ten a second, a texture decode over the budget is refused before it allocates, and the measuring method is written down
