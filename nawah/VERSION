@@ -1,2 +1,2 @@
-09bf790
-09bf7906a5886b3c0ab32801032c96b45c122181 2026-12-26 08:56:14 +0200 the cache id is shown in the counter, and a failure to pass it is no longer silent
+f6ada83
+f6ada8353cc173ce891ef8605576f3de083d9841 2026-12-26 08:57:22 +0200 exposure down to 1.0: the frame measured 143 of 255 against the reference's 89-101
