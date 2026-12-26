@@ -1,2 +1,2 @@
-a8d5e96
-a8d5e96870c7c24b98f0f7cc3e81e0a4551a67a6 2026-12-26 09:34:09 +0200 the ground is not a piece you can drag, every queued edit in a frame is kept, and a scale that is not a number is refused with its line
+b71a91d
+b71a91dc84de9abe1568dbe7d69250c39369136e 2026-12-26 09:35:21 +0200 the scene text format has its own tests: a scale that is not a size is refused with its line, and a 600 character path arrives whole
