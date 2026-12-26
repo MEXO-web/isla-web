@@ -1,2 +1,2 @@
-e97ec59
-e97ec5927e7d906b54d19368724f6594c1b4f1d7 2026-12-26 09:28:06 +0200 ambient to the ceiling: the shadow ratio is still six points under the reference
+a8d5e96
+a8d5e96870c7c24b98f0f7cc3e81e0a4551a67a6 2026-12-26 09:34:09 +0200 the ground is not a piece you can drag, every queued edit in a frame is kept, and a scale that is not a number is refused with its line
