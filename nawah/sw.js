@@ -1,4 +1,4 @@
-const VERSION = 'nawah-static-v2';
+const VERSION = 'nawah-static-v3';
 const BASE = new URL('./', self.registration.scope);
 const CORE = [
   './',
