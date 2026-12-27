@@ -90,9 +90,9 @@ print("nawah people.count", people.count())
 -- Walking the pavements, both ways, at walking speeds. The tenth value picks
 -- the female rig so the pavement is not six copies of the same man.
 local walkers = {
-  { 7.2, -46.0, 7.2, 18.0, 1.35, 0.90 },
-  { 8.1, 12.0, 8.1, -44.0, 1.15, 1.10, true },
-  { 6.6, -20.0, 6.6, 34.0, 1.62, 1.00 },
+  { 6.3, -46.0, 6.3, 18.0, 1.35, 0.90 },
+  { 6.7, 12.0, 6.7, -44.0, 1.15, 1.10, true },
+  { 7.0, -20.0, 7.0, 34.0, 1.62, 1.00 },
 }
 -- Shirt colours, from the engine's own street-life.lua: red, blue, tan. The
 -- earlier blue-grey set was so close to the rig's own colour that six men read
@@ -114,21 +114,22 @@ for i, w in ipairs(walkers) do
   tint(who, s[1], s[2], s[3])
 end
 
--- Three strolling slowly at the kerb: a route, not a still pose, because
--- male/female carry walk clips and no plain idle.
-local chatA = people.spawn(FEMALE, 6.3, 2.0, PAVE + FEMALE_H * 0.5)
+-- Two strolling slowly at the kerb: a route, not a still pose, because
+-- male/female carry walk clips and no plain idle. They were 0.50 m apart and
+-- their bodies interpenetrated (one man's head through the other's skull), so
+-- they now stand 1.20 m apart: dx 0.90, dz 0.80.
+local chatA = people.spawn(FEMALE, 6.35, 40.0, PAVE + FEMALE_H * 0.5)
 people.scale(chatA, FEMALE_S)
-people.route(chatA, { 6.3, 2.0, 6.3, 9.0, 6.3, 2.0 }, 0.9)
+people.route(chatA, { 6.35, 40.0, 6.35, 47.0, 6.35, 40.0 }, 0.9)
 people.do_(chatA, "walk", 900)
 tint(chatA, 0.30, 0.34, 0.26)
-local chatB = people.spawn(MALE, 6.8, 2.6, PAVE + MALE_H * 1.05 * 0.5)
+local chatB = people.spawn(MALE, 7.25, 40.8, PAVE + MALE_H * 1.05 * 0.5)
 people.scale(chatB, 1.05 * MALE_S)
-people.route(chatB, { 6.8, 2.6, 6.8, 9.6, 6.8, 2.6 }, 0.9)
+people.route(chatB, { 7.25, 40.8, 7.25, 47.8, 7.25, 40.8 }, 0.9)
 people.do_(chatB, "walk", 900)
 tint(chatB, 0.58, 0.52, 0.30)
 local waiting = people.spawn(MALE, -6.9, -2.0, PAVE + MALE_H * 0.5)
 people.scale(waiting, MALE_S)
-people.route(waiting, { -6.9, -2.0, -6.9, 5.0, -6.9, -2.0 }, 0.8)
 people.do_(waiting, "idle", 900)
 tint(waiting, 0.35, 0.30, 0.42)   -- he is waiting, not walking: a different clip
 
