@@ -1,4 +1,4 @@
-/* kerb-atlas-b64.mjs — kerb pavement tile, rebuilt as ONE primitive and ONE
+/* road3-b64.mjs — road grid (road-grid.glb): one primitive, winding flipped so the top faces up, rebuilt as ONE primitive and ONE
  * material with an embedded atlas. See kerb-atlas-notes.md for the measurements.
  *
  * Why this file exists: the repository has no binary upload path, so the GLB
