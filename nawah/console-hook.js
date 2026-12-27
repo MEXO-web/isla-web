@@ -53,4 +53,18 @@
 /* The engine patch and the audio system ride along with this module. */
 import './b01-atlas-b64.mjs';
 import './kerb-atlas-b64.mjs';
+import './kerb-atlas-b64.mjs';
+import './b00-brick-atlas-b64.mjs';
+import './b01-plaster-atlas-b64.mjs';
+import './b02-stone-atlas-b64.mjs';
+import './b03-brick-atlas-b64.mjs';
+import './b04-plaster-atlas-b64.mjs';
+import './b05-stone-atlas-b64.mjs';
+import './b07-plaster-atlas-b64.mjs';
+import './b08-stone-atlas-b64.mjs';
+import './b09-brick-atlas-b64.mjs';
+import './b10-plaster-atlas-b64.mjs';
+import './b11-stone-atlas-b64.mjs';
+import './road-grid-b64.mjs';
+import './pavement-grid-b64.mjs';
 import './play-patch.mjs';
