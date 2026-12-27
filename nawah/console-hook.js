@@ -1,0 +1,46 @@
+/* On-page console: every console.* call and every engine print is mirrored into
+ * a fixed <pre id="nawah-console"> so a screenshot shows the text even when the
+ * browser console is not reachable. Read it with
+ *   document.getElementById('nawah-console').textContent
+ */
+(function () {
+  if (window.__nawahConsoleHook) return;
+  window.__nawahConsoleHook = true;
+  var MAX = 400;
+  var lines = [];
+  var el = null;
+  function mount() {
+    if (el && el.isConnected) return el;
+    el = document.getElementById('nawah-console');
+    if (!el) {
+      el = document.createElement('pre');
+      el.id = 'nawah-console';
+      el.style.cssText = 'position:fixed;left:0;bottom:0;max-width:100%;max-height:38%;overflow:auto;'
+        + 'margin:0;padding:6px 8px;background:rgba(0,0,0,.72);color:#9fe8d8;font:11px/1.35 ui-monospace,monospace;'
+        + 'white-space:pre-wrap;word-break:break-word;z-index:2147483647;pointer-events:none;direction:ltr;text-align:left';
+      (document.body || document.documentElement).appendChild(el);
+    }
+    return el;
+  }
+  function push(kind, args) {
+    var parts = [];
+    for (var i = 0; i < args.length; i++) {
+      var a = args[i];
+      if (typeof a === 'string') parts.push(a);
+      else { try { parts.push(JSON.stringify(a)); } catch (e) { parts.push(String(a)); } }
+    }
+    lines.push((kind && kind !== 'log' ? kind + ': ' : '') + parts.join(' '));
+    if (lines.length > MAX) lines.splice(0, lines.length - MAX);
+    var node = mount();
+    node.textContent = lines.join('\n');
+    node.scrollTop = node.scrollHeight;
+    window.__nawahLog = lines;
+  }
+  ['log', 'info', 'warn', 'error', 'debug'].forEach(function (k) {
+    var orig = console[k] ? console[k].bind(console) : function () {};
+    console[k] = function () { try { push(k === 'log' ? '' : k, arguments); } catch (e) {} return orig.apply(null, arguments); };
+  });
+  window.addEventListener('error', function (e) { push('error', [String(e.message) + ' @' + e.filename + ':' + e.lineno]); });
+  window.addEventListener('unhandledrejection', function (e) { push('reject', [String(e.reason)]); });
+  window.__nawahConsoleText = function () { return lines.join('\n'); };
+})();
