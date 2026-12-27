@@ -67,4 +67,5 @@ import './b10-plaster-atlas-b64.mjs';
 import './b11-stone-atlas-b64.mjs';
 import './road-grid-b64.mjs';
 import './pavement-grid-b64.mjs';
+import './ground-base-b64.mjs';
 import './play-patch.mjs';
