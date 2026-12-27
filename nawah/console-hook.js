@@ -14,7 +14,7 @@ import './b11-stone-atlas-b64.mjs?v40'
 import './road-grid-b64.mjs?v40'
 import './pavement-grid-b64.mjs?v40'
 import './ground-base-b64.mjs?v40'
-import './shopdark-b64.mjs?v40';
+import './shopdark2-b64.mjs?v41';
 import './play-patch.mjs?v40'
 import './markings-grid-b64.mjs?v40'
 import './lamps-grid-b64.mjs?v40'
