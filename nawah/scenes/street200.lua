@@ -1,7 +1,8 @@
 -- People and traffic on the avenue.
 --
 -- Every actor is one of the user's own models: real/male, real/female and
--- real/man. No tinting - the models keep their own colours.
+-- real/man. people.tint gives each actor a different shirt colour, which is
+-- the only thing that separates six copies of the same rig.
 --
 -- Height: people.spawn puts the actor's ORIGIN at the height you give it, and
 -- these rigs have their origin at the middle of the body, so the height has to
@@ -59,10 +60,28 @@ local function readUp()
   return v
 end
 
+-- Stride probe. people.stride(handle, metres) sets how far the legs travel per
+-- cycle, so it is the knob for foot slide. The player has no stride set at all,
+-- which is why his feet skate. This walks him through the three values the
+-- brain asked for, eight seconds each, and prints which one is live so a frame
+-- can be matched to a number.
+local strides = { 0.654, 1.0, 1.4 }
+local strideIndex = 0
+local strideClock = 0
+people.stride(PLAYER, strides[1])
+print("street200 stride " .. strides[1])
+
 function onUpdate(dt)
   -- The engine's walker is not moved from here any more: play-patch owns the
   -- player and the camera, and driving both fought it. It stays put.
   player.drive(0, 0)
+  strideClock = strideClock + dt
+  if strideClock >= 8.0 then
+    strideClock = 0
+    strideIndex = strideIndex % 3 + 1
+    people.stride(PLAYER, strides[strideIndex])
+    print("street200 stride " .. strides[strideIndex])
+  end
   local up = readUp()
   if up > 0.95 then
     if not punching then
@@ -86,7 +105,11 @@ local walkers = {
   { 8.1, 12.0, 8.1, -44.0, 1.15, 1.10, true },
   { 6.6, -20.0, 6.6, 34.0, 1.62, 1.00 },
 }
-for _, w in ipairs(walkers) do
+-- Shirt colours, from the engine's own street-life.lua: red, blue, tan. The
+-- earlier blue-grey set was so close to the rig's own colour that six men read
+-- as one model repeated.
+local shirts = { {0.62,0.20,0.18}, {0.22,0.26,0.44}, {0.44,0.36,0.20} }
+for i, w in ipairs(walkers) do
   local female = w[7]
   local path = female and FEMALE or MALE
   local bodyScale = w[6] * (female and FEMALE_S or MALE_S)
@@ -98,7 +121,8 @@ for _, w in ipairs(walkers) do
   -- A route moves the body; the clip is what moves the legs. Without this the
   -- walkers slide along the pavement in bind pose, standing still from the waist.
   people.do_(who, "walk", 900)
-  tint(who, 0.20 + 0.25 * (w[6] - 0.9), 0.30, 0.55 - 0.2 * (w[6] - 0.9))
+  local s = shirts[i]
+  tint(who, s[1], s[2], s[3])
 end
 
 -- Three strolling slowly at the kerb: a route, not a still pose, because
@@ -107,14 +131,17 @@ local chatA = people.spawn(FEMALE, 6.3, 2.0, PAVE + FEMALE_H * 0.5)
 people.scale(chatA, FEMALE_S)
 people.route(chatA, { 6.3, 2.0, 6.3, 9.0, 6.3, 2.0 }, 0.9)
 people.do_(chatA, "walk", 900)
+tint(chatA, 0.30, 0.34, 0.26)
 local chatB = people.spawn(MALE, 6.8, 2.6, PAVE + MALE_H * 1.05 * 0.5)
 people.scale(chatB, 1.05 * MALE_S)
 people.route(chatB, { 6.8, 2.6, 6.8, 9.6, 6.8, 2.6 }, 0.9)
 people.do_(chatB, "walk", 900)
+tint(chatB, 0.58, 0.52, 0.30)
 local waiting = people.spawn(MALE, -6.9, -2.0, PAVE + MALE_H * 0.5)
 people.scale(waiting, MALE_S)
 people.route(waiting, { -6.9, -2.0, -6.9, 5.0, -6.9, -2.0 }, 0.8)
-people.do_(waiting, "idle", 900)   -- he is waiting, not walking: a different clip
+people.do_(waiting, "idle", 900)
+tint(waiting, 0.35, 0.30, 0.42)   -- he is waiting, not walking: a different clip
 
 
 
