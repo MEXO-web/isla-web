@@ -2,6 +2,9 @@
  * a fixed <pre id="nawah-console"> so a screenshot shows the text even when the
  * browser console is not reachable. Read it with
  *   document.getElementById('nawah-console').textContent
+ *
+ * The panel is hidden unless the page is opened with ?debug=1: it covers the
+ * bottom of the frame, which ruins every screenshot and every recording.
  */
 (function () {
   if (window.__nawahConsoleHook) return;
@@ -9,6 +12,7 @@
   var MAX = 400;
   var lines = [];
   var el = null;
+  var SHOW = /[?&]debug=1(&|$)/.test(location.search);
   function mount() {
     if (el && el.isConnected) return el;
     el = document.getElementById('nawah-console');
@@ -20,6 +24,7 @@
         + 'white-space:pre-wrap;word-break:break-word;z-index:2147483647;pointer-events:none;direction:ltr;text-align:left';
       (document.body || document.documentElement).appendChild(el);
     }
+    el.style.display = SHOW ? '' : 'none';
     return el;
   }
   function push(kind, args) {

@@ -22,6 +22,23 @@ function findCarNode(M) {
   return null;
 }
 
+/* The visible man is a scene node. The engine has no getter for a node's
+ * position, but NawahSetNodePosition(namePtr, x, y, z) takes the node's NAME
+ * (a pointer, not an index - passing an index logs "no node named ''") and
+ * returns 1 when it lands. So the actor is pinned onto the walker every frame. */
+function findPlayerNodeName(M) {
+  if (window.__nawahPlayerNode) return window.__nawahPlayerNode;
+  try {
+    const n = M._NawahNodeCount ? M._NawahNodeCount() : 0;
+    for (let i = 0; i < n; i++) {
+      const p = M._NawahNodeName(i);
+      const nm = p && M.UTF8ToString ? M.UTF8ToString(p) : '';
+      if (nm && /man\.glb/i.test(nm)) return nm;
+    }
+  } catch (e) { console.error('nawah: node scan for player failed', e); }
+  return null;
+}
+
 /* The scene never spawns the walker by itself: NawahWalkerEnable is exported by
  * the build but nothing calls it, so WalkerX/Y/Z stay 0,0,0 and the touch stick
  * drives a body that does not exist. Spawn it, then hide the placeholder card. */
@@ -49,9 +66,34 @@ function patch(M) {
 
   const walkerEnable = spawnWalker(M);
   const car = findCarNode(M);
+  const playerNode = findPlayerNodeName(M);
   const start = window.__nawahCarStart || { x: 0, y: GROUND_Y, z: -97 };
-  window.__nawahPatchInfo = { car, walkerEnable, carStart: start, patchedAt: Date.now() };
-  console.log('nawah: patch installed, car node =', car ? car.index + ' ' + car.name : 'not found');
+  window.__nawahPatchInfo = { car, walkerEnable, playerNode, carStart: start, patchedAt: Date.now() };
+  console.log('nawah: patch installed, car node =', car ? car.index + ' ' + car.name : 'not found',
+    '| player node =', playerNode || 'not found');
+
+  /* Pin the visible man onto the walker. There is no allocator on Module, so the
+     name lives in scratch space at the end of the wasm heap and the pointer is
+     recomputed whenever the heap grows. */
+  let namePtr = 0;
+  const writeName = () => {
+    if (!playerNode || typeof M.stringToUTF8 !== 'function' || !M.HEAPU8) return 0;
+    const want = M.HEAPU8.length - 512;
+    if (want !== namePtr) {
+      namePtr = want;
+      try { M.stringToUTF8(playerNode, namePtr, 200); } catch (e) { namePtr = 0; }
+    }
+    return namePtr;
+  };
+  if (writeName()) {
+    const sync = () => {
+      requestAnimationFrame(sync);
+      const ptr = writeName();
+      if (!ptr || typeof M._NawahSetNodePosition !== 'function') return;
+      try { M._NawahSetNodePosition(ptr, M._NawahWalkerX(), M._NawahWalkerY(), M._NawahWalkerZ()); } catch (e) { /* keep the frame alive */ }
+    };
+    requestAnimationFrame(sync);
+  }
 
   let cx = start.x, cy = start.y, cz = start.z, yaw = 0, speed = 0;
 
