@@ -71,8 +71,8 @@
           var sp=6.0;
           S.cx = cl(S.cx + (fx*S.fy+rx*S.fx)*sp*dt,-28,28);
           S.cz = cl(S.cz + (fz*S.fy+rz*S.fx)*sp*dt,-104,-90);
-          setNode(M,S.car,S.cx,3.39,S.cz);
           setRot(M,S.car,S.yaw);
+          setNode(M,S.car,S.cx,3.39,S.cz);
           camFollow(M,S.cx,3.39+1.2,S.cz,cp,sp2,fx,fz);
           return;
         }
@@ -81,8 +81,8 @@
         S.pz = cl(S.pz + (fz*S.fy+rz*S.fx)*sp*dt,-104,-90);
         var y=3.39;
         if(S.jump>0){ S.jump-=dt; var t=1-(S.jump/0.7); y=3.39+1.2*4*t*(1-t); }
-        setNode(M,S.node,S.px,y,S.pz);
         setRot(M,S.node,S.yaw);
+        setNode(M,S.node,S.px,y,S.pz);
         camFollow(M,S.px,3.39+1.2,S.pz,cp,sp2,fx,fz);
       }
 
