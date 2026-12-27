@@ -13,7 +13,7 @@ function info() { return window.__nawahPatchInfo; }
    URL when the link sets one, otherwise this build tag, which is bumped with each
    upload. A changed file is therefore always a different URL. GLB requests are left
    alone because the atlas modules serve those from base64 by path. */
-const NAWAH_BUILD = 'v50';
+const NAWAH_BUILD = 'v51';
 const NAWAH_VERSION = (function () {
   try {
     const fromLink = new URLSearchParams(location.search).get('v');
@@ -59,7 +59,7 @@ function safe(label, fn, fallback) {
   }
 }
 
-import('./console-hook.js?v53').catch((e) => console.error('nawah: console hook failed', e));
+import('./console-hook.js?v54').catch((e) => console.error('nawah: console hook failed', e));
 import('./audio-v2.mjs').catch((e) => console.error('nawah: audio failed', e));
 
 /* The touch pad is drawn at desktop size and covers about a quarter of the frame,
@@ -227,6 +227,45 @@ function patch(M) {
   /* A slow phone can still be loading man.glb when this patch installs, so the node is
      looked up on a timer as well: one attempt every 250 ms for 60 s, and the same timer
      retries the car node. info().playerTries says how many attempts it took. */
+
+  /* Contact shadows. The engine draws none: the man and the cars stand on the asphalt
+     with nothing anchoring them. Two unlit quads are registered as models by
+     actor-blob-b64.mjs (2.4 m for a person, 4.2 m for a vehicle); the patch places one
+     of each 3 cm above the ground and moves them with their actor every frame.
+     One draw per blob - the engine does not merge placements. */
+  const blobs = { player: null, car: null, placed: 0, tries: 0 };
+  const namePtrs = [];
+  const ptrFor = (text) => {
+    const heap = M.HEAPU8.length;
+    for (const rec of namePtrs) if (rec.text === text && rec.heap === heap) return rec.ptr;
+    const slot = namePtrs.length % 8;
+    const ptr = heap - 2048 - slot * 256;
+    if (typeof M.stringToUTF8 !== 'function') return 0;
+    M.stringToUTF8(text, ptr, 200);
+    namePtrs.push({ text, heap, ptr });
+    if (namePtrs.length > 8) namePtrs.shift();
+    return ptr;
+  };
+  const placeBlob = (path, x, z) => {
+    if (typeof M._NawahPlaceAtHeight !== 'function' || typeof M._NawahNodeName !== 'function') return null;
+    const before = M._NawahNodeCount ? M._NawahNodeCount() : 0;
+    const rc = safe('place blob ' + path, () => M._NawahPlaceAtHeight(ptrFor(path), x, 0.03, z, 0, 0, 0), 0);
+    if (!rc) return null;
+    const n = M._NawahNodeCount ? M._NawahNodeCount() : 0;
+    for (let i = Math.max(0, before - 1); i < n; i++) {
+      const q = M._NawahNodeName(i);
+      const s = q && M.UTF8ToString ? M.UTF8ToString(q) : '';
+      if (s && s.indexOf(path) >= 0) return s;
+    }
+    return null;
+  };
+  const moveBlob = (name, x, z, on) => {
+    if (!name || typeof M._NawahSetNodePosition !== 'function') return 0;
+    const p = ptrFor(name);
+    if (!p) return 0;
+    return safe('move blob', () => M._NawahSetNodePosition(p, x, on ? 0.03 : -60, z), 0);
+  };
+
   const findTimer = setInterval(() => {
     if (playerTries >= 240) {
       clearInterval(findTimer);
@@ -321,6 +360,20 @@ function patch(M) {
     lastT = now;
     const ptr = writeName();
     if (!ptr || typeof M._NawahSetNodePosition !== 'function') return;
+
+    /* Place the two blobs once, after the scene has produced its nodes. */
+    if (!blobs.placed && nodeName && blobs.tries < 240) {
+      blobs.tries++;
+      if (blobs.tries % 30 === 0 || blobs.tries === 1) {
+        const p = placeBlob('scenes/packed/models/actor-blob.glb', px, pz);
+        const c = placeBlob('scenes/packed/models/actor-blob-car.glb', px, pz);
+        if (p || c) {
+          blobs.player = p; blobs.car = c; blobs.placed = 1;
+          info().blobs = { player: p, car: c, placed: blobs.tries };
+          console.log('nawah: contact blobs placed', p, c);
+        }
+      }
+    }
     if (!startLocked) {
       const sx = safe('start x', () => M._NawahWalkerX(), 0);
       const sy = safe('start y', () => M._NawahWalkerY(), 0);
@@ -346,6 +399,17 @@ function patch(M) {
       px += lastRight * speed * dt;
       pz += lastFwd * speed * dt;
       safe('drive node', () => M._NawahSetNodePosition(ptr, px, py, pz));
+    }
+    /* Follow the actors: the person while walking, the vehicle while riding. The other
+       blob is parked far below the ground so it costs a draw but shows nothing. */
+    if (blobs.placed) {
+      if (driving) {
+        moveBlob(blobs.player, px, pz, false);
+        moveBlob(blobs.car, cx, cz, true);
+      } else {
+        moveBlob(blobs.player, px, pz, true);
+        moveBlob(blobs.car, cx, cz, false);
+      }
     }
     const want = [px, py + 3.0, pz - 6.0];
     safe('set camera', () => {
