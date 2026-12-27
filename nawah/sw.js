@@ -73,7 +73,10 @@ self.addEventListener('fetch', (event) => {
     // fetch(request) is not enough. `cache: 'reload'` reaches the network.
     if (request.mode === 'navigate' || FRESH.test(url.pathname) || url.pathname === BASE.pathname) {
       try {
-        const response = await fetch(new Request(request, { cache: 'reload' }));
+        // A Request built from a navigation request throws (mode 'navigate' cannot
+        // be re-wrapped), so build it from the URL instead.
+        const fresh = new Request(url.href, { cache: 'reload', credentials: 'same-origin', mode: 'same-origin', redirect: 'follow' });
+        const response = await fetch(fresh);
         await save(cache, request, response);
         return response;
       } catch (_) {
