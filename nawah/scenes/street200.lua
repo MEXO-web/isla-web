@@ -41,33 +41,10 @@ people.do_(PLAYER, "walk", 900)
 -- One people.spawn stays: without it no man.glb node exists for the patch to
 -- move. He is spawned beside the walker's start and carries the walk clip.
 local WALK = 0.35
--- Direct calls, exactly as the version that was measured moving: input.right()
--- and input.forward() are known to exist. No type() guard - the members may be
--- callable userdata rather than plain functions, so a type check returns 0.
-local n = 0
-local sprinting = false
 player.enable(1, 1, 1)
 
--- Clip names read out of man.glb itself: the eleven animations are
--- HumanArmature|Man_Clapping, |Man_Death, idle, |Man_Jump, |Man_Punch,
--- |Man_Run, |Man_RunningJump, |Man_Sitting, |Man_SwordSlash and walk.
--- Only walk and idle are bare - the rest need the "HumanArmature|" prefix,
--- so people.do_(h, "Man_Run", ...) silently falls back to the bind pose.
--- The touch controls never set the third NawahInputMove value (there is no
--- case for it in controls.js and no st.up assignment), so input.up() is a free
--- channel from JS to Lua: 1.0 fires the punch, 0.75 the jump. The named
--- functions stay for the patch to call directly.
-local punching, jumping = false, false
-function punch() people.do_(PLAYER, "HumanArmature|Man_Punch", 400) end
-function jump()  people.do_(PLAYER, "HumanArmature|Man_Jump", 600) end
-
 function onUpdate(dt)
-  n = n + 1
   player.drive(input.right() * WALK, input.forward() * WALK)
-  -- The camera is re-seated every fourth frame: moving it every frame makes the
-  -- engine rebuild its ambient occlusion each frame, which is what dropped the
-  -- scene from 370 fps standing to 22 fps walking.
-  if n % 4 ~= 0 then return end
   local x, y, z = player.position()
   camera.set(x, y + 2.6, z - 5.0)
   camera.lookAt(x, y + 1.0, z + 3.0)
