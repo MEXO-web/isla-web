@@ -41,10 +41,17 @@ people.do_(PLAYER, "walk", 900)
 -- One people.spawn stays: without it no man.glb node exists for the patch to
 -- move. He is spawned beside the walker's start and carries the walk clip.
 local WALK = 0.35
+local n = 0
 player.enable(1, 1, 1)
 
 function onUpdate(dt)
+  n = n + 1
   player.drive(input.right() * WALK, input.forward() * WALK)
+  -- The camera is re-seated every fourth frame: moving it every frame makes the
+  -- engine rebuild its ambient occlusion each frame, which is what dropped the
+  -- scene from 370 fps standing to 22 fps walking. The walk itself still runs
+  -- every frame, so the step stays smooth.
+  if n % 4 ~= 0 then return end
   local x, y, z = player.position()
   camera.set(x, y + 2.6, z - 5.0)
   camera.lookAt(x, y + 1.0, z + 3.0)
