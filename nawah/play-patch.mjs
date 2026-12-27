@@ -76,16 +76,23 @@ function patch(M) {
      name lives in scratch space at the end of the wasm heap and the pointer is
      recomputed whenever the heap grows. */
   let namePtr = 0;
+  let nodeName = playerNode;
+  let lookups = 0;
   const writeName = () => {
-    if (!playerNode || typeof M.stringToUTF8 !== 'function' || !M.HEAPU8) return 0;
+    if (!nodeName && lookups < 400 && M._NawahNodeCount) {
+      lookups++;
+      const found = findPlayerNodeName(M);
+      if (found) { nodeName = found; window.__nawahPatchInfo.playerNode = found; console.log('nawah: player node =', found); }
+    }
+    if (!nodeName || typeof M.stringToUTF8 !== 'function' || !M.HEAPU8) return 0;
     const want = M.HEAPU8.length - 512;
     if (want !== namePtr) {
       namePtr = want;
-      try { M.stringToUTF8(playerNode, namePtr, 200); } catch (e) { namePtr = 0; }
+      try { M.stringToUTF8(nodeName, namePtr, 200); } catch (e) { namePtr = 0; }
     }
     return namePtr;
   };
-  if (writeName()) {
+  {
     const sync = () => {
       requestAnimationFrame(sync);
       const ptr = writeName();
