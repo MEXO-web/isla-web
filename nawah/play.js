@@ -35,7 +35,7 @@
       var orig=M._NawahInputMove;
       M._NawahInputMove=function(a,b,c,d){ S.fx=a; S.fy=b; if(orig) try{ orig(a,b,c,d); }catch(e){} return 1; };
       var origLook=M._NawahInputLook;
-      M._NawahInputLook=function(a,b){ look(a||0,b||0); if(origLook) try{ origLook(a,b); }catch(e){} return 1; };
+      M._NawahInputLook=function(a,b){ look(a||0,b||0); return 1; };
       M._NawahJump=function(){ if(S.jump<=0) S.jump=0.7; return 1; };
       M._NawahEnterVehicle=function(){ S.inCar=true; return 1; };
       M._NawahVehicleDrive=function(){ return 1; };
