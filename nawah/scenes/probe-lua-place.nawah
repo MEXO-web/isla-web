@@ -1,0 +1,7 @@
+name lua-place-probe
+
+# Answers one question: is NawahPlaceAt reachable from Lua, or only from JS?
+# Ground only, no kit, so it loads in seconds.
+
+model scenes/packed/models/ground.glb at 0 0 0
+script scenes/probe-lua-place.lua
