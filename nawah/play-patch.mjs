@@ -13,7 +13,7 @@ function info() { return window.__nawahPatchInfo; }
    URL when the link sets one, otherwise this build tag, which is bumped with each
    upload. A changed file is therefore always a different URL. GLB requests are left
    alone because the atlas modules serve those from base64 by path. */
-const NAWAH_BUILD = 'v33';
+const NAWAH_BUILD = 'v37';
 const NAWAH_VERSION = (function () {
   try {
     const fromLink = new URLSearchParams(location.search).get('v');
@@ -118,7 +118,7 @@ function findCarNode(M) {
     for (let i = 0; i < n; i++) {
       const p = M._NawahNodeName ? M._NawahNodeName(i) : 0;
       const nm = p && M.UTF8ToString ? M.UTF8ToString(p) : '';
-      if (nm && /car-|240z|carrera|datsun|porsche|nissan|taxi|suv/i.test(nm)) {
+      if (nm && /car-|240z|carrera|datsun|porsche|nissan|taxi|suv|normalcar|sportscar/i.test(nm)) {
         return { index: i, name: nm };
       }
     }
@@ -311,6 +311,7 @@ function patch(M) {
      function installed after play.js has had its say, moves the car node by name, and puts
      the man inside the car so he stops standing in the road. */
   let driving = false;
+  let externalDrive = false;   /* the game layer owns the car; the patch only owns the camera */
   let baseEnter = null, baseExit = null;
   const sync = () => {
     requestAnimationFrame(sync);
@@ -337,7 +338,7 @@ function patch(M) {
       }
     }
     const speed = lastSprint ? RUN : WALK;
-    if (driving && typeof M._NawahVehicleDrive === 'function') {
+    if (driving && !externalDrive && typeof M._NawahVehicleDrive === 'function') {
       safe('drive car', () => M._NawahVehicleDrive(lastRight, lastFwd, 0, 0));
       safe('ride man', () => M._NawahSetNodePosition(ptr, cx, cy + 0.15, cz));
       px = cx; py = cy; pz = cz;
@@ -465,6 +466,25 @@ function patch(M) {
     info().exitReturn = rc;
     return rc;
   };
+  /* Game-layer handoff. The slice calls CameraAt(x,y,z) every frame with the
+     vehicle's or the walker's position, and Driving(1) while the engine's own
+     vehicle is the thing moving, so the patch stops moving a car it does not own.
+     Additive: the touch pad's fake driving keeps working when Driving is not set. */
+  M._NawahPatchCameraAt = function (x, y, z) {
+    if (typeof x === 'number' && typeof y === 'number' && typeof z === 'number') {
+      px = x; py = y; pz = z;
+      info().cameraAt = { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, z: Math.round(z * 100) / 100 };
+      return 1;
+    }
+    return 0;
+  };
+  M._NawahPatchDriving = function (on) {
+    externalDrive = !!on;
+    driving = !!on;
+    info().externalDrive = externalDrive;
+    return externalDrive ? 1 : 0;
+  };
+
   const assertHooks = () => {
     if (typeof M._NawahVehicleDrive === 'function' && M._NawahVehicleDrive !== myDrive) M._NawahVehicleDrive = myDrive;
     if (typeof M._NawahEnterVehicle === 'function' && M._NawahEnterVehicle !== myEnter) {
