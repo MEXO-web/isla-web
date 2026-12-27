@@ -1,0 +1,110 @@
+# A 200 x 200 metre block: one avenue through the middle, pavements both
+# sides, a row of buildings on each, cars at the kerb and on the road, and
+# people walking the pavements. Every dimension below is measured from the
+# model files themselves - see scenes/street200.md for the numbers.
+name شارع ٢٠٠ — رصيف أطلس
+
+# The plot. floor.glb is 400 x 400 m, so half scale is exactly 200 x 200 m.
+# A second copy at double scale (800 x 800 m) sits 2 cm under it, so the block
+# edge never shows against the sky: the ground runs on past it to the fog.
+model scenes/floor.glb at 0 -0.02 0 scale 2.0
+model scenes/floor.glb at 0 0 0 scale 0.5
+
+# The carriageway: two 5.5 m road tiles side by side make an 11 m street,
+# ten 20 m tiles long, so the road runs the full 200 m of the plot.
+model scenes/city/road-20.glb at -2.75 0 -90.00
+model scenes/city/road-20.glb at 2.75 0 -90.00
+model scenes/city/road-20.glb at -2.75 0 -70.00
+model scenes/city/road-20.glb at 2.75 0 -70.00
+model scenes/city/road-20.glb at -2.75 0 -50.00
+model scenes/city/road-20.glb at 2.75 0 -50.00
+model scenes/city/road-20.glb at -2.75 0 -30.00
+model scenes/city/road-20.glb at 2.75 0 -30.00
+model scenes/city/road-20.glb at -2.75 0 -10.00
+model scenes/city/road-20.glb at 2.75 0 -10.00
+model scenes/city/road-20.glb at -2.75 0 10.00
+model scenes/city/road-20.glb at 2.75 0 10.00
+model scenes/city/road-20.glb at -2.75 0 30.00
+model scenes/city/road-20.glb at 2.75 0 30.00
+model scenes/city/road-20.glb at -2.75 0 50.00
+model scenes/city/road-20.glb at 2.75 0 50.00
+model scenes/city/road-20.glb at -2.75 0 70.00
+model scenes/city/road-20.glb at 2.75 0 70.00
+model scenes/city/road-20.glb at -2.75 0 90.00
+model scenes/city/road-20.glb at 2.75 0 90.00
+
+# Kerb and pavement: the tile origin is on the kerb, so it sits at the road
+# edge and the pavement top lands at y 0.155. The left row is turned 180 so
+# its kerb faces the road too.
+model scenes/packed/models/kerb-pavement-20-atlas.glb at 5.50 0 -90.00
+model scenes/packed/models/kerb-pavement-20-atlas.glb at -5.50 0 -90.00 rot 180
+model scenes/packed/models/kerb-pavement-20-atlas.glb at 5.50 0 -70.00
+model scenes/packed/models/kerb-pavement-20-atlas.glb at -5.50 0 -70.00 rot 180
+model scenes/packed/models/kerb-pavement-20-atlas.glb at 5.50 0 -50.00
+model scenes/packed/models/kerb-pavement-20-atlas.glb at -5.50 0 -50.00 rot 180
+model scenes/packed/models/kerb-pavement-20-atlas.glb at 5.50 0 -30.00
+model scenes/packed/models/kerb-pavement-20-atlas.glb at -5.50 0 -30.00 rot 180
+model scenes/packed/models/kerb-pavement-20-atlas.glb at 5.50 0 -10.00
+model scenes/packed/models/kerb-pavement-20-atlas.glb at -5.50 0 -10.00 rot 180
+model scenes/packed/models/kerb-pavement-20-atlas.glb at 5.50 0 10.00
+model scenes/packed/models/kerb-pavement-20-atlas.glb at -5.50 0 10.00 rot 180
+model scenes/packed/models/kerb-pavement-20-atlas.glb at 5.50 0 30.00
+model scenes/packed/models/kerb-pavement-20-atlas.glb at -5.50 0 30.00 rot 180
+model scenes/packed/models/kerb-pavement-20-atlas.glb at 5.50 0 50.00
+model scenes/packed/models/kerb-pavement-20-atlas.glb at -5.50 0 50.00 rot 180
+model scenes/packed/models/kerb-pavement-20-atlas.glb at 5.50 0 70.00
+model scenes/packed/models/kerb-pavement-20-atlas.glb at -5.50 0 70.00 rot 180
+model scenes/packed/models/kerb-pavement-20-atlas.glb at 5.50 0 90.00
+model scenes/packed/models/kerb-pavement-20-atlas.glb at -5.50 0 90.00 rot 180
+
+# Buildings: the kit puts every frontage on its own local +z, so the right
+# row needs rot -90 and the left rot 90 to face the road. Placed without
+# rotation a row shows nothing but blank side walls. Scale 1.5 turns the
+# 8.6 m fronts into 12.9 m ones, which is what fills 200 m with nine.
+model scenes/packed/models/b04-plaster.glb at 10.39 0.15 -51.60 rot -90 scale 1.5
+model scenes/packed/models/b02-stone.glb at 10.39 0.15 -34.48 rot -90 scale 1.5
+model scenes/packed/models/b01-plaster.glb at 10.39 0.15 -21.40 rot -90 scale 1.5
+model scenes/packed/models/b07-plaster.glb at 10.39 0.15 -9.68 rot -90 scale 1.5
+model scenes/packed/models/b00-brick.glb at 10.39 0.15 4.75 rot -90 scale 1.5
+model scenes/packed/models/b05-stone.glb at 10.39 0.15 18.05 rot -90 scale 1.5
+model scenes/packed/models/b03-brick.glb at 10.39 0.15 29.10 rot -90 scale 1.5
+model scenes/packed/models/b09-brick.glb at 10.39 0.15 39.70 rot -90 scale 1.5
+model scenes/packed/models/b08-stone.glb at 10.39 0.15 53.23 rot -90 scale 1.5
+model scenes/packed/models/b08-stone.glb at -10.39 0.15 -52.27 rot 90 scale 1.5
+model scenes/packed/models/b03-brick.glb at -10.39 0.15 -38.75 rot 90 scale 1.5
+model scenes/packed/models/b10-plaster.glb at -10.39 0.15 -28.60 rot 90 scale 1.5
+model scenes/packed/models/b00-brick.glb at -10.39 0.15 -16.20 rot 90 scale 1.5
+model scenes/packed/models/b01-plaster.glb at -10.39 0.15 -3.80 rot 90 scale 1.5
+model scenes/packed/models/b11-stone.glb at -10.39 0.15 6.80 rot 90 scale 1.5
+model scenes/packed/models/b04-plaster.glb at -10.39 0.15 21.45 rot 90 scale 1.5
+model scenes/packed/models/b09-brick.glb at -10.39 0.15 35.65 rot 90 scale 1.5
+model scenes/packed/models/b02-stone.glb at -10.39 0.15 49.18 rot 90 scale 1.5
+# left row runs z -60.00 .. 61.95 · right row z -60.00 .. 57.90
+
+# Cars at the kerb. Parked, not moving: a street where every car moves
+# reads as a race track, and one with none reads as a diorama.
+model scenes/player/car-240z.glb at -4.35 0.02 8.00 rot 0
+model scenes/player/car-datsun.glb at 4.35 0.02 18.00 rot 180
+
+# The player is NOT a node here. It is a people actor spawned by the
+# script (street200.lua), because animation only exists in the Lua people
+# system: the wasm exports no animation call at all, so a scene node can
+# only be slid across the ground, never made to walk.
+
+camera.position 0 1.60 0.0
+camera.target 0 1.30 30.0
+camera.fov 58
+
+# Late sun down the street and a warm sky over it: the sun gives the
+# colour, the sky gives the fill, so the shaded pavement still reads.
+light.direction 0.35 -0.55 -0.75
+light.color 1.0 0.96 0.90
+light.intensity 4.0
+sky.zenith 0.14 0.28 0.55
+sky.horizon 0.62 0.70 0.80
+sky.ground 0.40 0.38 0.35
+sky.fog 0.0002
+
+material.wetness 0.0
+
+script scenes/street200.lua
