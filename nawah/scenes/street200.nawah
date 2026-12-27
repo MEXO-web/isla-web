@@ -5,6 +5,9 @@
 name شارع ٢٠٠ × ٢٠٠
 
 # The plot. floor.glb is 400 x 400 m, so half scale is exactly 200 x 200 m.
+# A second copy at double scale (800 x 800 m) sits 2 cm under it, so the block
+# edge never shows against the sky: the ground runs on past it to the fog.
+model scenes/floor.glb at 0 -0.02 0 scale 2.0
 model scenes/floor.glb at 0 0 0 scale 0.5
 
 # The carriageway: two 5.5 m road tiles side by side make an 11 m street,
@@ -80,37 +83,33 @@ model scenes/packed/models/b02-stone.glb at -10.39 0.15 49.18 rot 90 scale 1.5
 
 # Cars at the kerb. Parked, not moving: a street where every car moves
 # reads as a race track, and one with none reads as a diorama.
-model scenes/player/Nissan240Z-lite.glb at 4.35 0.02 -52.00 rot 180
-model scenes/player/PorscheCarrera-lite.glb at -4.35 0.02 -34.00 rot 0
-model scenes/player/Nissan240Z-lite.glb at 4.35 0.02 -14.00 rot 180
-model scenes/player/PorscheTurbo-lite.glb at -4.35 0.02 8.00 rot 0
-model scenes/player/PorscheCarrera-lite.glb at 4.35 0.02 30.00 rot 180
-model scenes/player/Datsun240K-lite.glb at -4.35 0.02 52.00 rot 0
-model scenes/player/Aventador-lite.glb at 4.35 0.02 70.00 rot 180
+model scenes/player/sedan.glb at 4.35 0.02 -52.00 rot 180
+model scenes/player/taxi.glb at -4.35 0.02 -34.00 rot 0
+model scenes/player/sedan.glb at 4.35 0.02 -14.00 rot 180
+model scenes/player/taxi.glb at -4.35 0.02 8.00 rot 0
+model scenes/player/sedan.glb at 4.35 0.02 30.00 rot 180
+model scenes/player/taxi.glb at -4.35 0.02 52.00 rot 0
+model scenes/player/sedan.glb at 4.35 0.02 70.00 rot 180
 
-# The character in the middle of the street, seen from behind: this is the
-# frame the person is standing in. The ghost node is the walker the engine
-# draws in play mode; the visible figure is the same body, standing.
-# The character in the middle of the street is spawned by the script,
-# from the same real man model, so it stands in an animation.
+# The player is NOT a node here. It is a people actor spawned by the
+# script (street200.lua), because animation only exists in the Lua people
+# system: the wasm exports no animation call at all, so a scene node can
+# only be slid across the ground, never made to walk.
 
-model scenes/player/body.glb at 0 0 0 name player-body mode ghost
-
-camera.position 0 1.75 -4.2
-camera.target 0 1.18 45.0
+camera.position 0 1.60 0.0
+camera.target 0 1.30 30.0
 camera.fov 58
 
 # Late sun down the street and a warm sky over it: the sun gives the
 # colour, the sky gives the fill, so the shaded pavement still reads.
-light.direction 0.25 -0.70 -0.67
-light.color 1.0 0.90 0.74
-light.intensity 3.0
-sky.ambient 0.80
-sky.zenith 0.06 0.17 0.42
-sky.horizon 0.80 0.76 0.68
-sky.ground 0.38 0.34 0.28
-sky.fog 0.0032
+light.direction 0.35 -0.55 -0.75
+light.color 1.0 0.96 0.90
+light.intensity 4.0
+sky.zenith 0.14 0.28 0.55
+sky.horizon 0.62 0.70 0.80
+sky.ground 0.40 0.38 0.35
+sky.fog 0.0002
 
-material.wetness 0.5
+material.wetness 0.0
 
 script scenes/street200.lua
