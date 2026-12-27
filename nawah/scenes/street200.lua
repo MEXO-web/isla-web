@@ -74,9 +74,9 @@ print("nawah people.count", people.count())
 -- Walking the pavements, both ways, at walking speeds. The tenth value picks
 -- the female rig so the pavement is not six copies of the same man.
 local walkers = {
-  { 7.2, -46.0, 7.2, 18.0, 1.35, 1.00 },
-  { 8.1, 12.0, 8.1, -44.0, 1.15, 0.96, true },
-  { 6.6, -20.0, 6.6, 34.0, 1.45, 1.04 },
+  { 7.2, -46.0, 7.2, 18.0, 1.35, 0.90 },
+  { 8.1, 12.0, 8.1, -44.0, 1.15, 1.10, true },
+  { 6.6, -20.0, 6.6, 34.0, 1.62, 1.00 },
 }
 for _, w in ipairs(walkers) do
   local female = w[7]
@@ -105,13 +105,13 @@ people.do_(chatB, "walk", 900)
 local waiting = people.spawn(MALE, -6.9, -2.0, PAVE + MALE_H * 0.5)
 people.scale(waiting, MALE_S)
 people.route(waiting, { -6.9, -2.0, -6.9, 5.0, -6.9, -2.0 }, 0.8)
-people.do_(waiting, "walk", 900)
+people.do_(waiting, "idle", 900)   -- he is waiting, not walking: a different clip
 
 -- Two crossing the road: the avenue needs people on the asphalt, not only on
 -- the pavement. The road surface is 0, so no PAVE here.
 local crossers = {
-  { 7.4, -12.0, -7.4, -12.0, 1.20, 1.00 },
-  { -7.2, 4.0, 7.2, 6.5, 1.30, 0.97, true },
+  { 7.4, -12.0, -7.4, -12.0, 1.20, 0.92 },
+  { -7.2, 4.0, 7.2, 6.5, 1.55, 1.08, true },
 }
 for _, c in ipairs(crossers) do
   local female = c[7]
