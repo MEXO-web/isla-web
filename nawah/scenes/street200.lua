@@ -16,7 +16,8 @@ local MAN_S = 0.382       -- 4.841 m x 0.382 = 1.85 m
 local MALE_H = 1.80
 local FEMALE_H = 1.79
 local MAN_H = 1.85
-local PAVE = 0.155        -- measured pavement top
+local PAVE = 0.0          -- the pavement's walkable surface sits at road level;
+                          -- 0.155 (the kerb height) made every walker float
 
 -- The player, spawned FIRST: the actor pool is limited and actors spawned
 -- after it may be created but never simulated.
