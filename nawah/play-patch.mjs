@@ -25,9 +25,9 @@ function installTouchStyle() {
     const st = document.createElement('style');
     st.id = 'nawah-touch-size';
     st.textContent = [
-      '#nawah-touch{opacity:.55}',
-      '#nawah-touch>*{transform:scale(.45)!important;transform-origin:center center!important}',
-      '#nawah-touch .nt-mode{opacity:.7}',
+      '#nawah-touch{opacity:.82}',
+      '#nawah-touch>*{transform:scale(.55)!important;transform-origin:center center!important}',
+      '#nawah-touch .nt-mode{opacity:.85}',
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
   }
@@ -124,7 +124,6 @@ function patch(M) {
   const sync = () => {
     requestAnimationFrame(sync);
     frame++;
-    if (frame % 3 !== 0) return;
     const ptr = writeName();
     if (!ptr || typeof M._NawahSetNodePosition !== 'function') return;
     safe('set node position', () => M._NawahSetNodePosition(ptr, M._NawahWalkerX(), M._NawahWalkerY(), M._NawahWalkerZ()));
