@@ -13,7 +13,7 @@ function info() { return window.__nawahPatchInfo; }
    URL when the link sets one, otherwise this build tag, which is bumped with each
    upload. A changed file is therefore always a different URL. GLB requests are left
    alone because the atlas modules serve those from base64 by path. */
-const NAWAH_BUILD = 'v53';
+const NAWAH_BUILD = 'v54';
 const NAWAH_VERSION = (function () {
   try {
     const fromLink = new URLSearchParams(location.search).get('v');
@@ -59,7 +59,7 @@ function safe(label, fn, fallback) {
   }
 }
 
-import('./console-hook.js?v56').catch((e) => console.error('nawah: console hook failed', e));
+import('./console-hook.js?v57').catch((e) => console.error('nawah: console hook failed', e));
 import('./audio-v2.mjs').catch((e) => console.error('nawah: audio failed', e));
 
 /* The touch pad is drawn at desktop size and covers about a quarter of the frame,
@@ -272,6 +272,16 @@ function patch(M) {
       }
     }
   };
+  /* Debug switch for measurement: with the blobs parked far below the ground the frame
+     shows the scene exactly as it was before this feature, so one session can produce
+     a matched pair seconds apart instead of two frames an hour apart. */
+  let blobsOn = true;
+  M._NawahPatchBlobs = function (on) {
+    blobsOn = on === undefined ? !blobsOn : !!on;
+    info().blobsOn = blobsOn;
+    return blobsOn ? 1 : 0;
+  };
+
   const moveBlob = (b, x, z, on) => {
     if (!b.name || typeof M._NawahSetNodePosition !== 'function') return 0;
     const p = ptrFor(b.name);
@@ -404,7 +414,10 @@ function patch(M) {
     }
     /* Follow the actors: the person while walking, the vehicle while riding. The other
        blob is parked far below the ground so it costs a draw but shows nothing. */
-    if (blobs.player.name || blobs.car.name) {
+    if (!blobsOn) {
+      moveBlob(blobs.player, px, pz, false);
+      moveBlob(blobs.car, cx, cz, false);
+    } else if (blobs.player.name || blobs.car.name) {
       if (driving) {
         moveBlob(blobs.player, px, pz, false);
         moveBlob(blobs.car, cx, cz, true);
