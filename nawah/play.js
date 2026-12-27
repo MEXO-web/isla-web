@@ -73,7 +73,7 @@
           S.cz = cl(S.cz + (fz*S.fy+rz*S.fx)*sp*dt,-104,-90);
           setRot(M,S.car,S.yaw);
           setNode(M,S.car,S.cx,3.39,S.cz);
-          camFollow(M,S.cx,3.39+1.2,S.cz,cp,sp2,fx,fz);
+          camFollow(M,S.cx,3.39+1.2,S.cz,cp,sp2,fx,fz,dt);
           return;
         }
         var sp=2.6;
@@ -83,10 +83,10 @@
         if(S.jump>0){ S.jump-=dt; var t=1-(S.jump/0.7); y=3.39+1.2*4*t*(1-t); }
         setRot(M,S.node,S.yaw);
         setNode(M,S.node,S.px,y,S.pz);
-        camFollow(M,S.px,3.39+1.2,S.pz,cp,sp2,fx,fz);
+        camFollow(M,S.px,3.39+1.2,S.pz,cp,sp2,fx,fz,dt);
       }
 
-      function camFollow(M,px,py,pz,cp,sp2,fx,fz){
+      function camFollow(M,px,py,pz,cp,sp2,fx,fz,dt){
         var pvx=px, pvy=3.39+CAM_H, pvz=pz;
         var want=DESIRED, hit=want;
         var ex0=pvx - fx*cp*want, ey0=pvy - sp2*want, ez0=pvz - fz*cp*want;
