@@ -83,21 +83,16 @@ model scenes/packed/models/b02-stone.glb at -10.39 0.15 49.18 rot 90 scale 1.5
 
 # Cars at the kerb. Parked, not moving: a street where every car moves
 # reads as a race track, and one with none reads as a diorama.
-model scenes/player/sedan.glb at 4.35 0.02 -52.00 rot 180
-model scenes/player/taxi.glb at -4.35 0.02 -34.00 rot 0
-model scenes/player/sedan.glb at 4.35 0.02 -14.00 rot 180
-model scenes/player/taxi.glb at -4.35 0.02 8.00 rot 0
-model scenes/player/sedan.glb at 4.35 0.02 30.00 rot 180
-model scenes/player/taxi.glb at -4.35 0.02 52.00 rot 0
-model scenes/player/sedan.glb at 4.35 0.02 70.00 rot 180
+model scenes/player/car-240z.glb at -4.35 0.02 8.00 rot 0
+model scenes/player/car-datsun.glb at 4.35 0.02 18.00 rot 180
 
 # The player is NOT a node here. It is a people actor spawned by the
 # script (street200.lua), because animation only exists in the Lua people
 # system: the wasm exports no animation call at all, so a scene node can
 # only be slid across the ground, never made to walk.
 
-camera.position 0 1.60 0.0
-camera.target 0 1.30 30.0
+camera.position 0 2.60 -5.0
+camera.target 0 1.00 3.0
 camera.fov 58
 
 # Late sun down the street and a warm sky over it: the sun gives the
