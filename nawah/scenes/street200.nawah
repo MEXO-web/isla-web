@@ -87,6 +87,34 @@ model scenes/packed/models/b11-stone.glb at -10.39 0.15 6.80 rot 90 scale 1.5
 model scenes/packed/models/b04-plaster.glb at -10.39 0.15 21.45 rot 90 scale 1.5
 model scenes/packed/models/b09-brick.glb at -10.39 0.15 35.65 rot 90 scale 1.5
 model scenes/packed/models/b02-stone.glb at -10.39 0.15 49.18 rot 90 scale 1.5
+model scenes/packed/models/b00-brick.glb at 10.39 0.15 66.00 rot -90 scale 1.5
+model scenes/packed/models/b04-plaster.glb at -10.39 0.15 66.00 rot 90 scale 1.5
+model scenes/packed/models/b02-stone.glb at 10.39 0.15 -66.00 rot -90 scale 1.5
+model scenes/packed/models/b07-plaster.glb at -10.39 0.15 -66.00 rot 90 scale 1.5
+model scenes/packed/models/b04-plaster.glb at 10.39 0.15 79.00 rot -90 scale 1.5
+model scenes/packed/models/b09-brick.glb at -10.39 0.15 79.00 rot 90 scale 1.5
+model scenes/packed/models/b07-plaster.glb at 10.39 0.15 -79.00 rot -90 scale 1.5
+model scenes/packed/models/b11-stone.glb at -10.39 0.15 -79.00 rot 90 scale 1.5
+model scenes/packed/models/b09-brick.glb at 10.39 0.15 92.00 rot -90 scale 1.5
+model scenes/packed/models/b01-plaster.glb at -10.39 0.15 92.00 rot 90 scale 1.5
+model scenes/packed/models/b11-stone.glb at 10.39 0.15 -92.00 rot -90 scale 1.5
+model scenes/packed/models/b03-brick.glb at -10.39 0.15 -92.00 rot 90 scale 1.5
+model scenes/packed/models/b01-plaster.glb at 10.39 0.15 105.00 rot -90 scale 1.5
+model scenes/packed/models/b05-stone.glb at -10.39 0.15 105.00 rot 90 scale 1.5
+model scenes/packed/models/b03-brick.glb at 10.39 0.15 -105.00 rot -90 scale 1.5
+model scenes/packed/models/b08-stone.glb at -10.39 0.15 -105.00 rot 90 scale 1.5
+model scenes/packed/models/b05-stone.glb at 10.39 0.15 118.00 rot -90 scale 1.5
+model scenes/packed/models/b10-plaster.glb at -10.39 0.15 118.00 rot 90 scale 1.5
+model scenes/packed/models/b08-stone.glb at 10.39 0.15 -118.00 rot -90 scale 1.5
+model scenes/packed/models/b00-brick.glb at -10.39 0.15 -118.00 rot 90 scale 1.5
+model scenes/packed/models/b10-plaster.glb at 10.39 0.15 131.00 rot -90 scale 1.5
+model scenes/packed/models/b02-stone.glb at -10.39 0.15 131.00 rot 90 scale 1.5
+model scenes/packed/models/b00-brick.glb at 10.39 0.15 -131.00 rot -90 scale 1.5
+model scenes/packed/models/b04-plaster.glb at -10.39 0.15 -131.00 rot 90 scale 1.5
+model scenes/packed/models/b02-stone.glb at 10.39 0.15 144.00 rot -90 scale 1.5
+model scenes/packed/models/b07-plaster.glb at -10.39 0.15 144.00 rot 90 scale 1.5
+model scenes/packed/models/b04-plaster.glb at 10.39 0.15 -144.00 rot -90 scale 1.5
+model scenes/packed/models/b09-brick.glb at -10.39 0.15 -144.00 rot 90 scale 1.5
 # left row runs z -60.00 .. 61.95 · right row z -60.00 .. 57.90
 
 # Cars at the kerb. Parked, not moving: a street where every car moves
@@ -111,7 +139,7 @@ light.intensity 4.0
 sky.zenith 0.20 0.30 0.44
 sky.horizon 0.62 0.70 0.80
 sky.ground 0.40 0.38 0.35
-sky.fog 0.006
+sky.fog 0.010
 sky.ambient 0.22
 
 material.wetness 0.0
