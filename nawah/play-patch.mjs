@@ -13,7 +13,7 @@ function info() { return window.__nawahPatchInfo; }
    URL when the link sets one, otherwise this build tag, which is bumped with each
    upload. A changed file is therefore always a different URL. GLB requests are left
    alone because the atlas modules serve those from base64 by path. */
-const NAWAH_BUILD = 'v43';
+const NAWAH_BUILD = 'v44';
 const NAWAH_VERSION = (function () {
   try {
     const fromLink = new URLSearchParams(location.search).get('v');
@@ -59,7 +59,7 @@ function safe(label, fn, fallback) {
   }
 }
 
-import('./console-hook.js?v46').catch((e) => console.error('nawah: console hook failed', e));
+import('./console-hook.js?v47').catch((e) => console.error('nawah: console hook failed', e));
 import('./audio-v2.mjs').catch((e) => console.error('nawah: audio failed', e));
 
 /* The touch pad is drawn at desktop size and covers about a quarter of the frame,
@@ -340,7 +340,7 @@ function patch(M) {
     const speed = lastSprint ? RUN : WALK;
     if (driving && !externalDrive && typeof M._NawahVehicleDrive === 'function') {
       safe('drive car', () => M._NawahVehicleDrive(lastRight, lastFwd, 0, 0));
-      safe('ride man', () => M._NawahSetNodePosition(ptr, cx, cy + 0.15, cz));
+      safe('ride man', () => M._NawahSetNodePosition(ptr, cx, cy - 0.72, cz));
       px = cx; py = cy; pz = cz;
     } else {
       px += lastRight * speed * dt;
