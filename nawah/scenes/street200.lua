@@ -122,6 +122,24 @@ people.scale(waiting, MALE_S)
 people.route(waiting, { -6.9, -2.0, -6.9, 5.0, -6.9, -2.0 }, 0.8)
 people.do_(waiting, "walk", 900)
 
+-- Two crossing the road: the avenue needs people on the asphalt, not only on
+-- the pavement. The road surface is 0, so no PAVE here.
+local crossers = {
+  { 7.4, -12.0, -7.4, -12.0, 1.20, 1.00 },
+  { -7.2, 4.0, 7.2, 6.5, 1.30, 0.97, true },
+}
+for _, c in ipairs(crossers) do
+  local female = c[7]
+  local path = female and FEMALE or MALE
+  local bodyScale = c[6] * (female and FEMALE_S or MALE_S)
+  local bodyHeight = (female and FEMALE_H or MALE_H) * c[6]
+  local who = people.spawn(path, c[1], c[2], 0.0 + bodyHeight * 0.5 - FOOT_DROP)
+  people.stride(who, 0.654)
+  people.scale(who, bodyScale)
+  people.route(who, { c[1], c[2], c[3], c[4] }, c[5])
+  people.do_(who, "walk", 900)
+end
+
 
 -- Traffic, one lane each way, on the 11 m carriageway.
 -- The third moving car is the user's own Porsche, not the CarKit sedan.
