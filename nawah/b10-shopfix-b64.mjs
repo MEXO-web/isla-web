@@ -1,4 +1,4 @@
-/* b10-shopfix-b64.mjs - b10 building with the shopfront corrected: darker interiors, reflection texture on the glass, normalised glass UVs.
+/* b10-shopfix-b64.mjs - b10 building with the shopfront corrected.
  * Registers scenes/packed/models/b10-plaster.glb from memory instead of the network.
  * Serves 140755 bytes.
  */
@@ -47,7 +47,7 @@ export function register() {
   if (origFetch) {
     window.fetch = function (input, init) {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
-      if (matches(url)) {
+      if (matches(url)) try {
         const all = bytes();
         const r = slice(all, init && init.headers);
         const headers = {
@@ -57,6 +57,9 @@ export function register() {
         };
         if (r.partial) headers['content-range'] = 'bytes ' + r.start + '-' + r.end + '/' + all.length;
         return Promise.resolve(new Response(r.data, { status: r.partial ? 206 : 200, headers }));
+      }
+      } catch (e) {
+        try { console.error('[nawah module] failed to serve ' + PATH + ': ' + (e && e.message)); } catch (_) {}
       }
       return origFetch(input, init);
     };

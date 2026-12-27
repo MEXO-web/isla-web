@@ -1,3 +1,26 @@
+import './b01-atlas-b64.mjs?v38'
+import './kerb-atlas-b64.mjs?v38'
+import './b00-brick-atlas-b64.mjs?v38'
+import './b01-plaster-atlas-b64.mjs?v38'
+import './b02-stone-atlas-b64.mjs?v38'
+import './b03-brick-atlas-b64.mjs?v38'
+import './b04-plaster-atlas-b64.mjs?v38'
+import './b05-stone-atlas-b64.mjs?v38'
+import './b07-plaster-atlas-b64.mjs?v38'
+import './b08-stone-atlas-b64.mjs?v38'
+import './b09-brick-atlas-b64.mjs?v38'
+import './b10-plaster-atlas-b64.mjs?v38'
+import './b11-stone-atlas-b64.mjs?v38'
+import './road-grid-b64.mjs?v38'
+import './pavement-grid-b64.mjs?v38'
+import './ground-base-b64.mjs?v38'
+import './play-patch.mjs?v38'
+import './markings-grid-b64.mjs?v38'
+import './lamps-grid-b64.mjs?v38'
+import './manholes-grid-b64.mjs?v38'
+import './plates-grid-b64.mjs?v38'
+import './man-bright-b64.mjs?v38'
+import './b10-shopfix-b64.mjs?v38'
 /* On-page console: every console.* call and every engine print is mirrored into
  * a fixed <pre id="nawah-console"> so a screenshot shows the text even when the
  * browser console is not reachable. Read it with
@@ -51,39 +74,3 @@
 })();
 
 /* The engine patch and the audio system ride along with this module. */
-import './b01-atlas-b64.mjs?v37';
-import './kerb-atlas-b64.mjs?v37';
-import './kerb-atlas-b64.mjs?v37';
-import './b00-brick-atlas-b64.mjs?v37';
-import './b01-plaster-atlas-b64.mjs?v37';
-import './b02-stone-atlas-b64.mjs?v37';
-import './b03-brick-atlas-b64.mjs?v37';
-import './b04-plaster-atlas-b64.mjs?v37';
-import './b05-stone-atlas-b64.mjs?v37';
-import './b07-plaster-atlas-b64.mjs?v37';
-import './b08-stone-atlas-b64.mjs?v37';
-import './b09-brick-atlas-b64.mjs?v37';
-import './b10-plaster-atlas-b64.mjs?v37';
-import './b11-stone-atlas-b64.mjs?v37';
-import './road-grid-b64.mjs?v37';
-import './pavement-grid-b64.mjs?v37';
-import './ground-base-b64.mjs?v37';
-import './markings-grid-b64.mjs?v37'
-import './lamps-grid-b64.mjs?v37'
-import './manholes-grid-b64.mjs?v37'
-import './plates-grid-b64.mjs?v37'
-import './man-bright-b64.mjs?v37'
-import './b10-shopfix-b64.mjs?v37'
-import './markings-grid-b64.mjs?v37'
-import './lamps-grid-b64.mjs?v37'
-import './manholes-grid-b64.mjs?v37'
-import './plates-grid-b64.mjs?v37'
-import './man-bright-b64.mjs?v37'
-import './b10-shopfix-b64.mjs?v37'
-import './markings-grid-b64.mjs?v37'
-import './lamps-grid-b64.mjs?v37'
-import './manholes-grid-b64.mjs?v37'
-import './plates-grid-b64.mjs?v37'
-import './man-bright-b64.mjs?v37'
-import './b10-shopfix-b64.mjs?v37'
-import './play-patch.mjs?v37';
