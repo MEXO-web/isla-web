@@ -51,21 +51,27 @@
 })();
 
 /* The engine patch and the audio system ride along with this module. */
-import './b01-atlas-b64.mjs?v34b';
-import './kerb-atlas-b64.mjs?v34b';
-import './kerb-atlas-b64.mjs?v34b';
-import './b00-brick-atlas-b64.mjs?v34b';
-import './b01-plaster-atlas-b64.mjs?v34b';
-import './b02-stone-atlas-b64.mjs?v34b';
-import './b03-brick-atlas-b64.mjs?v34b';
-import './b04-plaster-atlas-b64.mjs?v34b';
-import './b05-stone-atlas-b64.mjs?v34b';
-import './b07-plaster-atlas-b64.mjs?v34b';
-import './b08-stone-atlas-b64.mjs?v34b';
-import './b09-brick-atlas-b64.mjs?v34b';
-import './b10-plaster-atlas-b64.mjs?v34b';
-import './b11-stone-atlas-b64.mjs?v34b';
-import './road-grid-b64.mjs?v34b';
-import './pavement-grid-b64.mjs?v34b';
-import './ground-base-b64.mjs?v34b';
-import './play-patch.mjs?v34b';
+import './b01-atlas-b64.mjs?v35';
+import './kerb-atlas-b64.mjs?v35';
+import './kerb-atlas-b64.mjs?v35';
+import './b00-brick-atlas-b64.mjs?v35';
+import './b01-plaster-atlas-b64.mjs?v35';
+import './b02-stone-atlas-b64.mjs?v35';
+import './b03-brick-atlas-b64.mjs?v35';
+import './b04-plaster-atlas-b64.mjs?v35';
+import './b05-stone-atlas-b64.mjs?v35';
+import './b07-plaster-atlas-b64.mjs?v35';
+import './b08-stone-atlas-b64.mjs?v35';
+import './b09-brick-atlas-b64.mjs?v35';
+import './b10-plaster-atlas-b64.mjs?v35';
+import './b11-stone-atlas-b64.mjs?v35';
+import './road-grid-b64.mjs?v35';
+import './pavement-grid-b64.mjs?v35';
+import './ground-base-b64.mjs?v35';
+import './markings-grid-b64.mjs?v35'
+import './lamps-grid-b64.mjs?v35'
+import './manholes-grid-b64.mjs?v35'
+import './plates-grid-b64.mjs?v35'
+import './man-bright-b64.mjs?v35'
+import './b10-shopfix-b64.mjs?v35'
+import './play-patch.mjs?v35';
