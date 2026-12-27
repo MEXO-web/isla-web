@@ -109,7 +109,7 @@ function patch(M) {
     /* The scene's road model alone carries 105 MB of textures, so the texture cap matters
        more than the canvas on a phone. A ?q=a,b,c,d URL parameter overrides the four
        arguments so the same published build can be A/B tested without another upload. */
-    let args = [2048, 512, 50, 2];
+    let args = [2048, 512, 200, 2];
     let tierName = 'low';
     const q = new URLSearchParams(location.search).get('q');
     if (q) {
