@@ -90,9 +90,9 @@ print("nawah people.count", people.count())
 -- Walking the pavements, both ways, at walking speeds. The tenth value picks
 -- the female rig so the pavement is not six copies of the same man.
 local walkers = {
-  { 6.3, -46.0, 6.3, 18.0, 1.35, 0.90 },
-  { 6.7, 12.0, 6.7, -44.0, 1.15, 1.10, true },
-  { 7.0, -20.0, 7.0, 34.0, 1.62, 1.00 },
+  { 6.2, -46.0, 6.2, 18.0, 1.35, 0.90 },
+  { 6.8, 12.0, 6.8, -44.0, 1.15, 1.10, true },
+  { 7.4, -20.0, 7.4, 34.0, 1.62, 1.00 },
 }
 -- Shirt colours, from the engine's own street-life.lua: red, blue, tan. The
 -- earlier blue-grey set was so close to the rig's own colour that six men read
