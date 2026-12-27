@@ -42,7 +42,7 @@ function onUpdate(dt)
   local x, y, z = player.position()
   camera.set(x + 4.0, y + 1.7, z - 3.0)
   camera.lookAt(x, y + 1.0, z + 2.0)
-  people.route(PLAYER, { x + 0.7, z - 0.7, x + 0.7, z - 0.68 }, 0.25)
+  people.route(PLAYER, { x + 0.7, z - 0.7, x + 0.7, z - 0.68 }, 8.0)
 end
 
 print("nawah people.count", people.count())
