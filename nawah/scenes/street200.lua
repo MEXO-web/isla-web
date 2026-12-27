@@ -30,11 +30,20 @@ people.scale(PLAYER, MAN_S)
 -- from street-life.lua, which the engine plays on this same rig.
 people.do_(PLAYER, "walk", 900)
 -- Up the avenue, away from the camera, at a walking pace.
--- The camera in the scene file is fixed, and the engine has no per-frame Lua
--- hook and no camera-follow call, so the player walks a there-and-back route
--- instead of a one-way one: he stays inside the frame the whole time rather
--- than shrinking into the distance and never coming back.
-people.route(PLAYER, { 0.0, 8.0, 0.0, 26.0, 0.0, 8.0 }, 1.4)
+-- The engine calls onUpdate(dt) every frame, so the walk and the camera are
+-- driven from Lua rather than frozen at load: player.drive moves the engine's
+-- player, the visible actor is re-routed onto the player's position each frame
+-- (which is what keeps his legs walking instead of sliding in bind pose), and
+-- the camera sits three metres behind him.
+player.enable(1, 1, 1)
+
+function onUpdate(dt)
+  player.drive(0.0, 1.0)
+  local x, y, z = player.position()
+  camera.set(x + 4.0, y + 1.7, z - 3.0)
+  camera.lookAt(x, y + 1.0, z + 2.0)
+  people.route(PLAYER, { x + 0.7, z - 0.7, x + 0.7, z - 0.68 }, 0.25)
+end
 
 print("nawah people.count", people.count())
 
