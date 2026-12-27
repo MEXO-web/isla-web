@@ -71,7 +71,7 @@ function findCarNode(M) {
     for (let i = 0; i < n; i++) {
       const p = M._NawahNodeName ? M._NawahNodeName(i) : 0;
       const nm = p && M.UTF8ToString ? M.UTF8ToString(p) : '';
-      if (nm && /Nissan240Z|PorscheCarrera|PorscheTurbo|Datsun240K|Aventador|SportsCar|NormalCar|Taxi|SUV/i.test(nm)) {
+      if (nm && /car-|240z|carrera|datsun|porsche|nissan|taxi|suv/i.test(nm)) {
         return { index: i, name: nm };
       }
     }
