@@ -326,6 +326,9 @@
   var POS = null;
   function layout() {
     var p = place(), W = vw(), H = vh();
+    /* The page can sit inside a transformed ancestor, which turns position:fixed
+     * into a zero-sized containing block. Size the layer explicitly. */
+    if (root) { root.style.width = W + "px"; root.style.height = H + "px"; root.style.left = "0"; root.style.top = "0"; }
     function put(id, g) {
       var b = btns[id]; if (!b) return;
       b.style.width = b.style.height = g.d + "px";
@@ -386,6 +389,9 @@
     wireStick(); wireLook();
     document.body.appendChild(root);
     layout();
+    requestAnimationFrame(layout);
+    setTimeout(layout, 120);
+    setTimeout(layout, 600);
     window.addEventListener("resize", layout);
     watchEditor();
     window.addEventListener("orientationchange", function () { setTimeout(layout, 250); });
