@@ -100,11 +100,22 @@ function patch(M) {
   if (M.__nawahPatch) return;
   M.__nawahPatch = true;
 
-  /* Quality tier first: the measured difference on street200 is 3 fps -> 227 fps.
-     NawahSetQuality takes four flags; (1,1,1,1) lands tier 2. */
-  safe('set quality', () => { if (typeof M._NawahSetQuality === 'function') M._NawahSetQuality(1, 1, 1, 1); });
-  const qualityTier = safe('quality tier', () => (typeof M._NawahQualityTier === 'function' ? M._NawahQualityTier() : null), null);
-  console.log('nawah: quality tier =', qualityTier);
+  /* Canvas resolution is the real performance lever: the engine measured 2.3 -> 8.8 fps
+     on the same scene with a 512 canvas and a 50 m shadow range, while the AO rebuild
+     count changed nothing. The export table types the fourth argument as i32, so a tier
+     number is passed, not a string; the tier that comes back is recorded. */
+  const qualityTier = safe('set quality', () => {
+    if (typeof M._NawahSetQuality !== 'function') return null;
+    let tier = null;
+    for (const flag of [2, 1, 0]) {
+      try { M._NawahSetQuality(512, 512, 50, flag); } catch (e) { info().errors.push('quality: ' + String((e && e.message) || e)); }
+      const t = typeof M._NawahQualityTier === 'function' ? M._NawahQualityTier() : null;
+      info().qualityFlag = flag;
+      if (t !== null) { tier = t; break; }
+    }
+    return tier;
+  }, null);
+  console.log('nawah: quality tier =', qualityTier, 'flag =', info().qualityFlag);
 
   let car = findCarNode(M);
   const playerNode = findPlayerNodeName(M);
@@ -248,6 +259,9 @@ function patch(M) {
       info().input = { fwd: lastFwd, right: lastRight, sprint: lastSprint };
       info().speed = speed;
       info().frames = frame;
+      info().framesDrawn = safe('frames drawn', () => (typeof M._NawahFramesDrawn === 'function' ? M._NawahFramesDrawn() : null), null);
+      info().shadowBytes = safe('shadow bytes', () => (typeof M._NawahShadowBytes === 'function' ? M._NawahShadowBytes() : null), null);
+      info().textureBytes = safe('texture bytes', () => (typeof M._NawahTextureBytes === 'function' ? M._NawahTextureBytes() : null), null);
     }
   };
   requestAnimationFrame(sync);
