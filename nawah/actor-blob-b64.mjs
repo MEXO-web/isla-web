@@ -75,7 +75,7 @@ export function register() {
     window.fetch = function (input, init) {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
       if (matches(url)) {
-        const all = which(url) === 'car' ? bytesCar() : bytes();
+        const all = which(self.__nawahUrl) === 'car' ? bytesCar() : bytes();
         const r = slice(all, init && init.headers);
         const headers = {
           'content-type': 'model/gltf-binary',
@@ -105,7 +105,7 @@ export function register() {
     P.send = function (body) {
       if (!matches(this.__nawahUrl)) return origSend.apply(this, arguments);
       const self = this;
-      const all = which(url) === 'car' ? bytesCar() : bytes();
+      const all = which(self.__nawahUrl) === 'car' ? bytesCar() : bytes();
       const r = slice(all, { get: () => self.__nawahRange });
       const text = new TextDecoder().decode(r.data);
       const def = (k, v) => { try { Object.defineProperty(self, k, { value: v, configurable: true }); } catch (e) {} };
