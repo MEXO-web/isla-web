@@ -22,7 +22,7 @@
       M.__nawahGame=true;
       var orig=M._NawahInputMove;
       M._NawahInputMove=function(a,b,c,d){ S.fx=a; S.fy=b; if(orig) try{ orig(a,b,c,d); }catch(e){} return 1; };
-      M._NawahJump=function(){ if(S.jump<=0) S.jump=0.55; return 1; };
+      M._NawahJump=function(){ if(S.jump<=0) S.jump=0.7; return 1; };
       M._NawahEnterVehicle=function(){ S.inCar=true; return 1; };
       M._NawahVehicleDrive=function(){ return 1; };
       M._NawahFire=function(){ return 1; };
@@ -45,9 +45,9 @@
         var sp=2.6;
         S.px += S.fy*sp*dt; S.pz += S.fx*sp*dt;
         var y=3.39;
-        if(S.jump>0){ S.jump-=dt; var t=1-(S.jump/0.55); y=3.39+1.2*4*t*(1-t); }
+        if(S.jump>0){ S.jump-=dt; var t=1-(S.jump/0.7); y=3.39+1.2*4*t*(1-t); }
         setNode(M,S.node,S.px,y,S.pz);
-        setCam(M,S.px-4.5,y+1.7,S.pz, S.px,y+1.2,S.pz);
+        setCam(M,S.px-4.5,3.39+1.7,S.pz, S.px,3.39+1.2,S.pz);
       }
       requestAnimationFrame(tick);
     }
