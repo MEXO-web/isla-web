@@ -48,17 +48,6 @@ function findPlayerNodeName(M) {
   }, null);
 }
 
-/* The scene never spawns the walker by itself: NawahWalkerEnable is exported by
- * the build but nothing calls it, so WalkerX/Y/Z stay 0,0,0 and the touch stick
- * drives a body that does not exist. Spawn it, then hide the placeholder card. */
-function spawnWalker(M) {
-  const rc = safe('walker enable', () => (typeof M._NawahWalkerEnable === 'function' ? M._NawahWalkerEnable(0, 0, 0) : null), null);
-  console.log('nawah: walker enable(0,0,0) =', rc);
-  const show = safe('walker show', () => (typeof M._NawahWalkerShow === 'function' ? M._NawahWalkerShow(0) : null), null);
-  console.log('nawah: walker show(0) =', show);
-  return rc;
-}
-
 function patch(M) {
   if (M.__nawahPatch) return;
   M.__nawahPatch = true;
@@ -69,14 +58,13 @@ function patch(M) {
   const qualityTier = safe('quality tier', () => (typeof M._NawahQualityTier === 'function' ? M._NawahQualityTier() : null), null);
   console.log('nawah: quality tier =', qualityTier);
 
-  const walkerEnable = spawnWalker(M);
   const car = findCarNode(M);
   const playerNode = findPlayerNodeName(M);
   const start = window.__nawahCarStart || { x: 0, y: GROUND_Y, z: -97 };
 
   info().state = 'patched';
   info().car = car;
-  info().walkerEnable = walkerEnable;
+  info().walkerOwnedByScene = true;
   info().qualityTier = qualityTier;
   info().playerNode = playerNode;
   info().carStart = start;
