@@ -80,20 +80,20 @@ model scenes/packed/models/b02-stone.glb at -10.39 0.15 49.18 rot 90 scale 1.5
 
 # Cars at the kerb. Parked, not moving: a street where every car moves
 # reads as a race track, and one with none reads as a diorama.
-model scenes/player/SUV.glb at 4.35 0.02 -52.00 rot 180
-model scenes/player/Taxi.glb at -4.35 0.02 -34.00 rot 0
-model scenes/player/NormalCar1.glb at 4.35 0.02 -14.00 rot 180
-model scenes/player/SUV.glb at -4.35 0.02 8.00 rot 0
-model scenes/player/Taxi.glb at 4.35 0.02 30.00 rot 180
-model scenes/player/NormalCar1.glb at -4.35 0.02 52.00 rot 0
-model scenes/player/SportsCar.glb at 4.35 0.02 70.00 rot 180
+model scenes/player/Nissan240Z-lite.glb at 4.35 0.02 -52.00 rot 180
+model scenes/player/PorscheCarrera-lite.glb at -4.35 0.02 -34.00 rot 0
+model scenes/player/Nissan240Z-lite.glb at 4.35 0.02 -14.00 rot 180
+model scenes/player/PorscheTurbo-lite.glb at -4.35 0.02 8.00 rot 0
+model scenes/player/PorscheCarrera-lite.glb at 4.35 0.02 30.00 rot 180
+model scenes/player/Datsun240K-lite.glb at -4.35 0.02 52.00 rot 0
+model scenes/player/Aventador-lite.glb at 4.35 0.02 70.00 rot 180
 
 # The character in the middle of the street, seen from behind: this is the
 # frame the person is standing in. The ghost node is the walker the engine
 # draws in play mode; the visible figure is the same body, standing.
-# The character in the middle of the street, seen from behind. A scene
-# node, because the engine will not let JS move a script-spawned actor.
-model scenes/player/person-a.glb at 0 0 0 rot 180
+# The character in the middle of the street is spawned by the script,
+# from the same real man model, so it stands in an animation.
+
 model scenes/player/body.glb at 0 0 0 name player-body mode ghost
 
 camera.position 0 1.75 -4.2
@@ -102,15 +102,15 @@ camera.fov 58
 
 # Late sun down the street and a warm sky over it: the sun gives the
 # colour, the sky gives the fill, so the shaded pavement still reads.
-light.direction 0.42 -0.52 -0.74
-light.color 1.0 0.94 0.85
-light.intensity 2.4
-sky.ambient 1.0
-sky.zenith 0.07 0.18 0.45
-sky.horizon 0.66 0.62 0.54
-sky.ground 0.42 0.35 0.27
+light.direction 0.25 -0.70 -0.67
+light.color 1.0 0.90 0.74
+light.intensity 3.0
+sky.ambient 0.80
+sky.zenith 0.06 0.17 0.42
+sky.horizon 0.80 0.76 0.68
+sky.ground 0.38 0.34 0.28
 sky.fog 0.0032
 
-material.wetness 0.55
+material.wetness 0.5
 
 script scenes/street200.lua
