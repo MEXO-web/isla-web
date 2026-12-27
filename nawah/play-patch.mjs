@@ -321,9 +321,20 @@ function patch(M) {
 
   /* play.js's VehicleDrive is a stub that returns 1, and the touch pad calls it as
      NawahVehicleDrive(steer, throttle, brake, handbrake). The engine has no vehicle
-     drive, so the car is moved as a node. Set window.__nawahCarStart = {x,y,z} to
-     place it where the scene actually put it. */
-  let cx = start.x, cy = start.y, cz = start.z, yaw = 0, speed = 0;
+     drive, so the car is moved as a node. NawahSetNodePosition wants a name pointer, not
+     an index - passing the index silently did nothing - so the name lives in scratch space
+     at the end of the heap. Set window.__nawahCarStart = {x,y,z} to place it. */
+  let cx = start.x, cy = start.y, cz = start.z, yaw = 0, speed = 0, carCalls = 0;
+  let carPtr = 0;
+  const carNamePtr = () => {
+    if (!car || typeof M.stringToUTF8 !== 'function' || !M.HEAPU8) return 0;
+    const want = M.HEAPU8.length - 2048;
+    if (want !== carPtr) {
+      carPtr = want;
+      M.stringToUTF8(car.name, carPtr, 200);
+    }
+    return carPtr;
+  };
   M._NawahVehicleDrive = function (steer, throttle, brake, handbrake) {
     if (!car) return 0;
     const t = (window.__nawahTouch && window.__nawahTouch.state) || {};
@@ -338,10 +349,14 @@ function patch(M) {
     yaw += steer * 1.7 * h;
     cx += Math.cos(yaw) * speed * h;
     cz += Math.sin(yaw) * speed * h;
+    carCalls++;
     safe('car move', () => {
-      if (M._NawahSetNodePosition) M._NawahSetNodePosition(car.index, cx, cy, cz);
-      if (M._NawahSetNodeRotation) M._NawahSetNodeRotation(car.index, yaw);
+      const ptr2 = carNamePtr();
+      if (ptr2 && M._NawahSetNodePosition) M._NawahSetNodePosition(ptr2, cx, cy, cz);
+      if (ptr2 && M._NawahSetNodeRotation) M._NawahSetNodeRotation(ptr2, yaw);
     });
+    info().vehicle = { x: Math.round(cx * 100) / 100, y: Math.round(cy * 100) / 100, z: Math.round(cz * 100) / 100,
+      speed: Math.round(speed * 100) / 100, yaw: Math.round(yaw * 100) / 100, calls: carCalls, ptr: carPtr };
     return 1;
   };
 }
