@@ -60,28 +60,17 @@ local function readUp()
   return v
 end
 
--- Stride probe. people.stride(handle, metres) sets how far the legs travel per
--- cycle, so it is the knob for foot slide. The player has no stride set at all,
--- which is why his feet skate. This walks him through the three values the
--- brain asked for, eight seconds each, and prints which one is live so a frame
--- can be matched to a number.
-local strides = { 0.654, 1.0, 1.4 }
-local strideIndex = 0
-local strideClock = 0
-people.stride(PLAYER, strides[1])
-print("street200 stride " .. strides[1])
+-- Stride: 0.654 m per cycle is the value the engine's own scenes use for this
+-- rig and clip (anim-demo.lua, street-life.lua: "stride length, so the feet
+-- stop sliding"). The player had none, which is why his feet skated. Measured
+-- on the live scene: at 0.654 the legs swing to a full walking split; at 1.0
+-- they are tighter; at 1.4 they stay almost together, i.e. a shuffle.
+people.stride(PLAYER, 0.654)
 
 function onUpdate(dt)
   -- The engine's walker is not moved from here any more: play-patch owns the
   -- player and the camera, and driving both fought it. It stays put.
   player.drive(0, 0)
-  strideClock = strideClock + dt
-  if strideClock >= 8.0 then
-    strideClock = 0
-    strideIndex = strideIndex % 3 + 1
-    people.stride(PLAYER, strides[strideIndex])
-    print("street200 stride " .. strides[strideIndex])
-  end
   local up = readUp()
   if up > 0.95 then
     if not punching then
