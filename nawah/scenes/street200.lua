@@ -42,15 +42,34 @@ people.do_(PLAYER, "walk", 900)
 -- move. He is spawned beside the walker's start and carries the walk clip.
 local WALK = 0.35
 local n = 0
+local sprinting = false
 player.enable(1, 1, 1)
+
+-- Clip names read out of man.glb itself: the eleven animations are
+-- HumanArmature|Man_Clapping, |Man_Death, idle, |Man_Jump, |Man_Punch,
+-- |Man_Run, |Man_RunningJump, |Man_Sitting, |Man_SwordSlash and walk.
+-- Only walk and idle are bare - the rest need the "HumanArmature|" prefix,
+-- so people.do_(h, "Man_Run", ...) silently falls back to the bind pose.
+function punch() people.do_(PLAYER, "HumanArmature|Man_Punch", 400) end
+function jump()  people.do_(PLAYER, "HumanArmature|Man_Jump", 600) end
 
 function onUpdate(dt)
   n = n + 1
   player.drive(input.right() * WALK, input.forward() * WALK)
+  -- Only switch clip on a change of state: re-issuing do_ every frame restarts
+  -- the clip each frame and the legs never get past the first pose.
+  local wantSprint = input.sprint() and true or false
+  if wantSprint ~= sprinting then
+    sprinting = wantSprint
+    if wantSprint then
+      people.do_(PLAYER, "HumanArmature|Man_Run", 200)
+    else
+      people.do_(PLAYER, "walk", 300)
+    end
+  end
   -- The camera is re-seated every fourth frame: moving it every frame makes the
   -- engine rebuild its ambient occlusion each frame, which is what dropped the
-  -- scene from 370 fps standing to 22 fps walking. The walk itself still runs
-  -- every frame, so the step stays smooth.
+  -- scene from 370 fps standing to 22 fps walking.
   if n % 4 ~= 0 then return end
   local x, y, z = player.position()
   camera.set(x, y + 2.6, z - 5.0)
