@@ -1,24 +1,24 @@
-import './b00-brick-atlas-b64.mjs?v47'
-import './b01-plaster-atlas-b64.mjs?v47'
-import './b02-stone-atlas-b64.mjs?v47'
-import './b03-brick-atlas-b64.mjs?v47'
-import './b04-plaster-atlas-b64.mjs?v47'
-import './b05-stone-atlas-b64.mjs?v47'
-import './b07-plaster-atlas-b64.mjs?v47'
-import './b08-stone-atlas-b64.mjs?v47'
-import './b09-brick-atlas-b64.mjs?v47'
-import './b10-plaster-atlas-b64.mjs?v47'
-import './b11-stone-atlas-b64.mjs?v47'
-import './road3-b64.mjs?v47';
-import './pavement2-b64.mjs?v47';
-import './ground3-b64.mjs?v47';
-import './play-patch.mjs?v47'
-import './markings-grid-b64.mjs?v47'
-import './lamps-grid-b64.mjs?v47'
-import './manholes-grid-b64.mjs?v47'
-import './plates-grid-b64.mjs?v47'
-import './man-bright-b64.mjs?v47'
-import './b10-shopfix-b64.mjs?v47'
+import './b00-brick-atlas-b64.mjs?v48'
+import './b01-plaster-atlas-b64.mjs?v48'
+import './b02-stone-atlas-b64.mjs?v48'
+import './b03-brick-atlas-b64.mjs?v48'
+import './b04-plaster-atlas-b64.mjs?v48'
+import './b05-stone-atlas-b64.mjs?v48'
+import './b07-plaster-atlas-b64.mjs?v48'
+import './b08-stone-atlas-b64.mjs?v48'
+import './b09-brick-atlas-b64.mjs?v48'
+import './b10-plaster-atlas-b64.mjs?v48'
+import './b11-stone-atlas-b64.mjs?v48'
+import './road3-b64.mjs?v48';
+import './pavement2-b64.mjs?v48';
+import './ground3-b64.mjs?v48';
+import './play-patch.mjs?v48'
+import './markings-grid-b64.mjs?v48'
+import './lamps-grid-b64.mjs?v48'
+import './manholes-grid-b64.mjs?v48'
+import './plates-grid-b64.mjs?v48'
+import './man-bright-b64.mjs?v48'
+import './b10-shopfix-b64.mjs?v48'
 /* On-page console: every console.* call and every engine print is mirrored into
  * a fixed <pre id="nawah-console"> so a screenshot shows the text even when the
  * browser console is not reachable. Read it with
