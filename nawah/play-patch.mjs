@@ -109,14 +109,30 @@ function patch(M) {
     /* The scene's road model alone carries 105 MB of textures, so the texture cap matters
        more than the canvas on a phone. A ?q=a,b,c,d URL parameter overrides the four
        arguments so the same published build can be A/B tested without another upload. */
-    let args = [512, 256, 50, 2];
+    let args = [1024, 512, 50, 2];
+    let tierName = 'low';
     const q = new URLSearchParams(location.search).get('q');
     if (q) {
       const parts = q.split(',').map((v) => Number(v));
-      if (parts.length === 4 && parts.every((v) => Number.isFinite(v))) args = parts;
+      if (parts.length === 4 && parts.every((v) => Number.isFinite(v))) { args = parts; tierName = null; }
     }
     info().qualityArgs = args;
-    try { M._NawahSetQuality(args[0], args[1], args[2], args[3]); } catch (e) { info().errors.push('quality: ' + String((e && e.message) || e)); }
+    /* The four arguments are numbers, not switches: 2048 is the shadow range, 512 the
+       texture cap in pixels, 50 the canvas ratio. Passing 1 for the texture cap (which
+       earlier builds did) renders every texture as a single pixel - that is what wiped
+       the scene. The tier name is tried as a string first and falls back to a number. */
+    let mode = 'numbers';
+    if (tierName) {
+      try {
+        M.ccall('NawahSetQuality', null, ['number', 'number', 'number', 'string'], [args[0], args[1], args[2], tierName]);
+        mode = 'string:' + tierName;
+      } catch (e) {
+        try { M._NawahSetQuality(args[0], args[1], args[2], args[3]); } catch (e2) { info().errors.push('quality: ' + String((e2 && e2.message) || e2)); }
+      }
+    } else {
+      try { M._NawahSetQuality(args[0], args[1], args[2], args[3]); } catch (e2) { info().errors.push('quality: ' + String((e2 && e2.message) || e2)); }
+    }
+    info().qualityMode = mode;
     info().qualityFlag = args[3];
     const tier = typeof M._NawahQualityTier === 'function' ? M._NawahQualityTier() : null;
     return tier;
