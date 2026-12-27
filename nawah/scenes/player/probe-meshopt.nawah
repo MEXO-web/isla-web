@@ -1,0 +1,16 @@
+# Loader support probe: can the engine read EXT_meshopt_compression?
+# Left: the same car re-packed with NO extensions (float32 geometry).
+# Right: the same car compressed with meshopt (KHR_mesh_quantization + EXT_meshopt_compression).
+model scenes/floor.glb at 0 0 0 scale 0.1
+model scenes/player/nissan-safe.glb at -2.6 0 10
+model scenes/player/nissan-meshopt.glb at 2.6 0 10
+camera.position 0.0 1.9 -1.0
+camera.target 0.0 0.9 11.0
+camera.fov 60
+light.direction 0.42 -0.52 -0.74
+light.color 1.0 0.94 0.85
+light.intensity 3.4
+sky.zenith 0.07 0.18 0.45
+sky.horizon 0.56 0.62 0.70
+sky.ground 0.34 0.31 0.27
+sky.fog 0.0018
