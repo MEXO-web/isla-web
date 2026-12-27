@@ -36,14 +36,14 @@ people.do_(PLAYER, "walk", 900)
 -- (which is what keeps his legs walking instead of sliding in bind pose), and
 -- the camera sits three metres behind him.
 player.enable(1, 1, 1)
+player.follow(1)
 
 function onUpdate(dt)
-  player.drive(0.0, 1.0)
+  player.drive(input.right(), input.forward())
   local x, y, z = player.position()
-  camera.set(x + 4.0, y + 1.7, z - 3.0)
-  camera.lookAt(x, y + 1.0, z + 2.0)
   people.route(PLAYER, { x + 0.7, z - 0.7, x + 0.7, z - 0.68 }, 8.0)
 end
+
 
 print("nawah people.count", people.count())
 
