@@ -30,6 +30,14 @@ people.scale(PLAYER, MAN_S)
 -- without this the body slides along the route in bind pose. Clip name copied
 -- from street-life.lua, which the engine plays on this same rig.
 people.do_(PLAYER, "walk", 900)
+-- A different shirt for each actor, so the pavement is not six copies of one
+-- man. Guarded: if the build has no people.tint, nothing here runs.
+local function tint(who, r, g, b)
+  if type(people.tint) ~= "function" then return end
+  people.tint(who, r, g, b)
+end
+tint(PLAYER, 0.30, 0.34, 0.44)
+
 -- Up the avenue, away from the camera, at a walking pace.
 -- The engine calls onUpdate(dt) every frame. The walker itself is left alone:
 -- the visible player and the camera are driven from play-patch.mjs.
@@ -90,40 +98,24 @@ for _, w in ipairs(walkers) do
   -- A route moves the body; the clip is what moves the legs. Without this the
   -- walkers slide along the pavement in bind pose, standing still from the waist.
   people.do_(who, "walk", 900)
+  tint(who, 0.20 + 0.25 * (w[6] - 0.9), 0.30, 0.55 - 0.2 * (w[6] - 0.9))
 end
 
 -- Three strolling slowly at the kerb: a route, not a still pose, because
 -- male/female carry walk clips and no plain idle.
-local chatA = people.spawn(FEMALE, 7.0, 2.0, PAVE + FEMALE_H * 0.5)
+local chatA = people.spawn(FEMALE, 6.3, 2.0, PAVE + FEMALE_H * 0.5)
 people.scale(chatA, FEMALE_S)
-people.route(chatA, { 7.0, 2.0, 7.0, 9.0, 7.0, 2.0 }, 0.9)
+people.route(chatA, { 6.3, 2.0, 6.3, 9.0, 6.3, 2.0 }, 0.9)
 people.do_(chatA, "walk", 900)
-local chatB = people.spawn(MALE, 7.7, 2.6, PAVE + MALE_H * 1.05 * 0.5)
+local chatB = people.spawn(MALE, 6.8, 2.6, PAVE + MALE_H * 1.05 * 0.5)
 people.scale(chatB, 1.05 * MALE_S)
-people.route(chatB, { 7.7, 2.6, 7.7, 9.6, 7.7, 2.6 }, 0.9)
+people.route(chatB, { 6.8, 2.6, 6.8, 9.6, 6.8, 2.6 }, 0.9)
 people.do_(chatB, "walk", 900)
 local waiting = people.spawn(MALE, -6.9, -2.0, PAVE + MALE_H * 0.5)
 people.scale(waiting, MALE_S)
 people.route(waiting, { -6.9, -2.0, -6.9, 5.0, -6.9, -2.0 }, 0.8)
 people.do_(waiting, "idle", 900)   -- he is waiting, not walking: a different clip
 
--- Two crossing the road: the avenue needs people on the asphalt, not only on
--- the pavement. The road surface is 0, so no PAVE here.
-local crossers = {
-  { 7.4, -12.0, -7.4, -12.0, 1.20, 0.92 },
-  { -7.2, 4.0, 7.2, 6.5, 1.55, 1.08, true },
-}
-for _, c in ipairs(crossers) do
-  local female = c[7]
-  local path = female and FEMALE or MALE
-  local bodyScale = c[6] * (female and FEMALE_S or MALE_S)
-  local bodyHeight = (female and FEMALE_H or MALE_H) * c[6]
-  local who = people.spawn(path, c[1], c[2], 0.0 + bodyHeight * 0.5)
-  people.stride(who, 0.654)
-  people.scale(who, bodyScale)
-  people.route(who, { c[1], c[2], c[3], c[4] }, c[5])
-  people.do_(who, "walk", 900)
-end
 
 
 -- Traffic, one lane each way, on the 11 m carriageway.
