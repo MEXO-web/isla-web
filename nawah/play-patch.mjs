@@ -106,23 +106,31 @@ function patch(M) {
   };
   requestAnimationFrame(sync);
 
-  /* Punch and jump go to Lua through NawahInputMove's third argument: input.up()
-     is the only JS->Lua channel that touch/controls.js never touches (st.up stays
-     0, there is no case "up"). NawahInputMove sets the whole input state, so the
-     stick's current fwd/right/sprint are sent along with up - sending zeros would
-     stop the walk mid-stride. */
-  let upTimer = null;
-  function pressUp(v, ms) {
-    const st = (window.__nawahTouch && window.__nawahTouch.state) || {};
-    const send = (up) => safe('input move', () => {
-      if (typeof M._NawahInputMove === 'function') M._NawahInputMove(st.fwd || 0, st.right || 0, up, st.sprint ? 1 : 0);
-    });
-    send(v);
-    clearTimeout(upTimer);
-    upTimer = setTimeout(() => send(0), ms || 220);
+  /* Punch and jump ride NawahInputMove's third argument (input.up), the one channel
+     touch/controls.js never uses. controls.js calls NawahInputMove every frame with
+     the stick state, so a one-off call from here would be overwritten on the very
+     next frame. Wrap the function instead: every call - including the per-frame ones
+     with up = 0 - leaves with upVal while a punch or jump is held. controls.js looks
+     the function up on Module at call time, so replacing the property is enough. */
+  const origMove = typeof M._NawahInputMove === 'function' ? M._NawahInputMove.bind(M) : null;
+  let upVal = 0, upTimer = null;
+  if (origMove) {
+    M._NawahInputMove = function (fwd, right, up, sprint) {
+      return origMove(fwd, right, upVal || up || 0, sprint);
+    };
   }
-  M._NawahFire = function () { pressUp(1.0); return 1; };
-  M._NawahJump = function () { pressUp(0.75); return 1; };
+  M._NawahFire = function () {
+    upVal = 1.0;
+    clearTimeout(upTimer);
+    upTimer = setTimeout(() => { upVal = 0; }, 220);
+    return 1;
+  };
+  M._NawahJump = function () {
+    upVal = 0.75;
+    clearTimeout(upTimer);
+    upTimer = setTimeout(() => { upVal = 0; }, 220);
+    return 1;
+  };
 
   /* play.js's VehicleDrive is a stub that returns 1, and the touch pad calls it as
      NawahVehicleDrive(steer, throttle, brake, handbrake). The engine has no vehicle
