@@ -1,0 +1,13 @@
+# Cairo Tahrir v12: curved Mogamma on the south side, square alive.
+model scenes/cairo-tahrir-v12.glb at 0 0 0
+script scenes/cairo-tahrir-life.lua
+camera.position 30 4.2 -30
+camera.target 0 9 0
+camera.fov 62
+light.direction 0.30 -0.71 -0.64
+light.color 1.0 0.96 0.90
+light.intensity 5.0
+sky.zenith 0.10 0.20 0.45
+sky.horizon 0.55 0.62 0.72
+sky.ground 0.32 0.30 0.28
+sky.fog 0.0002
