@@ -1,4 +1,4 @@
-const VERSION = 'nawah-static-v3';
+const VERSION = 'nawah-static-v4';
 const BASE = new URL('./', self.registration.scope);
 const CORE = [
   './',
@@ -71,18 +71,26 @@ self.addEventListener('fetch', (event) => {
     // Code, scene and page files must never come from an old copy: the browser's
     // own HTTP cache serves GitHub Pages' HTML for up to 10 minutes, so a plain
     // fetch(request) is not enough. `cache: 'reload'` reaches the network.
-    if (request.mode === 'navigate' || FRESH.test(url.pathname) || url.pathname === BASE.pathname) {
+    if (request.mode === 'navigate') {
       try {
-        // A Request built from a navigation request throws (mode 'navigate' cannot
-        // be re-wrapped), so build it from the URL instead.
+        const fresh = new Request(url.href, { cache: 'reload', credentials: 'same-origin', mode: 'same-origin', redirect: 'follow' });
+        const response = await fetch(fresh);
+        if (!response || !response.ok) throw new Error('nav');
+        const mod = await import('./sw-repair.mjs');
+        return await mod.repair(response);
+      } catch (_) {
+        return (await cache.match(request)) || (await cache.match(BASE.href)) || Response.error();
+      }
+    }
+
+    if (FRESH.test(url.pathname) || url.pathname === BASE.pathname) {
+      try {
         const fresh = new Request(url.href, { cache: 'reload', credentials: 'same-origin', mode: 'same-origin', redirect: 'follow' });
         const response = await fetch(fresh);
         await save(cache, request, response);
         return response;
       } catch (_) {
-        return (await cache.match(request))
-          || (await cache.match(BASE.href))
-          || Response.error();
+        return (await cache.match(request)) || (await cache.match(BASE.href)) || Response.error();
       }
     }
 
