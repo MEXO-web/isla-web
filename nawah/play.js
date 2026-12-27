@@ -10,45 +10,96 @@
       'html.nawah-play #canvas{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:5!important}';
     document.head.appendChild(st);
 
-    var S={fx:0,fy:0,px:-20,py:3.39,pz:-97,jump:0,inCar:false,cx:0,cz:-97,ch:0,cv:0,last:0,node:null,car:null,ready:false};
+    var S={fx:0,fy:0,px:-20,py:3.39,pz:-97,jump:0,inCar:false,cx:0,cz:-97,last:0,node:null,car:null,ready:false,
+           yaw:0,pitch:0,camDist:5.0,drag:false,lx:0,ly:0};
+
+    var SENS=0.0026, DESIRED=5.0, MIN_DIST=0.9, CAM_H=1.7, PITCH_MAX=1.45, PUSH=9.0;
 
     function cl(v,a,b){return v<a?a:(v>b?b:v);}
     function nm(M,i){ try{ return M.UTF8ToString(M._NawahNodeName(i)); }catch(e){ return ""; } }
     function pick(M,re,last){ var hit=null; var n=M._NawahNodeCount(); for(var i=0;i<n;i++){ var s=nm(M,i); if(re.test(s)){ hit=s; if(!last) break; } } return hit; }
     function setNode(M,name,x,y,z){ try{ return M.ccall("NawahSetNodePosition","number",["string","number","number","number"],[name,x,y,z]); }catch(e){ return 0; } }
+    function setRot(M,name,rad){ try{ return M.ccall("NawahSetNodeRotation","number",["string","number"],[name,rad]); }catch(e){ return 0; } }
     function setCam(M,ex,ey,ez,tx,ty,tz){ try{ M._NawahSetCameraPosition(ex,ey,ez); M._NawahSetCameraTarget(tx,ty,tz); }catch(e){} }
+    function probe(M,x,y,z){ try{ return M._NawahOverlapBox(x-0.3,y-0.3,z-0.3,x+0.3,y+0.3,z+0.3); }catch(e){ return 0; } }
+
+    function look(dx,dy){
+      S.yaw   -= dx*SENS;
+      S.pitch -= dy*SENS;
+      S.pitch = cl(S.pitch,-PITCH_MAX,PITCH_MAX);
+    }
 
     function install(M){
       if(M.__nawahGame) return;
       M.__nawahGame=true;
       var orig=M._NawahInputMove;
       M._NawahInputMove=function(a,b,c,d){ S.fx=a; S.fy=b; if(orig) try{ orig(a,b,c,d); }catch(e){} return 1; };
+      var origLook=M._NawahInputLook;
+      M._NawahInputLook=function(a,b){ look(a||0,b||0); if(origLook) try{ origLook(a,b); }catch(e){} return 1; };
       M._NawahJump=function(){ if(S.jump<=0) S.jump=0.7; return 1; };
       M._NawahEnterVehicle=function(){ S.inCar=true; return 1; };
       M._NawahVehicleDrive=function(){ return 1; };
       M._NawahFire=function(){ return 1; };
       M._NawahHorn=function(){ return 1; };
+      M.NawahLookYaw=function(){ return S.yaw; };
+      M.NawahLookPitch=function(){ return S.pitch; };
+      M.NawahCamDistance=function(){ return S.camDist; };
+
+      var cv=document.getElementById('canvas')||document.querySelector('canvas');
+      function down(e){ if(e.target!==cv) return; S.drag=true; S.lx=e.clientX; S.ly=e.clientY; }
+      function move(e){ if(!S.drag) return; var dx=e.clientX-S.lx, dy=e.clientY-S.ly; S.lx=e.clientX; S.ly=e.clientY; look(dx,dy); }
+      function up(){ S.drag=false; }
+      window.addEventListener('pointerdown',down,true);
+      window.addEventListener('pointermove',move,true);
+      window.addEventListener('pointerup',up,true);
+      window.addEventListener('pointercancel',up,true);
+
       S.node=pick(M,/person-a/ ,true) || pick(M,/person/,true);
       S.car=pick(M,/Aventador-lite/,false);
       S.ready=!!S.node;
+
       function tick(){
         requestAnimationFrame(tick);
         if(!S.ready) return;
         var now=performance.now();
         var dt=S.last?Math.min(0.06,(now-S.last)/1000):0.016; S.last=now;
+        var cp=Math.cos(S.pitch), sp2=Math.sin(S.pitch);
+        var fx=Math.cos(S.yaw), fz=Math.sin(S.yaw);
+        var rx=Math.sin(S.yaw), rz=-Math.cos(S.yaw);
+
         if(S.inCar && S.car){
           var sp=6.0;
-          S.cx = cl(S.cx + S.fy*sp*dt,-28,28); S.cz = cl(S.cz + S.fx*sp*dt,-104,-90);
+          S.cx = cl(S.cx + (fx*S.fy+rx*S.fx)*sp*dt,-28,28);
+          S.cz = cl(S.cz + (fz*S.fy+rz*S.fx)*sp*dt,-104,-90);
           setNode(M,S.car,S.cx,3.39,S.cz);
-          setCam(M,S.cx-5.5,3.39+2.2,S.cz, S.cx,3.39+1.0,S.cz);
+          setRot(M,S.car,S.yaw);
+          camFollow(M,S.cx,3.39+1.2,S.cz,cp,sp2,fx,fz);
           return;
         }
         var sp=2.6;
-        S.px = cl(S.px + S.fy*sp*dt,-28,28); S.pz = cl(S.pz + S.fx*sp*dt,-104,-90);
+        S.px = cl(S.px + (fx*S.fy+rx*S.fx)*sp*dt,-28,28);
+        S.pz = cl(S.pz + (fz*S.fy+rz*S.fx)*sp*dt,-104,-90);
         var y=3.39;
         if(S.jump>0){ S.jump-=dt; var t=1-(S.jump/0.7); y=3.39+1.2*4*t*(1-t); }
         setNode(M,S.node,S.px,y,S.pz);
-        setCam(M,S.px-4.5,3.39+1.7,S.pz, S.px,3.39+1.2,S.pz);
+        setRot(M,S.node,S.yaw);
+        camFollow(M,S.px,3.39+1.2,S.pz,cp,sp2,fx,fz);
+      }
+
+      function camFollow(M,px,py,pz,cp,sp2,fx,fz){
+        var pvx=px, pvy=3.39+CAM_H, pvz=pz;
+        var want=DESIRED, hit=want;
+        var ex0=pvx - fx*cp*want, ey0=pvy - sp2*want, ez0=pvz - fz*cp*want;
+        for(var k=1;k<=10;k++){
+          var t=k/10;
+          var sx=pvx+(ex0-pvx)*t, sy=pvy+(ey0-pvy)*t, sz=pvz+(ez0-pvz)*t;
+          if(sy>4.55 && probe(M,sx,sy,sz)>=2){ hit=Math.max(MIN_DIST,want*t-0.45); break; }
+        }
+        var target=cl(hit,MIN_DIST,want);
+        S.camDist = S.camDist + (target-S.camDist)*Math.min(1,dt*PUSH);
+        var d=S.camDist;
+        var ex=pvx - fx*cp*d, ey=pvy - sp2*d, ez=pvz - fz*cp*d;
+        setCam(M,ex,ey,ez, pvx, 3.39+1.2, pvz);
       }
       requestAnimationFrame(tick);
     }
