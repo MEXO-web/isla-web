@@ -12,6 +12,7 @@
 
     var S={fx:0,fy:0,px:-20,py:3.39,pz:-97,jump:0,inCar:false,cx:0,cz:-97,ch:0,cv:0,last:0,node:null,car:null,ready:false};
 
+    function cl(v,a,b){return v<a?a:(v>b?b:v);}
     function nm(M,i){ try{ return M.UTF8ToString(M._NawahNodeName(i)); }catch(e){ return ""; } }
     function pick(M,re,last){ var hit=null; var n=M._NawahNodeCount(); for(var i=0;i<n;i++){ var s=nm(M,i); if(re.test(s)){ hit=s; if(!last) break; } } return hit; }
     function setNode(M,name,x,y,z){ try{ return M.ccall("NawahSetNodePosition","number",["string","number","number","number"],[name,x,y,z]); }catch(e){ return 0; } }
@@ -37,13 +38,13 @@
         var dt=S.last?Math.min(0.06,(now-S.last)/1000):0.016; S.last=now;
         if(S.inCar && S.car){
           var sp=6.0;
-          S.cx += S.fy*sp*dt; S.cz += S.fx*sp*dt;
+          S.cx = cl(S.cx + S.fy*sp*dt,-28,28); S.cz = cl(S.cz + S.fx*sp*dt,-104,-90);
           setNode(M,S.car,S.cx,3.39,S.cz);
           setCam(M,S.cx-5.5,3.39+2.2,S.cz, S.cx,3.39+1.0,S.cz);
           return;
         }
         var sp=2.6;
-        S.px += S.fy*sp*dt; S.pz += S.fx*sp*dt;
+        S.px = cl(S.px + S.fy*sp*dt,-28,28); S.pz = cl(S.pz + S.fx*sp*dt,-104,-90);
         var y=3.39;
         if(S.jump>0){ S.jump-=dt; var t=1-(S.jump/0.7); y=3.39+1.2*4*t*(1-t); }
         setNode(M,S.node,S.px,y,S.pz);
