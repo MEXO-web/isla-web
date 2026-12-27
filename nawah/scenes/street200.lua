@@ -36,13 +36,15 @@ people.do_(PLAYER, "walk", 900)
 -- (which is what keeps his legs walking instead of sliding in bind pose), and
 -- the camera sits three metres behind him.
 player.enable(1, 1, 1)
-player.follow(1)
 
 function onUpdate(dt)
-  player.drive(input.right(), input.forward())
+  player.drive(0.0, 1.0)
   local x, y, z = player.position()
+  camera.set(x + 4.0, y + 1.7, z - 3.0)
+  camera.lookAt(x, y + 1.0, z + 2.0)
   people.route(PLAYER, { x + 0.7, z - 0.7, x + 0.7, z - 0.68 }, 8.0)
 end
+
 
 
 print("nawah people.count", people.count())
@@ -79,10 +81,6 @@ people.route(waiting, { -6.9, -2.0, -6.9, 5.0, -6.9, -2.0 }, 0.8)
 
 
 -- Traffic, one lane each way, on the 11 m carriageway.
-local car = people.car("scenes/player/sedan.glb", -1.9, 74.0)
-people.route(car, { -1.9, 74.0, -1.9, -66.0, -1.9, 74.0 }, 7.0)
-local car2 = people.car("scenes/player/taxi.glb", 1.9, -60.0)
-people.route(car2, { 1.9, -60.0, 1.9, 80.0, 1.9, -60.0 }, 6.0)
 -- The third moving car is the user's own Porsche, not the CarKit sedan.
 local car3 = people.car("scenes/player/car-carrera.glb", 1.9, 8.0)
 people.route(car3, { 1.9, 8.0, 1.9, 92.0, 1.9, 8.0 }, 5.2)
