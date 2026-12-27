@@ -35,12 +35,58 @@ people.do_(PLAYER, "walk", 900)
 -- player, the visible actor is re-routed onto the player's position each frame
 -- (which is what keeps his legs walking instead of sliding in bind pose), and
 -- the camera sits three metres behind him.
--- player.enable/drive are deliberately NOT used here: measured on the published
--- build, player.drive(0.0, 1.0) inside onUpdate does not move the walker at all
--- (NawahWalkerZ stayed at 1.258 for 4 s in walk-follow and 1.775 for 20 s here)
--- and NawahWalkerShow(1) returns 0, so the engine's own player cannot be walked
--- or shown. The visible actor therefore walks its own route, which does work.
-people.route(PLAYER, { 0.0, 8.0, 0.0, 26.0, 0.0, 8.0 }, 1.4)
+-- The engine's player is driven from Lua; the visible man is pinned to the
+-- walker from JS (play-patch v3 finds the man.glb node and sets its position
+-- every frame), so there is no route and no second actor here.
+-- One people.spawn stays: without it no man.glb node exists for the patch to
+-- move. He is spawned beside the walker's start and carries the walk clip.
+local WALK = 0.35
+local n = 0
+local sprinting = false
+player.enable(1, 1, 1)
+
+-- Clip names read out of man.glb itself: the eleven animations are
+-- HumanArmature|Man_Clapping, |Man_Death, idle, |Man_Jump, |Man_Punch,
+-- |Man_Run, |Man_RunningJump, |Man_Sitting, |Man_SwordSlash and walk.
+-- Only walk and idle are bare - the rest need the "HumanArmature|" prefix,
+-- so people.do_(h, "Man_Run", ...) silently falls back to the bind pose.
+-- The touch controls never set the third NawahInputMove value (there is no
+-- case for it in controls.js and no st.up assignment), so input.up() is a free
+-- channel from JS to Lua: 1.0 fires the punch, 0.75 the jump. The named
+-- functions stay for the patch to call directly.
+local punching, jumping = false, false
+function punch() people.do_(PLAYER, "HumanArmature|Man_Punch", 400) end
+function jump()  people.do_(PLAYER, "HumanArmature|Man_Jump", 600) end
+
+function onUpdate(dt)
+  n = n + 1
+  player.drive(input.right() * WALK, input.forward() * WALK)
+  -- Only switch clip on a change of state: re-issuing do_ every frame restarts
+  -- the clip each frame and the legs never get past the first pose.
+  local wantSprint = input.sprint() and true or false
+  if wantSprint ~= sprinting then
+    sprinting = wantSprint
+    if wantSprint then
+      people.do_(PLAYER, "HumanArmature|Man_Run", 200)
+    else
+      people.do_(PLAYER, "walk", 300)
+    end
+  end
+  local up = input.up() or 0
+  local wantPunch = up > 0.9
+  local wantJump = up > 0.5 and up <= 0.9
+  if wantPunch and not punching then punching = true; punch() end
+  if not wantPunch then punching = false end
+  if wantJump and not jumping then jumping = true; jump() end
+  if not wantJump then jumping = false end
+  -- The camera is re-seated every fourth frame: moving it every frame makes the
+  -- engine rebuild its ambient occlusion each frame, which is what dropped the
+  -- scene from 370 fps standing to 22 fps walking.
+  if n % 4 ~= 0 then return end
+  local x, y, z = player.position()
+  camera.set(x, y + 2.6, z - 5.0)
+  camera.lookAt(x, y + 1.0, z + 3.0)
+end
 
 
 
