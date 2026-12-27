@@ -118,6 +118,24 @@ function patch(M) {
   };
   requestAnimationFrame(sync);
 
+  /* Punch and jump go to Lua through NawahInputMove's third argument: input.up()
+     is the only JS->Lua channel that touch/controls.js never touches (st.up stays
+     0, there is no case "up"). NawahInputMove sets the whole input state, so the
+     stick's current fwd/right/sprint are sent along with up - sending zeros would
+     stop the walk mid-stride. */
+  let upTimer = null;
+  function pressUp(v, ms) {
+    const st = (window.__nawahTouch && window.__nawahTouch.state) || {};
+    const send = (up) => safe('input move', () => {
+      if (typeof M._NawahInputMove === 'function') M._NawahInputMove(st.fwd || 0, st.right || 0, up, st.sprint ? 1 : 0);
+    });
+    send(v);
+    clearTimeout(upTimer);
+    upTimer = setTimeout(() => send(0), ms || 220);
+  }
+  M._NawahFire = function () { pressUp(1.0); return 1; };
+  M._NawahJump = function () { pressUp(0.75); return 1; };
+
   /* play.js's VehicleDrive is a stub that returns 1, and the touch pad calls it as
      NawahVehicleDrive(steer, throttle, brake, handbrake). The engine has no vehicle
      drive, so the car is moved as a node. Set window.__nawahCarStart = {x,y,z} to
