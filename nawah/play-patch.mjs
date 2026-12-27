@@ -28,6 +28,7 @@ function installTouchStyle() {
       '#nawah-touch{opacity:.82}',
       '#nawah-touch>*{transform:scale(.55)!important;transform-origin:center center!important}',
       '#nawah-touch .nt-mode{opacity:.85}',
+      '#nawah-touch .nt-rotate{display:none!important}',
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
   }
@@ -41,12 +42,22 @@ function installTouchStyle() {
    sure the touch pad is mounted and visible for a player. */
 if (/[?&]play=1(&|$)/.test(location.search)) {
   safe('play mode', () => { window.__nawahEditorMode = false; });
+  /* The editor is its own app: __nawahEditorMode is only a flag, the chrome is drawn
+     by editor/*. Its own play control is the supported way in - startPlay() pauses
+     editing and runs the simulation. Without it the page stays a toolbar. */
+  const goPlay = () => safe('editor play', () => {
+    const ed = window.nawahEditor;
+    if (!ed) return;
+    if (ed.playing) return;
+    if (typeof ed.togglePlay === 'function') ed.togglePlay();
+    else if (typeof ed.startPlay === 'function') ed.startPlay();
+  });
   const mountPad = () => safe('mount pad', () => {
     if (window.__nawahTouch && window.__nawahTouch.mount) { window.__nawahTouch.mount(); if (window.__nawahTouch.show) window.__nawahTouch.show(); }
   });
+  goPlay();
   mountPad();
-  setTimeout(mountPad, 800);
-  setTimeout(mountPad, 2000);
+  [400, 900, 1800, 3000].forEach((ms) => setTimeout(() => { goPlay(); mountPad(); }, ms));
 }
 
 safe('touch style', installTouchStyle);
