@@ -41,16 +41,9 @@ people.do_(PLAYER, "walk", 900)
 -- One people.spawn stays: without it no man.glb node exists for the patch to
 -- move. He is spawned beside the walker's start and carries the walk clip.
 local WALK = 0.35
--- Reading an input member that does not exist throws inside onUpdate and kills
--- the whole frame callback, which silently stops the walk and the camera. This
--- reads a member only if it is a function and always returns a number.
-local function inp(name)
-  local f = input and input[name]
-  if type(f) ~= "function" then return 0 end
-  local v = f()
-  if type(v) == "number" then return v end
-  return 0
-end
+-- Direct calls, exactly as the version that was measured moving: input.right()
+-- and input.forward() are known to exist. No type() guard - the members may be
+-- callable userdata rather than plain functions, so a type check returns 0.
 local n = 0
 local sprinting = false
 player.enable(1, 1, 1)
@@ -70,10 +63,10 @@ function jump()  people.do_(PLAYER, "HumanArmature|Man_Jump", 600) end
 
 function onUpdate(dt)
   n = n + 1
-  player.drive(inp("right") * WALK, inp("forward") * WALK)
+  player.drive(input.right() * WALK, input.forward() * WALK)
   -- Only switch clip on a change of state: re-issuing do_ every frame restarts
   -- the clip each frame and the legs never get past the first pose.
-  local wantSprint = inp("sprint") > 0.5
+  local wantSprint = input.sprint() > 0.5
   if wantSprint ~= sprinting then
     sprinting = wantSprint
     if wantSprint then
@@ -82,7 +75,7 @@ function onUpdate(dt)
       people.do_(PLAYER, "walk", 300)
     end
   end
-  local up = inp("up")
+  local up = input.up()
   local wantPunch = up > 0.9
   local wantJump = up > 0.5 and up <= 0.9
   if wantPunch and not punching then punching = true; punch() end
