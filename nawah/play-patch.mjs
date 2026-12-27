@@ -1,10 +1,9 @@
 /* Loaded from the audio.mjs shim. Everything here is additive: it waits for the
- * engine's Module, then wires what play.js leaves as stubs. Any failure is
- * reported on the console and never stops the page. */
+ * engine's Module, spawns the walker, then wires what play.js leaves as stubs.
+ * Any failure is reported on the console and never stops the page. */
 import('./console-hook.js').catch((e) => console.error('nawah: console hook failed', e));
 import('./audio-v2.mjs').catch((e) => console.error('nawah: audio failed', e));
 
-const SPEED = 2.4;      // the walker's speed in controls.js
 const GROUND_Y = 3.39;  // the street's ground height, measured
 
 function findCarNode(M) {
@@ -23,48 +22,67 @@ function findCarNode(M) {
   return null;
 }
 
+/* The scene never spawns the walker by itself: NawahWalkerEnable is exported by
+ * the build but nothing calls it, so WalkerX/Y/Z stay 0,0,0 and the touch stick
+ * drives a body that does not exist. Spawn it, then hide the placeholder card. */
+function spawnWalker(M) {
+  let rc = null;
+  try {
+    if (typeof M._NawahWalkerEnable === 'function') {
+      rc = M._NawahWalkerEnable(0, 0, 0);
+      console.log('nawah: walker enable(0,0,0) =', rc);
+      if (typeof M._NawahWalkerShow === 'function') {
+        console.log('nawah: walker show(0) =', M._NawahWalkerShow(0));
+      }
+    } else {
+      console.log('nawah: NawahWalkerEnable missing from the build');
+    }
+  } catch (e) {
+    console.error('nawah: walker enable failed', e);
+  }
+  return rc;
+}
+
 function patch(M) {
   if (M.__nawahPatch) return;
   M.__nawahPatch = true;
 
+  const walkerEnable = spawnWalker(M);
   const car = findCarNode(M);
-  window.__nawahPatchInfo = { car, patchedAt: Date.now() };
+  const start = window.__nawahCarStart || { x: 0, y: GROUND_Y, z: -97 };
+  window.__nawahPatchInfo = { car, walkerEnable, carStart: start, patchedAt: Date.now() };
   console.log('nawah: patch installed, car node =', car ? car.index + ' ' + car.name : 'not found');
 
-  let cx = 0, cz = -97, yaw = 0, speed = 0;
+  let cx = start.x, cy = start.y, cz = start.z, yaw = 0, speed = 0;
 
-  /* play.js's VehicleDrive is a stub that returns 1. Replace it with a node mover:
-     the engine has no vehicle drive, so the car is moved as a node. */
-  M._NawahVehicleDrive = function (dt) {
+  /* play.js's VehicleDrive is a stub that returns 1, and the touch pad calls it as
+     NawahVehicleDrive(steer, throttle, brake, handbrake). The engine has no vehicle
+     drive, so the car is moved as a node. Set window.__nawahCarStart = {x,y,z} to
+     place it where the scene actually put it. */
+  M._NawahVehicleDrive = function (steer, throttle, brake, handbrake) {
     if (!car) return 0;
-    const h = typeof dt === 'number' && dt > 0 && dt < 0.2 ? dt : 0.016;
-    const touch = window.__nawahTouch && window.__nawahTouch.state;
-    const throttle = touch ? (touch.throttle || 0) - (touch.brake || 0) : 0;
-    const steer = touch ? (touch.steer || 0) : 0;
-    speed = Math.max(-7, Math.min(24, speed + (throttle > 0.12 ? 9 : throttle < -0.12 ? -13 : 0) * h));
-    speed = Math.max(-7, Math.min(24, speed * (1 - 1.7 * h)));
+    const t = (window.__nawahTouch && window.__nawahTouch.state) || {};
+    if (typeof steer !== 'number') steer = t.steer || 0;
+    if (typeof throttle !== 'number') throttle = t.throttle || 0;
+    if (typeof brake !== 'number') brake = t.brake || 0;
+    if (typeof handbrake !== 'number') handbrake = t.handbrake || 0;
+    const h = 1 / 60;
+    const accel = throttle > 0.12 ? 9 * throttle : brake > 0.12 ? -13 * brake : 0;
+    speed = Math.max(-7, Math.min(24, speed + accel * h));
+    speed = Math.max(-7, Math.min(24, speed * Math.max(0, 1 - (handbrake > 0.1 ? 9 : 1.7) * h)));
     yaw += steer * 1.7 * h;
     cx += Math.cos(yaw) * speed * h;
     cz += Math.sin(yaw) * speed * h;
     try {
-      if (M._NawahSetNodePosition) M._NawahSetNodePosition(car.index, cx, GROUND_Y, cz);
+      if (M._NawahSetNodePosition) M._NawahSetNodePosition(car.index, cx, cy, cz);
       if (M._NawahSetNodeRotation) M._NawahSetNodeRotation(car.index, yaw);
     } catch (e) { console.error('nawah: car move failed', e); }
     return 1;
   };
-
-  /* The touch stick is the only analog source; drive the walker every frame. */
-  const frame = () => {
-    requestAnimationFrame(frame);
-    const t = window.__nawahTouch && window.__nawahTouch.state;
-    if (!t || t.mode === 'drive' || !M._NawahWalkerDrive) return;
-    const dx = t.right || 0, dz = t.fwd || 0;
-    if (!dx && !dz) return;
-    try { M._NawahWalkerDrive(dx * SPEED, dz * SPEED); } catch (e) {}
-  };
-  requestAnimationFrame(frame);
 }
 
+/* The walker is driven by touch/controls.js itself (NawahInputMove from the stick,
+   NawahWalkerDrive from the ped pad). Driving it here too fought that. */
 let tries = 0;
 const iv = setInterval(() => {
   if (++tries > 1200) { clearInterval(iv); return; }
