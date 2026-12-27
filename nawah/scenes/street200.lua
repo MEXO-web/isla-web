@@ -43,8 +43,29 @@ people.do_(PLAYER, "walk", 900)
 local WALK = 0.35
 player.enable(1, 1, 1)
 
+-- Punch: input.up() is the only free JS->Lua channel (1.0 = punch, 0.75 = jump).
+-- Reading a member that is not there would kill onUpdate silently, so the
+-- function and its return value are type-checked before anything is called.
+local punching = false
+local function readUp()
+  if type(input.up) ~= "function" then return 0 end
+  local v = input.up()
+  if type(v) ~= "number" then return 0 end
+  return v
+end
+
 function onUpdate(dt)
   player.drive(input.right() * WALK, input.forward() * WALK)
+  local up = readUp()
+  if up > 0.95 then
+    if not punching then
+      punching = true
+      people.do_(PLAYER, "HumanArmature|Man_Punch", 400)
+    end
+  elseif punching then
+    punching = false
+    people.do_(PLAYER, "walk", 900)
+  end
   local x, y, z = player.position()
   camera.set(x, y + 2.2, z - 4.5)
   camera.lookAt(x, y + 1.4, z + 6.0)
