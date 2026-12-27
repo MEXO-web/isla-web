@@ -13,7 +13,7 @@ function info() { return window.__nawahPatchInfo; }
    URL when the link sets one, otherwise this build tag, which is bumped with each
    upload. A changed file is therefore always a different URL. GLB requests are left
    alone because the atlas modules serve those from base64 by path. */
-const NAWAH_BUILD = 'v37';
+const NAWAH_BUILD = 'v41';
 const NAWAH_VERSION = (function () {
   try {
     const fromLink = new URLSearchParams(location.search).get('v');
@@ -376,14 +376,13 @@ function patch(M) {
      the function up on Module at call time, so replacing the property is enough. */
   const origMove = typeof M._NawahInputMove === 'function' ? M._NawahInputMove.bind(M) : null;
   let upVal = 0, upTimer = null;
-  if (origMove) {
-    M._NawahInputMove = function (fwd, right, up, sprint) {
-      lastFwd = typeof fwd === 'number' ? fwd : 0;
-      lastRight = typeof right === 'number' ? right : 0;
-      lastSprint = sprint ? 1 : 0;
-      return origMove(fwd, right, upVal || up || 0, sprint);
-    };
-  }
+  const myMove = function (fwd, right, up, sprint) {
+    lastFwd = typeof fwd === 'number' ? fwd : 0;
+    lastRight = typeof right === 'number' ? right : 0;
+    lastSprint = sprint ? 1 : 0;
+    return origMove(fwd, right, upVal || up || 0, sprint);
+  };
+  if (origMove) M._NawahInputMove = myMove;
   /* play.js owns a real jump (it arms its own S.jump timer), so call it as well as
      sending up - whichever path the scene reads, the jump happens. Fire is a stub in
      play.js that just returns 1, so the up bridge is the only live path for punching. */
@@ -451,7 +450,9 @@ function patch(M) {
      Re-assert every 300 ms: if the engine's own version is back, ours goes on top again. */
   const myDrive = M._NawahVehicleDrive;
   const myEnter = function () {
-    const rc = safe('enter original', () => (baseEnter ? baseEnter() : 1), 1);
+    /* play.js only installs NawahEnterVehicle when __nawahSawGeometry is set, so on any
+       other scene the original does not exist at all. Enter has to work regardless. */
+    const rc = safe('enter original', () => (typeof baseEnter === 'function' ? baseEnter() : 1), 1);
     driving = true;
     cx = px; cy = py; cz = pz + 2.0; speed = 0; yaw = 0;
     info().riding = true;
@@ -459,7 +460,7 @@ function patch(M) {
     return rc;
   };
   const myExit = function () {
-    const rc = safe('exit original', () => (baseExit ? baseExit() : 1), 1);
+    const rc = safe('exit original', () => (typeof baseExit === 'function' ? baseExit() : 1), 1);
     driving = false;
     px = cx - 2.0; py = cy; pz = cz;
     info().riding = false;
@@ -478,6 +479,18 @@ function patch(M) {
     }
     return 0;
   };
+  /* Put the player somewhere without driving him there at walking speed.
+     The game layer needs this to start a mission row on a mark. */
+  M._NawahPatchSetPlayer = function (x, z) {
+    if (typeof x !== 'number' || typeof z !== 'number') return 0;
+    px = x; pz = z;
+    if (typeof py !== 'number') py = GROUND_Y;
+    safe('set player node', () => M._NawahSetNodePosition(ptr, px, py, pz));
+    info().playerAt = { x: Math.round(px * 100) / 100, y: Math.round(py * 100) / 100, z: Math.round(pz * 100) / 100 };
+    return 1;
+  };
+  M.setPlayer = M._NawahPatchSetPlayer;
+
   M._NawahPatchDriving = function (on) {
     externalDrive = !!on;
     driving = !!on;
@@ -486,13 +499,17 @@ function patch(M) {
   };
 
   const assertHooks = () => {
-    if (typeof M._NawahVehicleDrive === 'function' && M._NawahVehicleDrive !== myDrive) M._NawahVehicleDrive = myDrive;
-    if (typeof M._NawahEnterVehicle === 'function' && M._NawahEnterVehicle !== myEnter) {
-      if (!baseEnter) baseEnter = M._NawahEnterVehicle;
+    /* play.js overwrites NawahInputMove when it installs, and a wrapper that is only
+       set once is gone from that moment on - which is why the player took no input on
+       any scene where play.js ran. Same re-assert as the vehicle hooks. */
+    if (origMove && M._NawahInputMove !== myMove) M._NawahInputMove = myMove;
+    if (M._NawahVehicleDrive !== myDrive && (typeof M._NawahVehicleDrive === 'function' || M._NawahVehicleDrive === undefined)) M._NawahVehicleDrive = myDrive;
+    if (M._NawahEnterVehicle !== myEnter) {
+      if (typeof M._NawahEnterVehicle === 'function') { if (!baseEnter) baseEnter = M._NawahEnterVehicle; }
       M._NawahEnterVehicle = myEnter;
     }
-    if (typeof M._NawahExitVehicle === 'function' && M._NawahExitVehicle !== myExit) {
-      if (!baseExit) baseExit = M._NawahExitVehicle;
+    if (M._NawahExitVehicle !== myExit) {
+      if (typeof M._NawahExitVehicle === 'function') { if (!baseExit) baseExit = M._NawahExitVehicle; }
       M._NawahExitVehicle = myExit;
     }
   };
