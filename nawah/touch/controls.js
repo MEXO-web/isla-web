@@ -339,6 +339,8 @@
     put("gas", p.gas); put("brake", p.brake); put("handbrake", p.handbrake);
     put("horn", p.horn); put("camera", p.camera); put("fire", p.fire);
     put("sprint", p.sprint); put("enterCar", p.enterCar); put("jump", p.jump);
+    /* The stick is relative to the screen: 30% of the shortest side, at most 110px. */
+    p.pedMove.d = Math.round(Math.min(Math.min(W, H) * 0.30, 110));
     POS = p;
     stick.style.width = stick.style.height = p.pedMove.d + "px";
     stick.style.left = Math.round(p.pedMove.x - p.pedMove.d / 2) + "px";
