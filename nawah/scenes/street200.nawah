@@ -105,7 +105,7 @@ camera.fov 58
 
 # Late sun down the street and a warm sky over it: the sun gives the
 # colour, the sky gives the fill, so the shaded pavement still reads.
-light.direction 0.35 -0.55 -0.75
+light.direction 0.27 -0.77 -0.58
 light.color 1.0 0.96 0.90
 light.intensity 4.0
 sky.zenith 0.20 0.30 0.44
