@@ -64,24 +64,6 @@ function jump()  people.do_(PLAYER, "HumanArmature|Man_Jump", 600) end
 function onUpdate(dt)
   n = n + 1
   player.drive(input.right() * WALK, input.forward() * WALK)
-  -- Only switch clip on a change of state: re-issuing do_ every frame restarts
-  -- the clip each frame and the legs never get past the first pose.
-  local wantSprint = input.sprint() > 0.5
-  if wantSprint ~= sprinting then
-    sprinting = wantSprint
-    if wantSprint then
-      people.do_(PLAYER, "HumanArmature|Man_Run", 200)
-    else
-      people.do_(PLAYER, "walk", 300)
-    end
-  end
-  local up = input.up()
-  local wantPunch = up > 0.9
-  local wantJump = up > 0.5 and up <= 0.9
-  if wantPunch and not punching then punching = true; punch() end
-  if not wantPunch then punching = false end
-  if wantJump and not jumping then jumping = true; jump() end
-  if not wantJump then jumping = false end
   -- The camera is re-seated every fourth frame: moving it every frame makes the
   -- engine rebuild its ambient occlusion each frame, which is what dropped the
   -- scene from 370 fps standing to 22 fps walking.
