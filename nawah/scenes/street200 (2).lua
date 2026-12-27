@@ -30,7 +30,20 @@ people.scale(PLAYER, MAN_S)
 -- from street-life.lua, which the engine plays on this same rig.
 people.do_(PLAYER, "walk", 900)
 -- Up the avenue, away from the camera, at a walking pace.
-people.route(PLAYER, { 0.0, 6.0, 0.0, 30.0 }, 1.4)
+-- The engine calls onUpdate(dt) every frame, so the walk and the camera are
+-- driven from Lua rather than frozen at load: player.drive moves the engine's
+-- player, the visible actor is re-routed onto the player's position each frame
+-- (which is what keeps his legs walking instead of sliding in bind pose), and
+-- the camera sits three metres behind him.
+player.enable(1, 1, 1)
+
+function onUpdate(dt)
+  player.drive(0.0, 1.0)
+  local x, y, z = player.position()
+  camera.set(x, y + 2.2, z + 4.5)
+  camera.lookAt(x, y + 1.2, z)
+  people.route(PLAYER, { x + 0.7, z - 0.7, x + 0.7, z - 0.68 }, 0.25)
+end
 
 print("nawah people.count", people.count())
 
@@ -70,7 +83,8 @@ local car = people.car("scenes/player/sedan.glb", -1.9, 74.0)
 people.route(car, { -1.9, 74.0, -1.9, -66.0, -1.9, 74.0 }, 7.0)
 local car2 = people.car("scenes/player/taxi.glb", 1.9, -60.0)
 people.route(car2, { 1.9, -60.0, 1.9, 80.0, 1.9, -60.0 }, 6.0)
-local car3 = people.car("scenes/player/sedan.glb", 1.9, 8.0)
+-- The third moving car is the user's own Porsche, not the CarKit sedan.
+local car3 = people.car("scenes/player/car-carrera.glb", 1.9, 8.0)
 people.route(car3, { 1.9, 8.0, 1.9, 92.0, 1.9, 8.0 }, 5.2)
 
 print("street200: " .. people.count() .. " actors")
