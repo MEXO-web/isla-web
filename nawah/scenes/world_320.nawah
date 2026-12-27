@@ -9,6 +9,12 @@ name مدينة المصنع
 model scenes/packed/models/ground-base.glb at 0 0 0
 model scenes/packed/models/road-grid.glb at 0 0 0
 model scenes/packed/models/pavement-grid.glb at 0 0 0
+# road markings and street furniture, each kind merged so the whole
+# world is 8 draws: markings 1, lamps 4, manholes 2, plates 1
+model scenes/packed/models/markings-grid.glb at 0 0 0
+model scenes/packed/models/lamps-grid.glb at 0 0 0
+model scenes/packed/models/manholes-grid.glb at 0 0 0
+model scenes/packed/models/plates-grid.glb at 0 0 0
 
 # 64 kit buildings, packed as terraces along the street frontages.
 # One material each, so one draw each. Heights are the manifest's own.
@@ -88,7 +94,7 @@ light.intensity 4
 sky.zenith 0.14 0.28 0.55
 sky.horizon 0.62 0.7 0.8
 sky.ground 0.4 0.38 0.35
-sky.fog 0.0002
+sky.fog 0.0012
 
 material.wetness 0.0
 
