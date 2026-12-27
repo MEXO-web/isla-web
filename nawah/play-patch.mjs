@@ -190,14 +190,22 @@ function patch(M) {
       return origMove(fwd, right, upVal || up || 0, sprint);
     };
   }
-  M._NawahFire = function () {
-    upVal = 1.0;
+  /* play.js owns a real jump (it arms its own S.jump timer), so call it as well as
+     sending up - whichever path the scene reads, the jump happens. Fire is a stub in
+     play.js that just returns 1, so the up bridge is the only live path for punching. */
+  const origJump = typeof M._NawahJump === 'function' ? M._NawahJump.bind(M) : null;
+  const origFire = typeof M._NawahFire === 'function' ? M._NawahFire.bind(M) : null;
+  M._NawahJump = function () {
+    const rc = safe('jump original', () => (origJump ? origJump() : null), null);
+    upVal = 0.75;
     clearTimeout(upTimer);
     upTimer = setTimeout(() => { upVal = 0; }, 220);
+    info().lastJump = rc;
     return 1;
   };
-  M._NawahJump = function () {
-    upVal = 0.75;
+  M._NawahFire = function () {
+    safe('fire original', () => (origFire ? origFire() : null));
+    upVal = 1.0;
     clearTimeout(upTimer);
     upTimer = setTimeout(() => { upVal = 0; }, 220);
     return 1;
