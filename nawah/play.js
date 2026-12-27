@@ -27,7 +27,7 @@
       M._NawahVehicleDrive=function(){ return 1; };
       M._NawahFire=function(){ return 1; };
       M._NawahHorn=function(){ return 1; };
-      S.node=pick(M,/person-a/ ,true) || pick(M,/person/,true);
+      S.node=pick(M,/real\/man/ ,false) || pick(M,/person-a/,true) || pick(M,/person/,true);
       S.car=pick(M,/Aventador-lite/,false);
       S.ready=!!S.node;
       function tick(){
