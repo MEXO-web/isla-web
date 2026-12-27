@@ -47,8 +47,8 @@ local WALK = 0.35
 local function inp(name)
   local f = input and input[name]
   if type(f) ~= "function" then return 0 end
-  local ok, v = pcall(f)
-  if ok and type(v) == "number" then return v end
+  local v = f()
+  if type(v) == "number" then return v end
   return 0
 end
 local n = 0
