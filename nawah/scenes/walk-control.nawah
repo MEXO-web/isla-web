@@ -1,6 +1,6 @@
-name Walk Control
+name Walk G
 model scenes/floor.glb at 0 0 0
-script scenes/walk-control.lua
+script scenes/walk-g.lua
 camera.position 4.0 1.7 -2.0
 camera.target 0 1.0 2.0
 camera.fov 62
