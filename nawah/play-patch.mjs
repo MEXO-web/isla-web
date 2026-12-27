@@ -5,6 +5,53 @@
 window.__nawahPatchInfo = window.__nawahPatchInfo || { state: 'loaded', at: Date.now(), errors: [] };
 
 function info() { return window.__nawahPatchInfo; }
+
+/* GitHub Pages serves every file with max-age=600, so a scene Lua that changed five
+   minutes ago can still be the old one in the browser. The engine asks for the .nawah
+   and the .lua by name, and those names never change, so the cache entry survives.
+   Every request for a .lua or .nawah now carries a version query: the ?v= on the page
+   URL when the link sets one, otherwise this build tag, which is bumped with each
+   upload. A changed file is therefore always a different URL. GLB requests are left
+   alone because the atlas modules serve those from base64 by path. */
+const NAWAH_BUILD = 'v31';
+const NAWAH_VERSION = (function () {
+  try {
+    const fromLink = new URLSearchParams(location.search).get('v');
+    return fromLink || NAWAH_BUILD;
+  } catch (e) { return NAWAH_BUILD; }
+})();
+function versionedUrl(u) {
+  try {
+    if (typeof u !== 'string' || !/\.(lua|nawah)(\?|$)/i.test(u)) return u;
+    const v = encodeURIComponent(NAWAH_VERSION);
+    if (/[?&]v=/.test(u)) return u.replace(/([?&])v=[^&]*/, '$1v=' + v);
+    return u + (u.indexOf('?') === -1 ? '?' : '&') + 'v=' + v;
+  } catch (e) { return u; }
+}
+info().build = NAWAH_BUILD;
+info().version = NAWAH_VERSION;
+(function installVersionedFetch() {
+  try {
+    if (window.__nawahVersionedFetch) return;
+    window.__nawahVersionedFetch = true;
+    const nativeFetch = window.fetch ? window.fetch.bind(window) : null;
+    if (nativeFetch) {
+      window.fetch = function (input, init) {
+        try {
+          if (typeof input === 'string') return nativeFetch(versionedUrl(input), init);
+          if (input && typeof input.url === 'string') return nativeFetch(new Request(versionedUrl(input.url), input), init);
+        } catch (e) { /* fall through to the untouched call */ }
+        return nativeFetch(input, init);
+      };
+    }
+    const nativeOpen = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      const args = Array.prototype.slice.call(arguments);
+      args[1] = versionedUrl(url);
+      return nativeOpen.apply(this, args);
+    };
+  } catch (e) { info().errors.push('versioned fetch: ' + String((e && e.message) || e)); }
+})();
 function safe(label, fn, fallback) {
   try { return fn(); } catch (e) {
     try { info().errors.push(label + ': ' + String((e && e.message) || e)); } catch (_) { /* never throw from here */ }
