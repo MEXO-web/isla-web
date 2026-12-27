@@ -109,7 +109,7 @@ function patch(M) {
     /* The scene's road model alone carries 105 MB of textures, so the texture cap matters
        more than the canvas on a phone. A ?q=a,b,c,d URL parameter overrides the four
        arguments so the same published build can be A/B tested without another upload. */
-    let args = [1024, 512, 50, 2];
+    let args = [1024, 512, 25, 2];
     let tierName = 'low';
     const q = new URLSearchParams(location.search).get('q');
     if (q) {
@@ -271,7 +271,11 @@ function patch(M) {
       const sx = safe('start x', () => M._NawahWalkerX(), 0);
       const sy = safe('start y', () => M._NawahWalkerY(), 0);
       const sz = safe('start z', () => M._NawahWalkerZ(), 0);
-      if (sx || sy || sz) {
+      /* Wait for the walker to be on the ground, not merely spawned: the first non-zero
+         read came back as y = 1.00 while the grounded height is 0.02, which put the man a
+         metre in the air. NawahWalkerGrounded() gates the lock. */
+      const grounded = safe('grounded', () => (typeof M._NawahWalkerGrounded === 'function' ? M._NawahWalkerGrounded() : 1), 1);
+      if ((sx || sy || sz) && grounded === 1) {
         px = sx; py = sy; pz = sz;
         startLocked = true;
         info().startPoint = { x: px, y: py, z: pz };
