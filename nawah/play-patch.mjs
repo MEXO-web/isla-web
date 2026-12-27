@@ -145,13 +145,27 @@ function patch(M) {
   }, 0);
 
   /* A slow phone can still be loading man.glb when this patch installs, so the node is
-     looked up on a timer as well: one attempt every 500 ms for 30 s, and the same timer
+     looked up on a timer as well: one attempt every 250 ms for 60 s, and the same timer
      retries the car node. info().playerTries says how many attempts it took. */
   const findTimer = setInterval(() => {
-    if (playerTries >= 60) { clearInterval(findTimer); console.warn('nawah: player node never appeared'); return; }
+    if (playerTries >= 240) {
+      clearInterval(findTimer);
+      console.warn('nawah: player node never appeared');
+      info().nodeNames0to9 = safe('node names', () => {
+        const n = M._NawahNodeCount ? M._NawahNodeCount() : 0;
+        const out = [];
+        for (let i = 0; i < 10 && i < n; i++) {
+          const p = M._NawahNodeName(i);
+          out.push(p && M.UTF8ToString ? M.UTF8ToString(p) : null);
+        }
+        return out;
+      }, []);
+      return;
+    }
     if (nodeName && car) { clearInterval(findTimer); return; }
     playerTries++;
     info().playerTries = playerTries;
+    info().playerNodeTries = playerTries;
     if (!nodeName) {
       const found = safe('find player', () => findPlayerNodeName(M), null);
       if (found) {
@@ -165,7 +179,7 @@ function patch(M) {
       const c = safe('find car', () => findCarNode(M), null);
       if (c) { car = c; info().car = c; console.log('nawah: car node found on try', playerTries, c.index, c.name); }
     }
-  }, 500);
+  }, 250);
 
   /* A solid collider on the pinned node blocks the walker: measured A/B on the same
      frame and input, ghost = 0.058 m/frame, solid = 0.000. NawahSetNodeMode takes two
