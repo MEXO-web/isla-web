@@ -223,6 +223,10 @@ function patch(M) {
   let px = safe('start x', () => M._NawahWalkerX(), 0);
   let py = safe('start y', () => M._NawahWalkerY(), 0);
   let pz = safe('start z', () => M._NawahWalkerZ(), 0);
+  /* The walker is not spawned when this patch installs, so the first read comes back as
+     (0,0,0). Until it reports a real position, the start point is re-read every frame;
+     the first input then moves from the walker's actual spot instead of the origin. */
+  let startLocked = !(px === 0 && py === 0 && pz === 0);
   let lastFwd = 0, lastRight = 0, lastSprint = 0, lastT = 0;
   const WALK = 1.4, RUN = 5.0;
   info().startPoint = { x: px, y: py, z: pz };
@@ -241,6 +245,18 @@ function patch(M) {
     lastT = now;
     const ptr = writeName();
     if (!ptr || typeof M._NawahSetNodePosition !== 'function') return;
+    if (!startLocked) {
+      const sx = safe('start x', () => M._NawahWalkerX(), 0);
+      const sy = safe('start y', () => M._NawahWalkerY(), 0);
+      const sz = safe('start z', () => M._NawahWalkerZ(), 0);
+      if (sx || sy || sz) {
+        px = sx; py = sy; pz = sz;
+        startLocked = true;
+        info().startPoint = { x: px, y: py, z: pz };
+        info().startLockedAt = frame;
+        console.log('nawah: start point locked at frame', frame, px, py, pz);
+      }
+    }
     const speed = lastSprint ? RUN : WALK;
     px += lastRight * speed * dt;
     pz += lastFwd * speed * dt;
@@ -250,7 +266,7 @@ function patch(M) {
       if (typeof M._NawahSetCameraPosition === 'function') M._NawahSetCameraPosition(want[0], want[1], want[2]);
       if (typeof M._NawahSetCameraTarget === 'function') M._NawahSetCameraTarget(px, py + 1.4, pz + 6.0);
     });
-    if (frame % 20 === 0) {
+    if (frame % 5 === 0) {
       const got = readCam();
       info().player = { x: px, y: py, z: pz };
       info().cameraWant = want;
