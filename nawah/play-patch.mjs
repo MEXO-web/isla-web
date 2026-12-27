@@ -15,6 +15,31 @@ function safe(label, fn, fallback) {
 import('./console-hook.js').catch((e) => console.error('nawah: console hook failed', e));
 import('./audio-v2.mjs').catch((e) => console.error('nawah: audio failed', e));
 
+/* The touch pad is drawn at desktop size and covers about a quarter of the frame,
+ * which is too much on a phone. touch/controls.js is not this file's to edit, so the
+ * sizing is applied from here: one stylesheet, scaling each control around its own
+ * centre (positions stay, sizes shrink), fading them when idle, and hiding the whole
+ * pad while the editor owns the screen. */
+function installTouchStyle() {
+  if (!document.getElementById('nawah-touch-size')) {
+    const st = document.createElement('style');
+    st.id = 'nawah-touch-size';
+    st.textContent = [
+      '#nawah-touch{opacity:.55}',
+      '#nawah-touch>*{transform:scale(.45)!important;transform-origin:center center!important}',
+      '#nawah-touch .nt-mode{opacity:.7}',
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }
+  const host = document.getElementById('nawah-touch');
+  if (host) {
+    const hide = !!window.__nawahEditorMode;
+    if (host.style.display === 'none' !== hide) host.style.display = hide ? 'none' : '';
+  }
+}
+safe('touch style', installTouchStyle);
+setInterval(() => safe('touch style', installTouchStyle), 1500);
+
 const GROUND_Y = 3.39;  // the street's ground height, measured
 
 function findCarNode(M) {
