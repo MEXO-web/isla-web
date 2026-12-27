@@ -13,7 +13,7 @@ function info() { return window.__nawahPatchInfo; }
    URL when the link sets one, otherwise this build tag, which is bumped with each
    upload. A changed file is therefore always a different URL. GLB requests are left
    alone because the atlas modules serve those from base64 by path. */
-const NAWAH_BUILD = 'v52';
+const NAWAH_BUILD = 'v53';
 const NAWAH_VERSION = (function () {
   try {
     const fromLink = new URLSearchParams(location.search).get('v');
@@ -59,7 +59,7 @@ function safe(label, fn, fallback) {
   }
 }
 
-import('./console-hook.js?v55').catch((e) => console.error('nawah: console hook failed', e));
+import('./console-hook.js?v56').catch((e) => console.error('nawah: console hook failed', e));
 import('./audio-v2.mjs').catch((e) => console.error('nawah: audio failed', e));
 
 /* The touch pad is drawn at desktop size and covers about a quarter of the frame,
@@ -233,7 +233,10 @@ function patch(M) {
      actor-blob-b64.mjs (2.4 m for a person, 4.2 m for a vehicle); the patch places one
      of each 3 cm above the ground and moves them with their actor every frame.
      One draw per blob - the engine does not merge placements. */
-  const blobs = { player: null, car: null, placed: 0, tries: 0 };
+  const blobs = {
+    player: { path: 'scenes/packed/models/actor-blob.glb', name: null, placed: false },
+    car: { path: 'scenes/packed/models/actor-blob-car.glb', name: null, placed: false }
+  };
   const namePtrs = [];
   const ptrFor = (text) => {
     const heap = M.HEAPU8.length;
@@ -246,22 +249,32 @@ function patch(M) {
     if (namePtrs.length > 8) namePtrs.shift();
     return ptr;
   };
-  const placeBlob = (path, x, z) => {
-    if (typeof M._NawahPlaceAtHeight !== 'function' || typeof M._NawahNodeName !== 'function') return null;
-    const before = M._NawahNodeCount ? M._NawahNodeCount() : 0;
-    const rc = safe('place blob ' + path, () => M._NawahPlaceAtHeight(ptrFor(path), x, 0.03, z, 0, 0, 0), 0);
-    if (!rc) return null;
-    const n = M._NawahNodeCount ? M._NawahNodeCount() : 0;
-    for (let i = Math.max(0, before - 1); i < n; i++) {
-      const q = M._NawahNodeName(i);
-      const s = q && M.UTF8ToString ? M.UTF8ToString(q) : '';
-      if (s && s.indexOf(path) >= 0) return s;
+  /* Place once, then look the node up by name every frame until the model has landed.
+     Placing again would stack duplicate blobs, so the placed flag is set before the
+     name is known. */
+  const ensureBlob = (b) => {
+    if (!b.placed) {
+      b.placed = true;
+      if (typeof M._NawahPlaceAtHeight === 'function') {
+        b.rc = safe('place blob ' + b.path, () => M._NawahPlaceAtHeight(ptrFor(b.path), px, 0.03, pz, 0, 0, 0), 0);
+      }
     }
-    return null;
+    if (!b.name && typeof M._NawahNodeName === 'function' && M._NawahNodeCount) {
+      const n = M._NawahNodeCount();
+      for (let i = n - 1; i >= 0; i--) {
+        const q = M._NawahNodeName(i);
+        const s = q && M.UTF8ToString ? M.UTF8ToString(q) : '';
+        if (s && s.indexOf(b.path) === 0) { b.name = s; break; }
+      }
+      if (b.name) {
+        info().blobs = { player: blobs.player.name, car: blobs.car.name };
+        console.log('nawah: contact blob ready', b.name);
+      }
+    }
   };
-  const moveBlob = (name, x, z, on) => {
-    if (!name || typeof M._NawahSetNodePosition !== 'function') return 0;
-    const p = ptrFor(name);
+  const moveBlob = (b, x, z, on) => {
+    if (!b.name || typeof M._NawahSetNodePosition !== 'function') return 0;
+    const p = ptrFor(b.name);
     if (!p) return 0;
     return safe('move blob', () => M._NawahSetNodePosition(p, x, on ? 0.03 : -60, z), 0);
   };
@@ -361,19 +374,8 @@ function patch(M) {
     const ptr = writeName();
     if (!ptr || typeof M._NawahSetNodePosition !== 'function') return;
 
-    /* Place the two blobs once, after the scene has produced its nodes. */
-    if (!blobs.placed && nodeName && blobs.tries < 240) {
-      blobs.tries++;
-      if (blobs.tries % 30 === 0 || blobs.tries === 1) {
-        const p = placeBlob('scenes/packed/models/actor-blob.glb', px, pz);
-        const c = placeBlob('scenes/packed/models/actor-blob-car.glb', px, pz);
-        if (p || c) {
-          blobs.player = p; blobs.car = c; blobs.placed = 1;
-          info().blobs = { player: p, car: c, placed: blobs.tries };
-          console.log('nawah: contact blobs placed', p, c);
-        }
-      }
-    }
+    /* The scene has nodes now: make sure both contact blobs exist. */
+    if (nodeName) { ensureBlob(blobs.player); ensureBlob(blobs.car); }
     if (!startLocked) {
       const sx = safe('start x', () => M._NawahWalkerX(), 0);
       const sy = safe('start y', () => M._NawahWalkerY(), 0);
@@ -402,7 +404,7 @@ function patch(M) {
     }
     /* Follow the actors: the person while walking, the vehicle while riding. The other
        blob is parked far below the ground so it costs a draw but shows nothing. */
-    if (blobs.placed) {
+    if (blobs.player.name || blobs.car.name) {
       if (driving) {
         moveBlob(blobs.player, px, pz, false);
         moveBlob(blobs.car, cx, cz, true);
