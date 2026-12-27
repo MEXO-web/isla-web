@@ -106,8 +106,11 @@ function patch(M) {
     return namePtr;
   };
   {
+    let frame = 0;
     const sync = () => {
       requestAnimationFrame(sync);
+      frame++;
+      if (frame % 3 !== 0) return;   // the node move is the expensive part: every 3rd frame
       const ptr = writeName();
       if (!ptr || typeof M._NawahSetNodePosition !== 'function') return;
       try { M._NawahSetNodePosition(ptr, M._NawahWalkerX(), M._NawahWalkerY(), M._NawahWalkerZ()); } catch (e) { /* keep the frame alive */ }
