@@ -133,7 +133,7 @@ function patch(M) {
     if (!nodeName && lookups < 600 && M._NawahNodeCount) {
       lookups++;
       const found = findPlayerNodeName(M);
-      if (found) { nodeName = found; info().playerNode = found; console.log('nawah: player node =', found); safe('ghost node', ghostPlayerNode); }
+      if (found) { nodeName = found; info().playerNode = found; console.log('nawah: player node =', found); safe('solid node', solidPlayerNode); }
     }
     if (!nodeName || typeof M.stringToUTF8 !== 'function' || !M.HEAPU8) return 0;
     const want = M.HEAPU8.length - 512;
@@ -172,7 +172,7 @@ function patch(M) {
         nodeName = found;
         info().playerNode = found;
         console.log('nawah: player node found on try', playerTries, found);
-        safe('ghost node', ghostPlayerNode);
+        safe('solid node', solidPlayerNode);
       }
     }
     if (!car) {
@@ -181,14 +181,14 @@ function patch(M) {
     }
   }, 250);
 
-  /* A solid collider on the pinned node blocks the walker: measured A/B on the same
-     frame and input, ghost = 0.058 m/frame, solid = 0.000. NawahSetNodeMode takes two
-     string pointers and returns 1 on success. Module has no allocator, so both strings
-     live in scratch space at the end of the heap. Only this node is ghosted - the
-     pedestrians and the cars stay solid. */
-  function ghostPlayerNode() {
-    if (!nodeName || window.__nawahGhosted) return;
-    safe('ghost node', () => {
+  /* NawahNodeMode on the man node returns an empty string before anything touches it,
+     so the node is already opaque. The patch therefore sets it to solid once and never
+     ghosts it: ghost made the body see-through, which is what the phone was showing.
+     NawahSetNodeMode takes two string pointers; Module has no allocator, so both strings
+     live in scratch space at the end of the heap. Pedestrians and cars are untouched. */
+  function solidPlayerNode() {
+    if (!nodeName || window.__nawahSolid) return;
+    safe('solid node', () => {
       if (typeof M._NawahSetNodeMode !== 'function' || typeof M.stringToUTF8 !== 'function' || !M.HEAPU8) return;
       const end = M.HEAPU8.length;
       const namePtr2 = end - 1024;
@@ -196,20 +196,25 @@ function patch(M) {
       M.stringToUTF8(nodeName, namePtr2, 200);
       let was = null;
       try { if (typeof M._NawahNodeMode === 'function') { const q = M._NawahNodeMode(namePtr2); if (q) was = M.UTF8ToString(q); } } catch (e) { /* optional */ }
-      M.stringToUTF8('ghost', modePtr, 32);
+      M.stringToUTF8('solid', modePtr, 32);
       const ok = M._NawahSetNodeMode(namePtr2, modePtr);
-      window.__nawahGhosted = ok === 1;
-      info().nodeMode = { was, set: ok };
-      console.log('nawah: node mode ghost =', ok, 'was =', was);
+      window.__nawahSolid = ok === 1;
+      info().nodeMode = { was, set: ok, mode: 'solid' };
+      console.log('nawah: node mode solid =', ok, 'was =', was);
     });
   }
 
-  safe('ghost node', ghostPlayerNode);
+  safe('solid node', solidPlayerNode);
   let frame = 0;
-  /* The camera follows the same walker numbers the node is pinned to, so the man and
-     the camera cannot drift apart. The Lua scene sets its own camera from
-     player.position(); if that one wins, this one is overwritten in the same frame and
-     info().cameraDelta shows it. */
+  /* The patch owns the man: no walker pin, the walker stays parked. The node is moved
+     here with a real speed (metres per second) times dt, and the camera sits on the same
+     numbers, so the man cannot leave the frame. Start point is the walker's, read once. */
+  let px = safe('start x', () => M._NawahWalkerX(), 0);
+  let py = safe('start y', () => M._NawahWalkerY(), 0);
+  let pz = safe('start z', () => M._NawahWalkerZ(), 0);
+  let lastFwd = 0, lastRight = 0, lastSprint = 0, lastT = 0;
+  const WALK = 1.4, RUN = 5.0;
+  info().startPoint = { x: px, y: py, z: pz };
   const readCam = () => safe('read camera', () => {
     if (typeof M._NawahCameraPosition !== 'function') return null;
     const p = M._NawahCameraPosition();
@@ -220,24 +225,29 @@ function patch(M) {
   const sync = () => {
     requestAnimationFrame(sync);
     frame++;
-    const wx = safe('walker x', () => M._NawahWalkerX(), 0);
-    const wy = safe('walker y', () => M._NawahWalkerY(), 0);
-    const wz = safe('walker z', () => M._NawahWalkerZ(), 0);
+    const now = performance.now();
+    const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0;
+    lastT = now;
     const ptr = writeName();
     if (!ptr || typeof M._NawahSetNodePosition !== 'function') return;
-    safe('set node position', () => M._NawahSetNodePosition(ptr, wx, wy, wz));
-    const want = [wx, wy + 2.2, wz - 4.5];
+    const speed = lastSprint ? RUN : WALK;
+    px += lastRight * speed * dt;
+    pz += lastFwd * speed * dt;
+    safe('drive node', () => M._NawahSetNodePosition(ptr, px, py, pz));
+    const want = [px, py + 2.2, pz - 4.5];
     safe('set camera', () => {
       if (typeof M._NawahSetCameraPosition === 'function') M._NawahSetCameraPosition(want[0], want[1], want[2]);
-      if (typeof M._NawahSetCameraTarget === 'function') M._NawahSetCameraTarget(wx, wy + 1.4, wz + 6.0);
+      if (typeof M._NawahSetCameraTarget === 'function') M._NawahSetCameraTarget(px, py + 1.4, pz + 6.0);
     });
     if (frame % 20 === 0) {
       const got = readCam();
-      info().walker = { x: wx, y: wy, z: wz };
+      info().player = { x: px, y: py, z: pz };
       info().cameraWant = want;
       info().cameraGot = got;
       info().cameraDelta = got ? Math.round(Math.hypot(got[0] - want[0], got[1] - want[1], got[2] - want[2]) * 100) / 100 : null;
-      info().cameraOverride = safe('override', () => (typeof M._NawahCameraOverrideActive === 'function' ? M._NawahCameraOverrideActive() : null), null);
+      info().input = { fwd: lastFwd, right: lastRight, sprint: lastSprint };
+      info().speed = speed;
+      info().frames = frame;
     }
   };
   requestAnimationFrame(sync);
@@ -252,6 +262,9 @@ function patch(M) {
   let upVal = 0, upTimer = null;
   if (origMove) {
     M._NawahInputMove = function (fwd, right, up, sprint) {
+      lastFwd = typeof fwd === 'number' ? fwd : 0;
+      lastRight = typeof right === 'number' ? right : 0;
+      lastSprint = sprint ? 1 : 0;
       return origMove(fwd, right, upVal || up || 0, sprint);
     };
   }
