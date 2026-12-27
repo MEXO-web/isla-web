@@ -47,7 +47,7 @@ export function register() {
   if (origFetch) {
     window.fetch = function (input, init) {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
-      if (matches(url)) try {
+      if (matches(url)) {
         const all = bytes();
         const r = slice(all, init && init.headers);
         const headers = {
@@ -57,9 +57,6 @@ export function register() {
         };
         if (r.partial) headers['content-range'] = 'bytes ' + r.start + '-' + r.end + '/' + all.length;
         return Promise.resolve(new Response(r.data, { status: r.partial ? 206 : 200, headers }));
-      }
-      } catch (e) {
-        try { console.error('[nawah module] failed to serve ' + PATH + ': ' + (e && e.message)); } catch (_) {}
       }
       return origFetch(input, init);
     };
