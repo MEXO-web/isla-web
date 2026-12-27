@@ -71,7 +71,7 @@ function findCarNode(M) {
     for (let i = 0; i < n; i++) {
       const p = M._NawahNodeName ? M._NawahNodeName(i) : 0;
       const nm = p && M.UTF8ToString ? M.UTF8ToString(p) : '';
-      if (nm && /Nissan240Z|PorscheCarrera|PorscheTurbo|Datsun240K|Aventador|SportsCar|NormalCar|Taxi|SUV/i.test(nm)) {
+      if (nm && /car-|240z|carrera|datsun|porsche|nissan|taxi|suv/i.test(nm)) {
         return { index: i, name: nm };
       }
     }
@@ -168,12 +168,39 @@ function patch(M) {
 
   safe('ghost node', ghostPlayerNode);
   let frame = 0;
+  /* The camera follows the same walker numbers the node is pinned to, so the man and
+     the camera cannot drift apart. The Lua scene sets its own camera from
+     player.position(); if that one wins, this one is overwritten in the same frame and
+     info().cameraDelta shows it. */
+  const readCam = () => safe('read camera', () => {
+    if (typeof M._NawahCameraPosition !== 'function') return null;
+    const p = M._NawahCameraPosition();
+    if (!p || !M.HEAPF64) return null;
+    const i = p >> 3;
+    return [M.HEAPF64[i], M.HEAPF64[i + 1], M.HEAPF64[i + 2]];
+  }, null);
   const sync = () => {
     requestAnimationFrame(sync);
     frame++;
+    const wx = safe('walker x', () => M._NawahWalkerX(), 0);
+    const wy = safe('walker y', () => M._NawahWalkerY(), 0);
+    const wz = safe('walker z', () => M._NawahWalkerZ(), 0);
     const ptr = writeName();
     if (!ptr || typeof M._NawahSetNodePosition !== 'function') return;
-    safe('set node position', () => M._NawahSetNodePosition(ptr, M._NawahWalkerX(), M._NawahWalkerY(), M._NawahWalkerZ()));
+    safe('set node position', () => M._NawahSetNodePosition(ptr, wx, wy, wz));
+    const want = [wx, wy + 2.2, wz - 4.5];
+    safe('set camera', () => {
+      if (typeof M._NawahSetCameraPosition === 'function') M._NawahSetCameraPosition(want[0], want[1], want[2]);
+      if (typeof M._NawahSetCameraTarget === 'function') M._NawahSetCameraTarget(wx, wy + 1.4, wz + 6.0);
+    });
+    if (frame % 20 === 0) {
+      const got = readCam();
+      info().walker = { x: wx, y: wy, z: wz };
+      info().cameraWant = want;
+      info().cameraGot = got;
+      info().cameraDelta = got ? Math.round(Math.hypot(got[0] - want[0], got[1] - want[1], got[2] - want[2]) * 100) / 100 : null;
+      info().cameraOverride = safe('override', () => (typeof M._NawahCameraOverrideActive === 'function' ? M._NawahCameraOverrideActive() : null), null);
+    }
   };
   requestAnimationFrame(sync);
 
@@ -190,14 +217,22 @@ function patch(M) {
       return origMove(fwd, right, upVal || up || 0, sprint);
     };
   }
-  M._NawahFire = function () {
-    upVal = 1.0;
+  /* play.js owns a real jump (it arms its own S.jump timer), so call it as well as
+     sending up - whichever path the scene reads, the jump happens. Fire is a stub in
+     play.js that just returns 1, so the up bridge is the only live path for punching. */
+  const origJump = typeof M._NawahJump === 'function' ? M._NawahJump.bind(M) : null;
+  const origFire = typeof M._NawahFire === 'function' ? M._NawahFire.bind(M) : null;
+  M._NawahJump = function () {
+    const rc = safe('jump original', () => (origJump ? origJump() : null), null);
+    upVal = 0.75;
     clearTimeout(upTimer);
     upTimer = setTimeout(() => { upVal = 0; }, 220);
+    info().lastJump = rc;
     return 1;
   };
-  M._NawahJump = function () {
-    upVal = 0.75;
+  M._NawahFire = function () {
+    safe('fire original', () => (origFire ? origFire() : null));
+    upVal = 1.0;
     clearTimeout(upTimer);
     upTimer = setTimeout(() => { upVal = 0; }, 220);
     return 1;
