@@ -12,7 +12,7 @@ import './b11-stone-atlas-b64.mjs?v59'
 import './road3-b64.mjs?v59';
 import './pavement2-b64.mjs?v59';
 import './ground3-b64.mjs?v59';
-import './play-patch-v58.mjs?v1'
+import './play-patch-v59.mjs?v1'
 import './markings-grid-b64.mjs?v59'
 import './lamps-grid-b64.mjs?v59'
 import './manholes-grid-b64.mjs?v59'
