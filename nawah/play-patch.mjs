@@ -106,16 +106,22 @@ function patch(M) {
      number is passed, not a string; the tier that comes back is recorded. */
   const qualityTier = safe('set quality', () => {
     if (typeof M._NawahSetQuality !== 'function') return null;
-    let tier = null;
-    for (const flag of [2, 1, 0]) {
-      try { M._NawahSetQuality(512, 512, 50, flag); } catch (e) { info().errors.push('quality: ' + String((e && e.message) || e)); }
-      const t = typeof M._NawahQualityTier === 'function' ? M._NawahQualityTier() : null;
-      info().qualityFlag = flag;
-      if (t !== null) { tier = t; break; }
+    /* The scene's road model alone carries 105 MB of textures, so the texture cap matters
+       more than the canvas on a phone. A ?q=a,b,c,d URL parameter overrides the four
+       arguments so the same published build can be A/B tested without another upload. */
+    let args = [512, 256, 50, 2];
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) {
+      const parts = q.split(',').map((v) => Number(v));
+      if (parts.length === 4 && parts.every((v) => Number.isFinite(v))) args = parts;
     }
+    info().qualityArgs = args;
+    try { M._NawahSetQuality(args[0], args[1], args[2], args[3]); } catch (e) { info().errors.push('quality: ' + String((e && e.message) || e)); }
+    info().qualityFlag = args[3];
+    const tier = typeof M._NawahQualityTier === 'function' ? M._NawahQualityTier() : null;
     return tier;
   }, null);
-  console.log('nawah: quality tier =', qualityTier, 'flag =', info().qualityFlag);
+  console.log('nawah: quality tier =', qualityTier, 'args =', JSON.stringify(info().qualityArgs));
 
   let car = findCarNode(M);
   const playerNode = findPlayerNodeName(M);
