@@ -1,6 +1,6 @@
 /* Loader shim. The real audio system lives in audio-v2.mjs and the on-page
  * console mirror in console-hook.js; index.html keeps loading this file. */
-import './console-hook.js?v55';
+import './console-hook.js?v56';
 import './audio-v2.mjs';
 
 /* The open world vertical slice's gameplay layer. Dynamic, so a broken game layer costs
