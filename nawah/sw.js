@@ -1,4 +1,4 @@
-const VERSION = 'nawah-static-v1';
+const VERSION = 'nawah-static-v2';
 const BASE = new URL('./', self.registration.scope);
 const CORE = [
   './',
@@ -47,6 +47,7 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+const FRESH = /\.(html|js|mjs|nawah|lua|css|json)$/i;
 const insideScope = (url) => url.origin === BASE.origin && url.href.startsWith(BASE.href);
 const cacheable = (request, response) => request.method === 'GET'
   && response && response.ok && response.type === 'basic'
@@ -67,9 +68,12 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    if (request.mode === 'navigate') {
+    // Code, scene and page files must never come from an old copy: the browser's
+    // own HTTP cache serves GitHub Pages' HTML for up to 10 minutes, so a plain
+    // fetch(request) is not enough. `cache: 'reload'` reaches the network.
+    if (request.mode === 'navigate' || FRESH.test(url.pathname) || url.pathname === BASE.pathname) {
       try {
-        const response = await fetch(request);
+        const response = await fetch(new Request(request, { cache: 'reload' }));
         await save(cache, request, response);
         return response;
       } catch (_) {
