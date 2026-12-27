@@ -30,7 +30,11 @@ people.scale(PLAYER, MAN_S)
 -- from street-life.lua, which the engine plays on this same rig.
 people.do_(PLAYER, "walk", 900)
 -- Up the avenue, away from the camera, at a walking pace.
-people.route(PLAYER, { 0.0, 6.0, 0.0, 30.0 }, 1.4)
+-- The camera in the scene file is fixed, and the engine has no per-frame Lua
+-- hook and no camera-follow call, so the player walks a there-and-back route
+-- instead of a one-way one: he stays inside the frame the whole time rather
+-- than shrinking into the distance and never coming back.
+people.route(PLAYER, { 0.0, 8.0, 0.0, 26.0, 0.0, 8.0 }, 1.4)
 
 print("nawah people.count", people.count())
 
@@ -70,7 +74,8 @@ local car = people.car("scenes/player/sedan.glb", -1.9, 74.0)
 people.route(car, { -1.9, 74.0, -1.9, -66.0, -1.9, 74.0 }, 7.0)
 local car2 = people.car("scenes/player/taxi.glb", 1.9, -60.0)
 people.route(car2, { 1.9, -60.0, 1.9, 80.0, 1.9, -60.0 }, 6.0)
-local car3 = people.car("scenes/player/sedan.glb", 1.9, 8.0)
+-- The third moving car is the user's own Porsche, not the CarKit sedan.
+local car3 = people.car("scenes/player/car-carrera.glb", 1.9, 8.0)
 people.route(car3, { 1.9, 8.0, 1.9, 92.0, 1.9, 8.0 }, 5.2)
 
 print("street200: " .. people.count() .. " actors")

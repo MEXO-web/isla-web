@@ -83,13 +83,14 @@ model scenes/packed/models/b02-stone.glb at -10.39 0.15 49.18 rot 90 scale 1.5
 
 # Cars at the kerb. Parked, not moving: a street where every car moves
 # reads as a race track, and one with none reads as a diorama.
+model scenes/player/car-240z.glb at -4.35 0.02 8.00 rot 0
+model scenes/player/car-datsun.glb at 4.35 0.02 18.00 rot 180
 model scenes/player/sedan.glb at 4.35 0.02 -52.00 rot 180
 model scenes/player/taxi.glb at -4.35 0.02 -34.00 rot 0
 model scenes/player/sedan.glb at 4.35 0.02 -14.00 rot 180
-model scenes/player/taxi.glb at -4.35 0.02 8.00 rot 0
-model scenes/player/sedan.glb at 4.35 0.02 30.00 rot 180
-model scenes/player/taxi.glb at -4.35 0.02 52.00 rot 0
-model scenes/player/sedan.glb at 4.35 0.02 70.00 rot 180
+model scenes/player/taxi.glb at -4.35 0.02 34.00 rot 0
+model scenes/player/sedan.glb at 4.35 0.02 52.00 rot 180
+model scenes/player/taxi.glb at -4.35 0.02 70.00 rot 0
 
 # The player is NOT a node here. It is a people actor spawned by the
 # script (street200.lua), because animation only exists in the Lua people
