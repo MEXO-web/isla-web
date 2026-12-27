@@ -37,6 +37,18 @@ function installTouchStyle() {
     if (host.style.display === 'none' !== hide) host.style.display = hide ? 'none' : '';
   }
 }
+/* ?play=1: the editor opens by itself on load, so this flag turns it off and makes
+   sure the touch pad is mounted and visible for a player. */
+if (/[?&]play=1(&|$)/.test(location.search)) {
+  safe('play mode', () => { window.__nawahEditorMode = false; });
+  const mountPad = () => safe('mount pad', () => {
+    if (window.__nawahTouch && window.__nawahTouch.mount) { window.__nawahTouch.mount(); if (window.__nawahTouch.show) window.__nawahTouch.show(); }
+  });
+  mountPad();
+  setTimeout(mountPad, 800);
+  setTimeout(mountPad, 2000);
+}
+
 safe('touch style', installTouchStyle);
 setInterval(() => safe('touch style', installTouchStyle), 1500);
 
@@ -109,7 +121,7 @@ function patch(M) {
     if (!nodeName && lookups < 2000 && M._NawahNodeCount) {
       lookups++;
       const found = findPlayerNodeName(M);
-      if (found) { nodeName = found; info().playerNode = found; console.log('nawah: player node =', found); }
+      if (found) { nodeName = found; info().playerNode = found; console.log('nawah: player node =', found); safe('ghost node', ghostPlayerNode); }
     }
     if (!nodeName || typeof M.stringToUTF8 !== 'function' || !M.HEAPU8) return 0;
     const want = M.HEAPU8.length - 512;
@@ -120,6 +132,30 @@ function patch(M) {
     return namePtr;
   }, 0);
 
+  /* A solid collider on the pinned node blocks the walker: measured A/B on the same
+     frame and input, ghost = 0.058 m/frame, solid = 0.000. NawahSetNodeMode takes two
+     string pointers and returns 1 on success. Module has no allocator, so both strings
+     live in scratch space at the end of the heap. Only this node is ghosted - the
+     pedestrians and the cars stay solid. */
+  function ghostPlayerNode() {
+    if (!nodeName || window.__nawahGhosted) return;
+    safe('ghost node', () => {
+      if (typeof M._NawahSetNodeMode !== 'function' || typeof M.stringToUTF8 !== 'function' || !M.HEAPU8) return;
+      const end = M.HEAPU8.length;
+      const namePtr2 = end - 1024;
+      const modePtr = end - 512;
+      M.stringToUTF8(nodeName, namePtr2, 200);
+      let was = null;
+      try { if (typeof M._NawahNodeMode === 'function') { const q = M._NawahNodeMode(namePtr2); if (q) was = M.UTF8ToString(q); } } catch (e) { /* optional */ }
+      M.stringToUTF8('ghost', modePtr, 32);
+      const ok = M._NawahSetNodeMode(namePtr2, modePtr);
+      window.__nawahGhosted = ok === 1;
+      info().nodeMode = { was, set: ok };
+      console.log('nawah: node mode ghost =', ok, 'was =', was);
+    });
+  }
+
+  safe('ghost node', ghostPlayerNode);
   let frame = 0;
   const sync = () => {
     requestAnimationFrame(sync);
