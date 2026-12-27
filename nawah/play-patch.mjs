@@ -6,6 +6,10 @@ import('./audio-v2.mjs').catch((e) => console.error('nawah: audio failed', e));
 
 const GROUND_Y = 3.39;  // the street's ground height, measured
 
+/* Visible from the moment this module loads, so a page that never reaches the
+ * engine still reports why instead of leaving __nawahPatchInfo undefined. */
+window.__nawahPatchInfo = window.__nawahPatchInfo || { state: 'loaded', startedAt: Date.now() };
+
 function findCarNode(M) {
   try {
     const n = M._NawahNodeCount ? M._NawahNodeCount() : 0;
@@ -64,11 +68,20 @@ function patch(M) {
   if (M.__nawahPatch) return;
   M.__nawahPatch = true;
 
+  /* Quality tier: the measured difference on street200 is 3 fps -> 227 fps.
+     NawahSetQuality takes four flags; (1,1,1,1) lands tier 2. */
+  let qualityTier = null;
+  try {
+    if (typeof M._NawahSetQuality === 'function') M._NawahSetQuality(1, 1, 1, 1);
+    qualityTier = typeof M._NawahQualityTier === 'function' ? M._NawahQualityTier() : null;
+    console.log('nawah: quality tier =', qualityTier);
+  } catch (e) { console.error('nawah: set quality failed', e); }
+
   const walkerEnable = spawnWalker(M);
   const car = findCarNode(M);
   const playerNode = findPlayerNodeName(M);
   const start = window.__nawahCarStart || { x: 0, y: GROUND_Y, z: -97 };
-  window.__nawahPatchInfo = { car, walkerEnable, playerNode, carStart: start, patchedAt: Date.now() };
+  window.__nawahPatchInfo = { state: 'patched', car, walkerEnable, qualityTier, playerNode, carStart: start, patchedAt: Date.now() };
   console.log('nawah: patch installed, car node =', car ? car.index + ' ' + car.name : 'not found',
     '| player node =', playerNode || 'not found');
 
@@ -134,9 +147,16 @@ function patch(M) {
    NawahWalkerDrive from the ped pad). Driving it here too fought that. */
 let tries = 0;
 const iv = setInterval(() => {
-  if (++tries > 1200) { clearInterval(iv); return; }
+  tries++;
   const M = window.Module;
+  window.__nawahPatchInfo = window.__nawahPatchInfo || { state: 'loaded', startedAt: Date.now() };
+  if (window.__nawahPatchInfo.state !== 'patched') {
+    window.__nawahPatchInfo.state = M ? 'polling' : 'no-module';
+    window.__nawahPatchInfo.tries = tries;
+    window.__nawahPatchInfo.hasPlayStart = !!(M && typeof M._NawahPlayStart === 'function');
+  }
   if (!M || typeof M._NawahPlayStart !== 'function') return;
   clearInterval(iv);
-  try { patch(M); } catch (e) { console.error('nawah: patch failed', e); }
+  if (M.__nawahPatch) { window.__nawahPatchInfo.state = 'already-patched'; return; }
+  try { patch(M); } catch (e) { window.__nawahPatchInfo.state = 'patch-failed'; window.__nawahPatchInfo.error = String(e); console.error('nawah: patch failed', e); }
 }, 250);
