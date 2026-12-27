@@ -32,6 +32,10 @@ model scenes/city/road-20.glb at -2.75 0 70.00
 model scenes/city/road-20.glb at 2.75 0 70.00
 model scenes/city/road-20.glb at -2.75 0 90.00
 model scenes/city/road-20.glb at 2.75 0 90.00
+model scenes/city/road-20.glb at -2.75 0 -110.00
+model scenes/city/road-20.glb at 2.75 0 -110.00
+model scenes/city/road-20.glb at -2.75 0 110.00
+model scenes/city/road-20.glb at 2.75 0 110.00
 
 # Kerb and pavement: the tile origin is on the kerb, so it sits at the road
 # edge and the pavement top lands at y 0.155. The left row is turned 180 so
@@ -56,6 +60,10 @@ model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 70.00
 model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 70.00 rot 180
 model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 90.00
 model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 90.00 rot 180
+model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 -110.00
+model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 -110.00 rot 180
+model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 110.00
+model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 110.00 rot 180
 
 # Buildings: the kit puts every frontage on its own local +z, so the right
 # row needs rot -90 and the left rot 90 to face the road. Placed without
@@ -100,10 +108,10 @@ camera.fov 58
 light.direction 0.35 -0.55 -0.75
 light.color 1.0 0.96 0.90
 light.intensity 4.0
-sky.zenith 0.14 0.28 0.55
+sky.zenith 0.20 0.30 0.44
 sky.horizon 0.62 0.70 0.80
 sky.ground 0.40 0.38 0.35
-sky.fog 0.002
+sky.fog 0.006
 sky.ambient 0.22
 
 material.wetness 0.0
