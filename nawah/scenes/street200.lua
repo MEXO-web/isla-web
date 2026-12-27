@@ -66,9 +66,8 @@ function onUpdate(dt)
     punching = false
     people.do_(PLAYER, "walk", 900)
   end
-  local x, y, z = player.position()
-  camera.set(x, y + 2.2, z - 4.5)
-  camera.lookAt(x, y + 1.4, z + 6.0)
+  -- The camera is owned by the patch now: player.position() returns the camera
+  -- itself, so computing the camera from it fed back on itself every frame.
 end
 
 
