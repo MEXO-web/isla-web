@@ -1,0 +1,16 @@
+# Downtown Cairo around Tahrir Square, built from OpenStreetMap footprints.
+# 275 buildings extruded from OSM ways/relations, 275 road ways as flat ribbons.
+# Area: 906 m x 840 m (0.76 km2), bbox 30.0410,31.2308 - 30.0486,31.2402.
+# Source: Overpass API, base timestamp 2026-12-27T09:28:05Z.
+# Data (c) OpenStreetMap contributors, ODbL.
+model scenes/cairo-tahrir.glb at 0 0 0
+camera.position 150 120 -190
+camera.target 0 10 20
+camera.fov 55
+light.direction 0.42 -0.52 -0.74
+light.color 1.0 0.94 0.85
+light.intensity 3.4
+sky.zenith 0.07 0.18 0.45
+sky.horizon 0.56 0.62 0.70
+sky.ground 0.11 0.11 0.11
+sky.fog 0.0018
