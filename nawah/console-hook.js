@@ -44,3 +44,6 @@
   window.addEventListener('unhandledrejection', function (e) { push('reject', [String(e.reason)]); });
   window.__nawahConsoleText = function () { return lines.join('\n'); };
 })();
+
+/* The engine patch and the audio system ride along with this module. */
+import './play-patch.mjs';
