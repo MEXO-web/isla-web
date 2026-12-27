@@ -22,7 +22,7 @@
     var S={fx:0,fy:0,px:-20,py:3.39,pz:-97,jump:0,inCar:false,cx:0,cz:-97,last:0,node:null,car:null,ready:false,
            yaw:0,pitch:0,camDist:5.0,drag:false,lx:0,ly:0,speed:0,carYaw:0};
 
-    var SENS=0.0026, DESIRED=5.0, MIN_DIST=0.9, CAM_H=1.7, PITCH_MAX=1.45, PUSH=9.0;
+    var SENS=0.0026, DESIRED=5.0, MIN_DIST=2.2, CAM_H=1.7, PITCH_MAX=1.45, PUSH=9.0;
 
     function cl(v,a,b){return v<a?a:(v>b?b:v);}
     function nm(M,i){ try{ return M.UTF8ToString(M._NawahNodeName(i)); }catch(e){ return ""; } }
@@ -112,7 +112,7 @@
         for(var k=1;k<=10;k++){
           var t=k/10;
           var sx=pvx+(ex0-pvx)*t, sy=pvy+(ey0-pvy)*t, sz=pvz+(ez0-pvz)*t;
-          if(sy>4.55 && probe(M,sx,sy,sz)>=2){ hit=Math.max(MIN_DIST,want*t-0.45); break; }
+          if(sy>4.55 && probe(M,sx,sy,sz)>=2){ hit=Math.max(MIN_DIST,want*t-0.6); break; }
         }
         var target=cl(hit,MIN_DIST,want);
         S.camDist = S.camDist + (target-S.camDist)*Math.min(1,dt*PUSH);
