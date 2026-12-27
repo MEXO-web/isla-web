@@ -106,7 +106,7 @@ function patch(M) {
   const qualityTier = safe('quality tier', () => (typeof M._NawahQualityTier === 'function' ? M._NawahQualityTier() : null), null);
   console.log('nawah: quality tier =', qualityTier);
 
-  const car = findCarNode(M);
+  let car = findCarNode(M);
   const playerNode = findPlayerNodeName(M);
   const start = window.__nawahCarStart || { x: 0, y: GROUND_Y, z: -97 };
 
@@ -128,8 +128,9 @@ function patch(M) {
   let namePtr = 0;
   let nodeName = playerNode;
   let lookups = 0;
+  let playerTries = 0;
   const writeName = () => safe('write node name', () => {
-    if (!nodeName && lookups < 2000 && M._NawahNodeCount) {
+    if (!nodeName && lookups < 600 && M._NawahNodeCount) {
       lookups++;
       const found = findPlayerNodeName(M);
       if (found) { nodeName = found; info().playerNode = found; console.log('nawah: player node =', found); safe('ghost node', ghostPlayerNode); }
@@ -142,6 +143,29 @@ function patch(M) {
     }
     return namePtr;
   }, 0);
+
+  /* A slow phone can still be loading man.glb when this patch installs, so the node is
+     looked up on a timer as well: one attempt every 500 ms for 30 s, and the same timer
+     retries the car node. info().playerTries says how many attempts it took. */
+  const findTimer = setInterval(() => {
+    if (playerTries >= 60) { clearInterval(findTimer); console.warn('nawah: player node never appeared'); return; }
+    if (nodeName && car) { clearInterval(findTimer); return; }
+    playerTries++;
+    info().playerTries = playerTries;
+    if (!nodeName) {
+      const found = safe('find player', () => findPlayerNodeName(M), null);
+      if (found) {
+        nodeName = found;
+        info().playerNode = found;
+        console.log('nawah: player node found on try', playerTries, found);
+        safe('ghost node', ghostPlayerNode);
+      }
+    }
+    if (!car) {
+      const c = safe('find car', () => findCarNode(M), null);
+      if (c) { car = c; info().car = c; console.log('nawah: car node found on try', playerTries, c.index, c.name); }
+    }
+  }, 500);
 
   /* A solid collider on the pinned node blocks the walker: measured A/B on the same
      frame and input, ghost = 0.058 m/frame, solid = 0.000. NawahSetNodeMode takes two
