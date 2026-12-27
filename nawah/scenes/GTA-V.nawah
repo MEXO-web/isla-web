@@ -26,7 +26,6 @@ model scenes/packed/models/b07-plaster.glb at 9.35 3.39 -77 rot 180 scale 1.00
 model scenes/packed/models/b09-brick.glb at 18.30 3.39 -77 rot 180 scale 1.00
 model scenes/packed/models/b04-plaster.glb at 28.60 3.39 -77 rot 180 scale 1.00
 
-model scenes/player/real/man.glb at -20.00 3.39 -97 rot 90 scale 0.16
 model scenes/player/Aventador-lite.glb at 0 3.39 -97 rot 90
 model scenes/player/PorscheTurbo-lite.glb at 14 3.39 -100 rot 90
 model scenes/player/Nissan240Z-lite.glb at 26 3.39 -97 rot 90
