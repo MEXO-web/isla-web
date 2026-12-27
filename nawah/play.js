@@ -8,10 +8,19 @@
       'html.nawah-play #editor-root *{visibility:hidden!important;pointer-events:none!important}'+
       'html.nawah-play #canvas,html.nawah-play #canvas *{visibility:visible!important;pointer-events:auto!important}'+
       'html.nawah-play #canvas{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:5!important}';
+    var rot=document.createElement('div');
+    rot.id='nawah-rotate';
+    rot.textContent='لف الموبايل بالعرض';
+    rot.style.cssText='position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b1020;color:#fff;font:600 20px/1.4 system-ui;z-index:2147482500;text-align:center;padding:24px';
+    document.body.appendChild(rot);
+    var mq=window.matchMedia('(orientation: portrait)');
+    var syncRot=function(){ rot.style.display = (mq.matches && window.innerWidth<900) ? 'flex' : 'none'; };
+    mq.addEventListener?mq.addEventListener('change',syncRot):mq.addListener(syncRot);
+    window.addEventListener('resize',syncRot); syncRot();
     document.head.appendChild(st);
 
     var S={fx:0,fy:0,px:-20,py:3.39,pz:-97,jump:0,inCar:false,cx:0,cz:-97,last:0,node:null,car:null,ready:false,
-           yaw:0,pitch:0,camDist:5.0,drag:false,lx:0,ly:0};
+           yaw:0,pitch:0,camDist:5.0,drag:false,lx:0,ly:0,speed:0,carYaw:0};
 
     var SENS=0.0026, DESIRED=5.0, MIN_DIST=0.9, CAM_H=1.7, PITCH_MAX=1.45, PUSH=9.0;
 
@@ -37,7 +46,8 @@
       var origLook=M._NawahInputLook;
       M._NawahInputLook=function(a,b){ look(a||0,b||0); return 1; };
       M._NawahJump=function(){ if(S.jump<=0) S.jump=0.7; return 1; };
-      M._NawahEnterVehicle=function(){ S.inCar=true; return 1; };
+      M._NawahEnterVehicle=function(){ if(!S.car) return 0; S.inCar=true; S.carYaw=S.yaw; S.speed=0; return 1; };
+      M._NawahExitVehicle=function(){ if(!S.inCar) return 0; S.inCar=false; S.px=S.cx-1.8; S.pz=S.cz; return 1; };
       M._NawahVehicleDrive=function(){ return 1; };
       M._NawahFire=function(){ return 1; };
       M._NawahHorn=function(){ return 1; };
@@ -68,12 +78,21 @@
         var rx=Math.sin(S.yaw), rz=-Math.cos(S.yaw);
 
         if(S.inCar && S.car){
-          var sp=6.0;
-          S.cx = cl(S.cx + (fx*S.fy+rx*S.fx)*sp*dt,-28,28);
-          S.cz = cl(S.cz + (fz*S.fy+rz*S.fx)*sp*dt,-104,-90);
-          setRot(M,S.car,S.yaw);
+          var thr=S.fy, st2=S.fx;
+          var acc = thr>0.12 ? 9.0 : (thr<-0.12 ? -13.0 : 0);
+          S.speed = cl(S.speed + acc*dt, -7.0, 24.0);
+          if(Math.abs(thr)<=0.12) S.speed *= Math.max(0, 1 - 1.7*dt);
+          var turn = st2 * 1.7 * dt * (S.speed>=0?1:-1) * Math.min(1, Math.abs(S.speed)/4);
+          S.carYaw += turn;
+          var cfx=Math.cos(S.carYaw), cfz=Math.sin(S.carYaw);
+          S.cx = cl(S.cx + cfx*S.speed*dt, -28, 28);
+          S.cz = cl(S.cz + cfz*S.speed*dt, -104, -90);
+          setRot(M,S.car,S.carYaw);
           setNode(M,S.car,S.cx,3.39,S.cz);
-          camFollow(M,S.cx,3.39+1.2,S.cz,cp,sp2,fx,fz,dt);
+          var dcar=7.0;
+          var cex=S.cx - cfx*dcar, cez=S.cz - cfz*dcar;
+          setCam(M, cex, 3.39+2.6, cez, S.cx + cfx*3, 3.39+1.0, S.cz + cfz*3);
+          S.camDist=dcar;
           return;
         }
         var sp=2.6;
