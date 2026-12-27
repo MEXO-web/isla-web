@@ -70,6 +70,9 @@ for _, w in ipairs(walkers) do
   people.stride(who, 0.654)
   people.scale(who, bodyScale)
   people.route(who, { w[1], w[2], w[3], w[4] }, w[5])
+  -- A route moves the body; the clip is what moves the legs. Without this the
+  -- walkers slide along the pavement in bind pose, standing still from the waist.
+  people.do_(who, "walk", 900)
 end
 
 -- Three strolling slowly at the kerb: a route, not a still pose, because
@@ -77,12 +80,15 @@ end
 local chatA = people.spawn(FEMALE, 7.0, 2.0, PAVE + FEMALE_H * 0.5)
 people.scale(chatA, FEMALE_S)
 people.route(chatA, { 7.0, 2.0, 7.0, 9.0, 7.0, 2.0 }, 0.9)
+people.do_(chatA, "walk", 900)
 local chatB = people.spawn(MALE, 7.7, 2.6, PAVE + MALE_H * 1.05 * 0.5)
 people.scale(chatB, 1.05 * MALE_S)
 people.route(chatB, { 7.7, 2.6, 7.7, 9.6, 7.7, 2.6 }, 0.9)
+people.do_(chatB, "walk", 900)
 local waiting = people.spawn(MALE, -6.9, -2.0, PAVE + MALE_H * 0.5)
 people.scale(waiting, MALE_S)
 people.route(waiting, { -6.9, -2.0, -6.9, 5.0, -6.9, -2.0 }, 0.8)
+people.do_(waiting, "walk", 900)
 
 
 -- Traffic, one lane each way, on the 11 m carriageway.
