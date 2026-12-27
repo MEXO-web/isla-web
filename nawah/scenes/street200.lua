@@ -50,6 +50,11 @@ player.enable(1, 1, 1)
 -- |Man_Run, |Man_RunningJump, |Man_Sitting, |Man_SwordSlash and walk.
 -- Only walk and idle are bare - the rest need the "HumanArmature|" prefix,
 -- so people.do_(h, "Man_Run", ...) silently falls back to the bind pose.
+-- The touch controls never set the third NawahInputMove value (there is no
+-- case for it in controls.js and no st.up assignment), so input.up() is a free
+-- channel from JS to Lua: 1.0 fires the punch, 0.75 the jump. The named
+-- functions stay for the patch to call directly.
+local punching, jumping = false, false
 function punch() people.do_(PLAYER, "HumanArmature|Man_Punch", 400) end
 function jump()  people.do_(PLAYER, "HumanArmature|Man_Jump", 600) end
 
@@ -67,6 +72,13 @@ function onUpdate(dt)
       people.do_(PLAYER, "walk", 300)
     end
   end
+  local up = input.up() or 0
+  local wantPunch = up > 0.9
+  local wantJump = up > 0.5 and up <= 0.9
+  if wantPunch and not punching then punching = true; punch() end
+  if not wantPunch then punching = false end
+  if wantJump and not jumping then jumping = true; jump() end
+  if not wantJump then jumping = false end
   -- The camera is re-seated every fourth frame: moving it every frame makes the
   -- engine rebuild its ambient occlusion each frame, which is what dropped the
   -- scene from 370 fps standing to 22 fps walking.
