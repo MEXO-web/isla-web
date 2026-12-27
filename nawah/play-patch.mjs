@@ -13,7 +13,7 @@ function info() { return window.__nawahPatchInfo; }
    URL when the link sets one, otherwise this build tag, which is bumped with each
    upload. A changed file is therefore always a different URL. GLB requests are left
    alone because the atlas modules serve those from base64 by path. */
-const NAWAH_BUILD = 'v44';
+const NAWAH_BUILD = 'v45';
 const NAWAH_VERSION = (function () {
   try {
     const fromLink = new URLSearchParams(location.search).get('v');
@@ -59,7 +59,7 @@ function safe(label, fn, fallback) {
   }
 }
 
-import('./console-hook.js?v47').catch((e) => console.error('nawah: console hook failed', e));
+import('./console-hook.js?v48').catch((e) => console.error('nawah: console hook failed', e));
 import('./audio-v2.mjs').catch((e) => console.error('nawah: audio failed', e));
 
 /* The touch pad is drawn at desktop size and covers about a quarter of the frame,
@@ -485,7 +485,12 @@ function patch(M) {
     if (typeof x !== 'number' || typeof z !== 'number') return 0;
     px = x; pz = z;
     if (typeof py !== 'number') py = GROUND_Y;
-    safe('set player node', () => M._NawahSetNodePosition(ptr, px, py, pz));
+    /* ptr is local to sync(); resolve the name pointer here the same way the frame
+       loop does, so a reset that recomputed it cannot leave this call undefined. */
+    const setPtr = safe('set player node ptr', () => writeName(), 0);
+    if (setPtr && typeof M._NawahSetNodePosition === 'function') {
+      safe('set player node', () => M._NawahSetNodePosition(setPtr, px, py, pz));
+    }
     info().playerAt = { x: Math.round(px * 100) / 100, y: Math.round(py * 100) / 100, z: Math.round(pz * 100) / 100 };
     return 1;
   };
