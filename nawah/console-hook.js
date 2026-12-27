@@ -12,14 +12,14 @@ import './b11-stone-atlas-b64.mjs?v59'
 import './road3-b64.mjs?v59';
 import './pavement2-b64.mjs?v59';
 import './ground3-b64.mjs?v59';
-import './play-patch.mjs?v59'
+import './play-patch-v58.mjs?v1'
 import './markings-grid-b64.mjs?v59'
 import './lamps-grid-b64.mjs?v59'
 import './manholes-grid-b64.mjs?v59'
 import './plates-grid-b64.mjs?v59'
 import './man-bright-b64.mjs?v59'
 import './b10-shopfix-b64.mjs?v59'
-import './actor-blob-b64.mjs?v59';
+import './actor-blob3-b64.mjs?v1';
 /* On-page console: every console.* call and every engine print is mirrored into
  * a fixed <pre id="nawah-console"> so a screenshot shows the text even when the
  * browser console is not reachable. Read it with
