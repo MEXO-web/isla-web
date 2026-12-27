@@ -1,95 +1,81 @@
 name مدينة المصنع
 
-# Ground, road and pavement arrive as three merged models: the
-# engine charges one draw per material, so 640 tiles would be 640
-# draws. Merged, the whole 320 m grid is 4 draws.
-
-# floor.glb is 400 m at scale 1; this covers the whole grid
-model scenes/floor.glb at 0 0 0 scale 0.9
-# 320 road tiles merged into one model, asphalt embedded
+# Ground, road and pavement arrive as three merged models. The engine
+# charges one draw per material per model, so 640 ground tiles would be
+# 640 draws; as three models with one material each they are 3.
+#
+# UVs on all three are world-space at a fixed metres-per-repeat, so the
+# textures keep their real scale instead of being stretched over a tile.
+model scenes/packed/models/ground-base.glb at 0 0 0
 model scenes/packed/models/road-grid.glb at 0 0 0
-# 320 pavement tiles merged, 3 materials
 model scenes/packed/models/pavement-grid.glb at 0 0 0
-# building_0_0: 12 m from the manifest
-model scenes/packed/models/b00-brick-atlas.glb at -120 0.15 -150.21 rot 180 scale 0.818
-model scenes/packed/models/b01-plaster-atlas.glb at -120 0.15 -90 scale 1.198
-model scenes/packed/models/b02-stone-atlas.glb at -150.31 0.15 -121.74 rot 270 scale 0.643
-model scenes/packed/models/b03-brick-atlas.glb at -89.79 0.15 -121.74 rot 90 scale 0.818
-# building_0_1: 17 m from the manifest
-model scenes/packed/models/b04-plaster-atlas.glb at -120 0.15 -69.82 rot 180 scale 1.522
-model scenes/packed/models/b05-stone-atlas.glb at -120 0.15 -9.99 scale 1.175
-model scenes/packed/models/b07-plaster-atlas.glb at -150 0.15 -38.41 rot 270 scale 1.195
-model scenes/packed/models/b08-stone-atlas.glb at -90.13 0.15 -38.41 rot 90 scale 1.432
-# building_0_2: 22 m from the manifest
-model scenes/packed/models/b09-brick-atlas.glb at -120 0.15 10.22 rot 180 scale 1.609
-model scenes/packed/models/b10-plaster-atlas.glb at -120 0.15 69.96 scale 1.274
-model scenes/packed/models/b11-stone-atlas.glb at -149.64 0.15 41.53 rot 270 scale 1.853
-model scenes/packed/models/b00-brick-atlas.glb at -90.17 0.15 41.53 rot 90 scale 1.5
-# building_0_3: 27 m from the manifest
-model scenes/packed/models/b01-plaster-atlas.glb at -120 0.15 90.82 rot 180 scale 2.695
-model scenes/packed/models/b02-stone-atlas.glb at -120 0.15 149.86 scale 1.446
-model scenes/packed/models/b03-brick-atlas.glb at -149.65 0.15 125.72 rot 270 scale 1.84
-model scenes/packed/models/b04-plaster-atlas.glb at -90.46 0.15 125.72 rot 90 scale 2.044
-# building_1_0: 22 m from the manifest
-model scenes/packed/models/b05-stone-atlas.glb at -40 0.15 -149.82 rot 180 scale 1.52
-model scenes/packed/models/b07-plaster-atlas.glb at -40 0.15 -90.19 scale 1.547
-model scenes/packed/models/b08-stone-atlas.glb at -69.64 0.15 -120.12 rot 270 scale 1.853
-model scenes/packed/models/b09-brick-atlas.glb at -10.22 0.15 -120.12 rot 90 scale 1.609
-# building_1_1: 27 m from the manifest
-model scenes/packed/models/b10-plaster-atlas.glb at -40 0.15 -69.8 rot 180 scale 1.563
-model scenes/packed/models/b11-stone-atlas.glb at -40 0.15 -10.59 scale 2.275
-model scenes/packed/models/b00-brick-atlas.glb at -69.65 0.15 -43.26 rot 270 scale 1.84
-model scenes/packed/models/b01-plaster-atlas.glb at -10.82 0.15 -43.26 rot 90 scale 2.695
-# building_1_2: 32 m from the manifest
-model scenes/packed/models/b02-stone-atlas.glb at -40 0.15 10.28 rot 180 scale 1.714
-model scenes/packed/models/b03-brick-atlas.glb at -40 0.15 69.46 scale 2.181
-model scenes/packed/models/b04-plaster-atlas.glb at -69.43 0.15 37.86 rot 270 scale 2.245
-model scenes/packed/models/b05-stone-atlas.glb at -10.56 0.15 37.86 rot 90 scale 2.211
-# building_1_3: 12 m from the manifest
-model scenes/packed/models/b07-plaster-atlas.glb at -40 0.15 89.8 rot 180 scale 0.844
-model scenes/packed/models/b08-stone-atlas.glb at -40 0.15 150.1 scale 1.011
-model scenes/packed/models/b09-brick-atlas.glb at -70.18 0.15 119.24 rot 270 scale 0.878
-model scenes/packed/models/b10-plaster-atlas.glb at -9.72 0.15 119.24 rot 90 scale 0.695
-# building_2_0: 32 m from the manifest
-model scenes/packed/models/b11-stone-atlas.glb at 40 0.15 -149.18 rot 180 scale 2.696
-model scenes/packed/models/b00-brick-atlas.glb at 40 0.15 -90.54 scale 2.181
-model scenes/packed/models/b01-plaster-atlas.glb at 10.87 0.15 -117.64 rot 270 scale 2.784
-model scenes/packed/models/b02-stone-atlas.glb at 69.8 0.15 -117.64 rot 90 scale 1.568
-# building_2_1: 12 m from the manifest
-model scenes/packed/models/b03-brick-atlas.glb at 40 0.15 -70.21 rot 180 scale 0.818
-model scenes/packed/models/b04-plaster-atlas.glb at 40 0.15 -9.93 scale 1.074
-model scenes/packed/models/b05-stone-atlas.glb at 9.8 0.15 -41.17 rot 270 scale 0.829
-model scenes/packed/models/b07-plaster-atlas.glb at 70.2 0.15 -41.17 rot 90 scale 0.844
-# building_2_2: 17 m from the manifest
-model scenes/packed/models/b08-stone-atlas.glb at 40 0.15 10.13 rot 180 scale 1.432
-model scenes/packed/models/b09-brick-atlas.glb at 40 0.15 69.98 scale 1.244
-model scenes/packed/models/b10-plaster-atlas.glb at 9.88 0.15 40.86 rot 270 scale 0.984
-model scenes/packed/models/b11-stone-atlas.glb at 69.87 0.15 40.86 rot 90 scale 1.432
-# building_2_3: 22 m from the manifest
-model scenes/packed/models/b00-brick-atlas.glb at 40 0.15 90.17 rot 180 scale 1.5
-model scenes/packed/models/b01-plaster-atlas.glb at 40 0.15 149.45 scale 2.196
-model scenes/packed/models/b02-stone-atlas.glb at 9.99 0.15 116.81 rot 270 scale 1.178
-model scenes/packed/models/b03-brick-atlas.glb at 69.83 0.15 116.81 rot 90 scale 1.5
-# building_3_0: 17 m from the manifest
-model scenes/packed/models/b04-plaster-atlas.glb at 120 0.15 -149.82 rot 180 scale 1.522
-model scenes/packed/models/b05-stone-atlas.glb at 120 0.15 -89.99 scale 1.175
-model scenes/packed/models/b07-plaster-atlas.glb at 90 0.15 -118.41 rot 270 scale 1.195
-model scenes/packed/models/b08-stone-atlas.glb at 149.87 0.15 -118.41 rot 90 scale 1.432
-# building_3_1: 22 m from the manifest
-model scenes/packed/models/b09-brick-atlas.glb at 120 0.15 -69.78 rot 180 scale 1.609
-model scenes/packed/models/b10-plaster-atlas.glb at 120 0.15 -10.04 scale 1.274
-model scenes/packed/models/b11-stone-atlas.glb at 90.36 0.15 -38.47 rot 270 scale 1.853
-model scenes/packed/models/b00-brick-atlas.glb at 149.84 0.15 -38.47 rot 90 scale 1.5
-# building_3_2: 27 m from the manifest
-model scenes/packed/models/b01-plaster-atlas.glb at 120 0.15 10.82 rot 180 scale 2.695
-model scenes/packed/models/b02-stone-atlas.glb at 120 0.15 69.86 scale 1.446
-model scenes/packed/models/b03-brick-atlas.glb at 90.35 0.15 45.72 rot 270 scale 1.84
-model scenes/packed/models/b04-plaster-atlas.glb at 149.54 0.15 45.72 rot 90 scale 2.044
-# building_3_3: 32 m from the manifest
-model scenes/packed/models/b05-stone-atlas.glb at 120 0.15 90.56 rot 180 scale 2.211
-model scenes/packed/models/b07-plaster-atlas.glb at 120 0.15 149.42 scale 2.25
-model scenes/packed/models/b08-stone-atlas.glb at 90.41 0.15 119.82 rot 270 scale 1.938
-model scenes/packed/models/b09-brick-atlas.glb at 149.37 0.15 119.82 rot 90 scale 2.341
+
+# 64 kit buildings, packed as terraces along the street frontages.
+# One material each, so one draw each. Heights are the manifest's own.
+model scenes/packed/models/b01-plaster-atlas.glb at -149.08 0.15 -9.34 rot 0 scale 1.697
+model scenes/packed/models/b01-plaster-atlas.glb at -138.64 0.15 -9.34 rot 0 scale 1.697
+model scenes/packed/models/b11-stone-atlas.glb at -128.11 0.15 -9.34 rot 0 scale 1.432
+model scenes/packed/models/b02-stone-atlas.glb at -117.8 0.15 -9.34 rot 0 scale 0.911
+model scenes/packed/models/b05-stone-atlas.glb at -108.4 0.15 -9.34 rot 0 scale 1.175
+model scenes/packed/models/b09-brick-atlas.glb at -99.71 0.15 -9.34 rot 0 scale 1.244
+model scenes/packed/models/b05-stone-atlas.glb at -91.02 0.15 -9.34 rot 0 scale 1.175
+model scenes/packed/models/b09-brick-atlas.glb at -148.85 0.15 9.34 rot 180 scale 1.609
+model scenes/packed/models/b05-stone-atlas.glb at -137.78 0.15 9.34 rot 180 scale 1.52
+model scenes/packed/models/b03-brick-atlas.glb at -127.06 0.15 9.34 rot 180 scale 1.5
+model scenes/packed/models/b09-brick-atlas.glb at -116.51 0.15 9.34 rot 180 scale 1.609
+model scenes/packed/models/b09-brick-atlas.glb at -105.61 0.15 9.34 rot 180 scale 1.609
+model scenes/packed/models/b07-plaster-atlas.glb at -93.28 0.15 9.34 rot 180 scale 1.547
+model scenes/packed/models/b09-brick-atlas.glb at -9.34 0.15 -148.85 rot 90 scale 1.609
+model scenes/packed/models/b05-stone-atlas.glb at -9.34 0.15 -137.78 rot 90 scale 1.52
+model scenes/packed/models/b03-brick-atlas.glb at -9.34 0.15 -127.06 rot 90 scale 1.5
+model scenes/packed/models/b09-brick-atlas.glb at -9.34 0.15 -116.51 rot 90 scale 1.609
+model scenes/packed/models/b09-brick-atlas.glb at -9.34 0.15 -105.61 rot 90 scale 1.609
+model scenes/packed/models/b07-plaster-atlas.glb at -9.34 0.15 -93.28 rot 90 scale 1.547
+model scenes/packed/models/b03-brick-atlas.glb at -68.11 0.15 -9.34 rot 0 scale 1.84
+model scenes/packed/models/b09-brick-atlas.glb at -55.3 0.15 -9.34 rot 0 scale 1.975
+model scenes/packed/models/b03-brick-atlas.glb at -42.49 0.15 -9.34 rot 0 scale 1.84
+model scenes/packed/models/b03-brick-atlas.glb at -30.11 0.15 -9.34 rot 0 scale 1.84
+model scenes/packed/models/b09-brick-atlas.glb at -17.3 0.15 -9.34 rot 0 scale 1.975
+model scenes/packed/models/b10-plaster-atlas.glb at -9.34 0.15 -69.47 rot 90 scale 1.563
+model scenes/packed/models/b03-brick-atlas.glb at -9.34 0.15 -58.44 rot 90 scale 1.84
+model scenes/packed/models/b09-brick-atlas.glb at -9.34 0.15 -45.63 rot 90 scale 1.975
+model scenes/packed/models/b03-brick-atlas.glb at -9.34 0.15 -32.82 rot 90 scale 1.84
+model scenes/packed/models/b09-brick-atlas.glb at -66.51 0.15 9.34 rot 180 scale 2.341
+model scenes/packed/models/b10-plaster-atlas.glb at -53.04 0.15 9.34 rot 180 scale 1.853
+model scenes/packed/models/b03-brick-atlas.glb at -40.09 0.15 9.34 rot 180 scale 2.181
+model scenes/packed/models/b09-brick-atlas.glb at -25.02 0.15 9.34 rot 180 scale 2.341
+model scenes/packed/models/b00-brick-atlas.glb at -9.34 0.15 89.84 rot 90 scale 0.818
+model scenes/packed/models/b00-brick-atlas.glb at -9.34 0.15 98.13 rot 90 scale 0.818
+model scenes/packed/models/b08-stone-atlas.glb at -9.34 0.15 107.78 rot 90 scale 1.011
+model scenes/packed/models/b04-plaster-atlas.glb at -9.34 0.15 119.61 rot 90 scale 1.074
+model scenes/packed/models/b07-plaster-atlas.glb at -9.34 0.15 129.81 rot 90 scale 0.844
+model scenes/packed/models/b08-stone-atlas.glb at -9.34 0.15 139.2 rot 90 scale 1.011
+model scenes/packed/models/b07-plaster-atlas.glb at -9.34 0.15 148.6 rot 90 scale 0.844
+model scenes/packed/models/b09-brick-atlas.glb at 9.34 0.15 -146.51 rot 270 scale 2.341
+model scenes/packed/models/b10-plaster-atlas.glb at 9.34 0.15 -133.04 rot 270 scale 1.853
+model scenes/packed/models/b03-brick-atlas.glb at 9.34 0.15 -120.09 rot 270 scale 2.181
+model scenes/packed/models/b09-brick-atlas.glb at 9.34 0.15 -105.02 rot 270 scale 2.341
+model scenes/packed/models/b08-stone-atlas.glb at 11.21 0.15 -9.34 rot 0 scale 1.011
+model scenes/packed/models/b00-brick-atlas.glb at 20.86 0.15 -9.34 rot 0 scale 0.818
+model scenes/packed/models/b04-plaster-atlas.glb at 31.32 0.15 -9.34 rot 0 scale 1.074
+model scenes/packed/models/b00-brick-atlas.glb at 41.78 0.15 -9.34 rot 0 scale 0.818
+model scenes/packed/models/b00-brick-atlas.glb at 50.07 0.15 -9.34 rot 0 scale 0.818
+model scenes/packed/models/b04-plaster-atlas.glb at 60.53 0.15 -9.34 rot 0 scale 1.074
+model scenes/packed/models/b05-stone-atlas.glb at 70.05 0.15 -9.34 rot 0 scale 0.829
+model scenes/packed/models/b00-brick-atlas.glb at 9.34 0.15 -70.16 rot 270 scale 0.818
+model scenes/packed/models/b00-brick-atlas.glb at 9.34 0.15 -61.87 rot 270 scale 0.818
+model scenes/packed/models/b08-stone-atlas.glb at 9.34 0.15 -52.22 rot 270 scale 1.011
+model scenes/packed/models/b04-plaster-atlas.glb at 9.34 0.15 -40.39 rot 270 scale 1.074
+model scenes/packed/models/b07-plaster-atlas.glb at 9.34 0.15 -30.19 rot 270 scale 0.844
+model scenes/packed/models/b00-brick-atlas.glb at 9.34 0.15 -22.16 rot 270 scale 0.818
+model scenes/packed/models/b02-stone-atlas.glb at 10.69 0.15 9.34 rot 180 scale 0.911
+model scenes/packed/models/b01-plaster-atlas.glb at 20.9 0.15 9.34 rot 180 scale 1.697
+model scenes/packed/models/b01-plaster-atlas.glb at 31.34 0.15 9.34 rot 180 scale 1.697
+model scenes/packed/models/b11-stone-atlas.glb at 41.87 0.15 9.34 rot 180 scale 1.432
+model scenes/packed/models/b02-stone-atlas.glb at 52.17 0.15 9.34 rot 180 scale 0.911
+model scenes/packed/models/b09-brick-atlas.glb at 61.44 0.15 9.34 rot 180 scale 1.244
+model scenes/packed/models/b10-plaster-atlas.glb at 68.88 0.15 9.34 rot 180 scale 0.984
+model scenes/packed/models/b09-brick-atlas.glb at 9.34 0.15 91.15 rot 270 scale 1.609
 
 camera.position 0 1.7 -150
 camera.target 0 1.5 0
