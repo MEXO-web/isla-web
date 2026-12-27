@@ -168,12 +168,39 @@ function patch(M) {
 
   safe('ghost node', ghostPlayerNode);
   let frame = 0;
+  /* The camera follows the same walker numbers the node is pinned to, so the man and
+     the camera cannot drift apart. The Lua scene sets its own camera from
+     player.position(); if that one wins, this one is overwritten in the same frame and
+     info().cameraDelta shows it. */
+  const readCam = () => safe('read camera', () => {
+    if (typeof M._NawahCameraPosition !== 'function') return null;
+    const p = M._NawahCameraPosition();
+    if (!p || !M.HEAPF64) return null;
+    const i = p >> 3;
+    return [M.HEAPF64[i], M.HEAPF64[i + 1], M.HEAPF64[i + 2]];
+  }, null);
   const sync = () => {
     requestAnimationFrame(sync);
     frame++;
+    const wx = safe('walker x', () => M._NawahWalkerX(), 0);
+    const wy = safe('walker y', () => M._NawahWalkerY(), 0);
+    const wz = safe('walker z', () => M._NawahWalkerZ(), 0);
     const ptr = writeName();
     if (!ptr || typeof M._NawahSetNodePosition !== 'function') return;
-    safe('set node position', () => M._NawahSetNodePosition(ptr, M._NawahWalkerX(), M._NawahWalkerY(), M._NawahWalkerZ()));
+    safe('set node position', () => M._NawahSetNodePosition(ptr, wx, wy, wz));
+    const want = [wx, wy + 2.2, wz - 4.5];
+    safe('set camera', () => {
+      if (typeof M._NawahSetCameraPosition === 'function') M._NawahSetCameraPosition(want[0], want[1], want[2]);
+      if (typeof M._NawahSetCameraTarget === 'function') M._NawahSetCameraTarget(wx, wy + 1.4, wz + 6.0);
+    });
+    if (frame % 20 === 0) {
+      const got = readCam();
+      info().walker = { x: wx, y: wy, z: wz };
+      info().cameraWant = want;
+      info().cameraGot = got;
+      info().cameraDelta = got ? Math.round(Math.hypot(got[0] - want[0], got[1] - want[1], got[2] - want[2]) * 100) / 100 : null;
+      info().cameraOverride = safe('override', () => (typeof M._NawahCameraOverrideActive === 'function' ? M._NawahCameraOverrideActive() : null), null);
+    }
   };
   requestAnimationFrame(sync);
 
