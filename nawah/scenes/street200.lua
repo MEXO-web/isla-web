@@ -46,8 +46,8 @@ player.enable(1, 1, 1)
 function onUpdate(dt)
   player.drive(input.right() * WALK, input.forward() * WALK)
   local x, y, z = player.position()
-  camera.set(x, y + 2.6, z - 5.0)
-  camera.lookAt(x, y + 1.0, z + 3.0)
+  camera.set(x, y + 2.2, z - 4.5)
+  camera.lookAt(x, y + 1.4, z + 6.0)
 end
 
 
