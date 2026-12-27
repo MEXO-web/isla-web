@@ -1,0 +1,13 @@
+# Cairo Tahrir v18: plaza 10 m chequer of grey slabs, granite ring and edge band, lower sun.
+model scenes/cairo-tahrir-v18.glb at 0 0 0
+script scenes/cairo-tahrir-life.lua
+camera.position 26 1.70 46
+camera.target 0 5.0 -2
+camera.fov 70
+light.direction 0.34 -0.60 -0.72
+light.color 1.0 0.96 0.90
+light.intensity 5.0
+sky.zenith 0.10 0.20 0.45
+sky.horizon 0.55 0.62 0.72
+sky.ground 0.32 0.30 0.28
+sky.fog 0.0002
