@@ -17,6 +17,9 @@ local MALE_H = 1.80
 local FEMALE_H = 1.79
 local MAN_H = 1.85
 local PAVE = 0.155        -- measured pavement top
+-- The spawn height puts the body too high: on a close-up frame the walkers'
+-- feet sat about 0.45 m above the pavement. Dropped by that much.
+local FOOT_DROP = 0.45
 
 -- The player, spawned FIRST: the actor pool is limited and actors spawned
 -- after it may be created but never simulated.
@@ -40,7 +43,11 @@ people.do_(PLAYER, "walk", 900)
 -- every frame), so there is no route and no second actor here.
 -- One people.spawn stays: without it no man.glb node exists for the patch to
 -- move. He is spawned beside the walker's start and carries the walk clip.
-local WALK = 0.35
+-- Metres per second, not metres per frame: the engine multiplies the drive
+-- argument by dt. Measured: 0.35 moved the walker 0.058 m in a 0.166 s frame
+-- = 0.35 m/s exactly, so 0.35 was a 4x-slow walk. 1.4 m/s is a real pace.
+local WALK = 1.4
+local RUN = 5.0
 player.enable(1, 1, 1)
 
 -- Punch: input.up() is the only free JS->Lua channel (1.0 = punch, 0.75 = jump).
@@ -55,7 +62,12 @@ local function readUp()
 end
 
 function onUpdate(dt)
-  player.drive(input.right() * WALK, input.forward() * WALK)
+  local speed = WALK
+  if type(input.sprint) == "function" then
+    local sp = input.sprint()
+    if type(sp) == "number" and sp > 0.5 then speed = RUN end
+  end
+  player.drive(input.right() * speed, input.forward() * speed)
   local up = readUp()
   if up > 0.95 then
     if not punching then
@@ -86,7 +98,7 @@ for _, w in ipairs(walkers) do
   local path = female and FEMALE or MALE
   local bodyScale = w[6] * (female and FEMALE_S or MALE_S)
   local bodyHeight = (female and FEMALE_H or MALE_H) * w[6]
-  local who = people.spawn(path, w[1], w[2], PAVE + bodyHeight * 0.5)
+  local who = people.spawn(path, w[1], w[2], PAVE + bodyHeight * 0.5 - FOOT_DROP)
   people.stride(who, 0.654)
   people.scale(who, bodyScale)
   people.route(who, { w[1], w[2], w[3], w[4] }, w[5])
@@ -97,36 +109,18 @@ end
 
 -- Three strolling slowly at the kerb: a route, not a still pose, because
 -- male/female carry walk clips and no plain idle.
-local chatA = people.spawn(FEMALE, 7.0, 2.0, PAVE + FEMALE_H * 0.5)
+local chatA = people.spawn(FEMALE, 7.0, 2.0, PAVE + FEMALE_H * 0.5 - FOOT_DROP)
 people.scale(chatA, FEMALE_S)
 people.route(chatA, { 7.0, 2.0, 7.0, 9.0, 7.0, 2.0 }, 0.9)
 people.do_(chatA, "walk", 900)
-local chatB = people.spawn(MALE, 7.7, 2.6, PAVE + MALE_H * 1.05 * 0.5)
+local chatB = people.spawn(MALE, 7.7, 2.6, PAVE + MALE_H * 1.05 * 0.5 - FOOT_DROP)
 people.scale(chatB, 1.05 * MALE_S)
 people.route(chatB, { 7.7, 2.6, 7.7, 9.6, 7.7, 2.6 }, 0.9)
 people.do_(chatB, "walk", 900)
-local waiting = people.spawn(MALE, -6.9, -2.0, PAVE + MALE_H * 0.5)
+local waiting = people.spawn(MALE, -6.9, -2.0, PAVE + MALE_H * 0.5 - FOOT_DROP)
 people.scale(waiting, MALE_S)
 people.route(waiting, { -6.9, -2.0, -6.9, 5.0, -6.9, -2.0 }, 0.8)
 people.do_(waiting, "walk", 900)
-
--- Two crossing the road: the avenue needs people on the asphalt, not only on
--- the pavement. Height is the road surface (0) plus half the body, not PAVE.
-local crossers = {
-  { 7.4, -12.0, -7.4, -12.0, 1.20, 1.00 },
-  { -7.2, 4.0, 7.2, 6.5, 1.30, 0.97, true },
-}
-for _, c in ipairs(crossers) do
-  local female = c[7]
-  local path = female and FEMALE or MALE
-  local bodyScale = c[6] * (female and FEMALE_S or MALE_S)
-  local bodyHeight = (female and FEMALE_H or MALE_H) * c[6]
-  local who = people.spawn(path, c[1], c[2], 0.0 + bodyHeight * 0.5)
-  people.stride(who, 0.654)
-  people.scale(who, bodyScale)
-  people.route(who, { c[1], c[2], c[3], c[4] }, c[5])
-  people.do_(who, "walk", 900)
-end
 
 
 -- Traffic, one lane each way, on the 11 m carriageway.
