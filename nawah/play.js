@@ -65,7 +65,7 @@
       window.addEventListener('pointercancel',up,true);
 
       S.node=pick(M,/person-a/ ,true) || pick(M,/person/,true);
-      S.car=pick(M,/Aventador-lite/,false);
+      S.car=pick(M,/car-|240z|datsun|carrera/,false);
       S.ready=!!S.node;
 
       function tick(){
