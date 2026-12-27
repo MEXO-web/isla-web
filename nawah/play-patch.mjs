@@ -13,7 +13,7 @@ function info() { return window.__nawahPatchInfo; }
    URL when the link sets one, otherwise this build tag, which is bumped with each
    upload. A changed file is therefore always a different URL. GLB requests are left
    alone because the atlas modules serve those from base64 by path. */
-const NAWAH_BUILD = 'v31';
+const NAWAH_BUILD = 'v33';
 const NAWAH_VERSION = (function () {
   try {
     const fromLink = new URLSearchParams(location.search).get('v');
@@ -306,6 +306,12 @@ function patch(M) {
     const i = p >> 3;
     return [M.HEAPF64[i], M.HEAPF64[i + 1], M.HEAPF64[i + 2]];
   }, null);
+  /* Riding lives here because the engine has none: play.js's EnterVehicle sets S.inCar and
+     nothing reads it, and its VehicleDrive is `return 1`. The patch keeps its own drive
+     function installed after play.js has had its say, moves the car node by name, and puts
+     the man inside the car so he stops standing in the road. */
+  let driving = false;
+  let baseEnter = null, baseExit = null;
   const sync = () => {
     requestAnimationFrame(sync);
     frame++;
@@ -331,13 +337,19 @@ function patch(M) {
       }
     }
     const speed = lastSprint ? RUN : WALK;
-    px += lastRight * speed * dt;
-    pz += lastFwd * speed * dt;
-    safe('drive node', () => M._NawahSetNodePosition(ptr, px, py, pz));
-    const want = [px, py + 2.2, pz - 4.5];
+    if (driving && typeof M._NawahVehicleDrive === 'function') {
+      safe('drive car', () => M._NawahVehicleDrive(lastRight, lastFwd, 0, 0));
+      safe('ride man', () => M._NawahSetNodePosition(ptr, cx, cy + 0.15, cz));
+      px = cx; py = cy; pz = cz;
+    } else {
+      px += lastRight * speed * dt;
+      pz += lastFwd * speed * dt;
+      safe('drive node', () => M._NawahSetNodePosition(ptr, px, py, pz));
+    }
+    const want = [px, py + 3.0, pz - 6.0];
     safe('set camera', () => {
       if (typeof M._NawahSetCameraPosition === 'function') M._NawahSetCameraPosition(want[0], want[1], want[2]);
-      if (typeof M._NawahSetCameraTarget === 'function') M._NawahSetCameraTarget(px, py + 1.4, pz + 6.0);
+      if (typeof M._NawahSetCameraTarget === 'function') M._NawahSetCameraTarget(px, py + 1.6, pz + 8.0);
     });
     if (frame % 5 === 0) {
       const got = readCam();
@@ -432,6 +444,40 @@ function patch(M) {
       speed: Math.round(speed * 100) / 100, yaw: Math.round(yaw * 100) / 100, calls: carCalls, ptr: carPtr };
     return 1;
   };
+
+  /* play.js defines EnterVehicle, ExitVehicle and VehicleDrive after this patch runs, so a
+     one-time replacement would be overwritten - that is exactly what happened before.
+     Re-assert every 300 ms: if the engine's own version is back, ours goes on top again. */
+  const myDrive = M._NawahVehicleDrive;
+  const myEnter = function () {
+    const rc = safe('enter original', () => (baseEnter ? baseEnter() : 1), 1);
+    driving = true;
+    cx = px; cy = py; cz = pz + 2.0; speed = 0; yaw = 0;
+    info().riding = true;
+    info().enterReturn = rc;
+    return rc;
+  };
+  const myExit = function () {
+    const rc = safe('exit original', () => (baseExit ? baseExit() : 1), 1);
+    driving = false;
+    px = cx - 2.0; py = cy; pz = cz;
+    info().riding = false;
+    info().exitReturn = rc;
+    return rc;
+  };
+  const assertHooks = () => {
+    if (typeof M._NawahVehicleDrive === 'function' && M._NawahVehicleDrive !== myDrive) M._NawahVehicleDrive = myDrive;
+    if (typeof M._NawahEnterVehicle === 'function' && M._NawahEnterVehicle !== myEnter) {
+      if (!baseEnter) baseEnter = M._NawahEnterVehicle;
+      M._NawahEnterVehicle = myEnter;
+    }
+    if (typeof M._NawahExitVehicle === 'function' && M._NawahExitVehicle !== myExit) {
+      if (!baseExit) baseExit = M._NawahExitVehicle;
+      M._NawahExitVehicle = myExit;
+    }
+  };
+  assertHooks();
+  setInterval(() => safe('assert hooks', assertHooks), 300);
 }
 
 /* The walker is driven by touch/controls.js itself (NawahInputMove from the stick,
