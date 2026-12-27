@@ -13,7 +13,7 @@ function info() { return window.__nawahPatchInfo; }
    URL when the link sets one, otherwise this build tag, which is bumped with each
    upload. A changed file is therefore always a different URL. GLB requests are left
    alone because the atlas modules serve those from base64 by path. */
-const NAWAH_BUILD = 'v55';
+const NAWAH_BUILD = 'v56';
 const NAWAH_VERSION = (function () {
   try {
     const fromLink = new URLSearchParams(location.search).get('v');
@@ -59,7 +59,7 @@ function safe(label, fn, fallback) {
   }
 }
 
-import('./console-hook.js?v58').catch((e) => console.error('nawah: console hook failed', e));
+import('./console-hook.js?v59').catch((e) => console.error('nawah: console hook failed', e));
 import('./audio-v2.mjs').catch((e) => console.error('nawah: audio failed', e));
 
 /* The touch pad is drawn at desktop size and covers about a quarter of the frame,
@@ -255,9 +255,20 @@ function patch(M) {
   const ensureBlob = (b) => {
     if (!b.placed) {
       b.placed = true;
-      if (typeof M._NawahPlaceAtHeight === 'function') {
-        b.rc = safe('place blob ' + b.path, () => M._NawahPlaceAtHeight(ptrFor(b.path), px, 0.03, pz, 0, 0, 0), 0);
-      }
+      /* Module.ccall converts the path string into wasm memory for the duration of the
+         call. Handing the raw export a pointer into scratch space is what silently
+         placed nothing: the engine reads that buffer after the call returns. */
+      b.rc = safe('place blob ' + b.path, () => {
+        if (typeof M.ccall === 'function') {
+          return M.ccall('NawahPlaceAtHeight', 'number',
+            ['string', 'number', 'number', 'number', 'number', 'number', 'number'],
+            [b.path, px, 0.03, pz, 0, 0, 0]);
+        }
+        if (typeof M._NawahPlaceAtHeight === 'function') {
+          return M._NawahPlaceAtHeight(ptrFor(b.path), px, 0.03, pz, 0, 0, 0);
+        }
+        return 0;
+      }, 0);
     }
     if (!b.name && typeof M._NawahNodeName === 'function' && M._NawahNodeCount) {
       const n = M._NawahNodeCount();
