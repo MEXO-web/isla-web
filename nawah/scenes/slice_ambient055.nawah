@@ -1,0 +1,123 @@
+# open_world_vertical_slice.nawah - GENERATED, do not edit by hand.
+# Source: scenes/world_320.nawah + the slice block in slice/build.mjs.
+# Regenerate with: node slice/build.mjs
+name مدينة المصنع
+
+# Ground, road and pavement arrive as three merged models. The engine
+# charges one draw per material per model, so 640 ground tiles would be
+# 640 draws; as three models with one material each they are 3.
+#
+# UVs on all three are world-space at a fixed metres-per-repeat, so the
+# textures keep their real scale instead of being stretched over a tile.
+model scenes/packed/models/ground-base.glb at 0 0 0
+model scenes/packed/models/road-grid.glb at 0 0 0
+model scenes/packed/models/pavement-grid.glb at 0 0 0
+# road markings and street furniture, each kind merged so the whole
+# world is 8 draws: markings 1, lamps 4, manholes 2, plates 1
+model scenes/packed/models/markings-grid.glb at 0 0 0
+model scenes/packed/models/lamps-grid.glb at 0 0 0
+model scenes/packed/models/manholes-grid.glb at 0 0 0
+model scenes/packed/models/plates-grid.glb at 0 0 0
+
+# 64 kit buildings, packed as terraces along the street frontages.
+# One material each, so one draw each. Heights are the manifest's own.
+model scenes/packed/models/b07-plaster-atlas.glb at -145.58 0.15 -10 rot 0 scale 1.195
+model scenes/packed/models/b11-stone-atlas.glb at -134.89 0.15 -10.13 rot 0 scale 1.432
+model scenes/packed/models/b07-plaster-atlas.glb at -124.19 0.15 -10 rot 0 scale 1.195
+model scenes/packed/models/b01-plaster-atlas.glb at -113.59 0.15 -10.27 rot 0 scale 1.697
+model scenes/packed/models/b01-plaster-atlas.glb at -103.15 0.15 -10.27 rot 0 scale 1.697
+model scenes/packed/models/b10-plaster-atlas.glb at -94.78 0.15 -9.88 rot 0 scale 0.984
+model scenes/packed/models/b09-brick-atlas.glb at -145.51 0.15 10.23 rot 180 scale 1.609
+model scenes/packed/models/b03-brick-atlas.glb at -134.96 0.15 10.16 rot 180 scale 1.5
+model scenes/packed/models/b05-stone-atlas.glb at -124.24 0.15 10.18 rot 180 scale 1.52
+model scenes/packed/models/b03-brick-atlas.glb at -113.52 0.15 10.16 rot 180 scale 1.5
+model scenes/packed/models/b09-brick-atlas.glb at -102.97 0.15 10.23 rot 180 scale 1.609
+model scenes/packed/models/b03-brick-atlas.glb at -10.16 0.15 -145.86 rot 90 scale 1.5
+model scenes/packed/models/b09-brick-atlas.glb at -10.23 0.15 -135.31 rot 90 scale 1.609
+model scenes/packed/models/b03-brick-atlas.glb at -10.16 0.15 -124.76 rot 90 scale 1.5
+model scenes/packed/models/b05-stone-atlas.glb at -10.18 0.15 -114.04 rot 90 scale 1.52
+model scenes/packed/models/b03-brick-atlas.glb at -10.16 0.15 -103.32 rot 90 scale 1.5
+model scenes/packed/models/b10-plaster-atlas.glb at -10.04 0.15 -94.23 rot 90 scale 1.274
+model scenes/packed/models/b09-brick-atlas.glb at -64.34 0.15 -10.43 rot 0 scale 1.975
+model scenes/packed/models/b10-plaster-atlas.glb at -52.89 0.15 -10.2 rot 0 scale 1.563
+model scenes/packed/models/b03-brick-atlas.glb at -41.86 0.15 -10.35 rot 0 scale 1.84
+model scenes/packed/models/b09-brick-atlas.glb at -29.05 0.15 -10.43 rot 0 scale 1.975
+model scenes/packed/models/b10-plaster-atlas.glb at -17.6 0.15 -10.2 rot 0 scale 1.563
+model scenes/packed/models/b03-brick-atlas.glb at -10.35 0.15 -64.77 rot 90 scale 1.84
+model scenes/packed/models/b09-brick-atlas.glb at -10.43 0.15 -51.96 rot 90 scale 1.975
+model scenes/packed/models/b10-plaster-atlas.glb at -10.2 0.15 -40.51 rot 90 scale 1.563
+model scenes/packed/models/b09-brick-atlas.glb at -63.17 0.15 10.63 rot 180 scale 2.341
+model scenes/packed/models/b10-plaster-atlas.glb at -49.7 0.15 10.36 rot 180 scale 1.853
+model scenes/packed/models/b03-brick-atlas.glb at -36.75 0.15 10.54 rot 180 scale 2.181
+model scenes/packed/models/b09-brick-atlas.glb at -21.68 0.15 10.63 rot 180 scale 2.341
+model scenes/packed/models/b04-plaster-atlas.glb at -9.93 0.15 95.36 rot 90 scale 1.074
+model scenes/packed/models/b04-plaster-atlas.glb at -9.93 0.15 107.99 rot 90 scale 1.074
+model scenes/packed/models/b00-brick-atlas.glb at -9.79 0.15 118.45 rot 90 scale 0.818
+model scenes/packed/models/b00-brick-atlas.glb at -9.79 0.15 126.74 rot 90 scale 0.818
+model scenes/packed/models/b04-plaster-atlas.glb at -9.93 0.15 137.2 rot 90 scale 1.074
+model scenes/packed/models/b05-stone-atlas.glb at -9.8 0.15 146.72 rot 90 scale 0.829
+model scenes/packed/models/b03-brick-atlas.glb at 10.54 0.15 -143.68 rot 270 scale 2.181
+model scenes/packed/models/b09-brick-atlas.glb at 10.63 0.15 -128.61 rot 270 scale 2.341
+model scenes/packed/models/b10-plaster-atlas.glb at 10.36 0.15 -115.14 rot 270 scale 1.853
+model scenes/packed/models/b03-brick-atlas.glb at 10.54 0.15 -102.19 rot 270 scale 2.181
+model scenes/packed/models/b00-brick-atlas.glb at 13.18 0.15 -9.79 rot 0 scale 0.818
+model scenes/packed/models/b00-brick-atlas.glb at 21.47 0.15 -9.79 rot 0 scale 0.818
+model scenes/packed/models/b08-stone-atlas.glb at 31.12 0.15 -9.9 rot 0 scale 1.011
+model scenes/packed/models/b11-stone-atlas.glb at 40.47 0.15 -9.9 rot 0 scale 1.011
+model scenes/packed/models/b00-brick-atlas.glb at 48.45 0.15 -9.79 rot 0 scale 0.818
+model scenes/packed/models/b08-stone-atlas.glb at 58.1 0.15 -9.9 rot 0 scale 1.011
+model scenes/packed/models/b03-brick-atlas.glb at 66.53 0.15 -9.79 rot 0 scale 0.818
+model scenes/packed/models/b08-stone-atlas.glb at 9.9 0.15 -65.45 rot 270 scale 1.011
+model scenes/packed/models/b04-plaster-atlas.glb at 9.93 0.15 -53.63 rot 270 scale 1.074
+model scenes/packed/models/b07-plaster-atlas.glb at 9.8 0.15 -43.43 rot 270 scale 0.844
+model scenes/packed/models/b08-stone-atlas.glb at 9.9 0.15 -34.04 rot 270 scale 1.011
+model scenes/packed/models/b00-brick-atlas.glb at 9.79 0.15 -24.38 rot 270 scale 0.818
+model scenes/packed/models/b07-plaster-atlas.glb at 14.42 0.15 10 rot 180 scale 1.195
+model scenes/packed/models/b11-stone-atlas.glb at 25.11 0.15 10.13 rot 180 scale 1.432
+model scenes/packed/models/b07-plaster-atlas.glb at 35.81 0.15 10 rot 180 scale 1.195
+model scenes/packed/models/b01-plaster-atlas.glb at 46.41 0.15 10.27 rot 180 scale 1.697
+model scenes/packed/models/b01-plaster-atlas.glb at 56.85 0.15 10.27 rot 180 scale 1.697
+model scenes/packed/models/b10-plaster-atlas.glb at 65.22 0.15 9.88 rot 180 scale 0.984
+model scenes/packed/models/b05-stone-atlas.glb at 10.18 0.15 94.66 rot 270 scale 1.52
+model scenes/packed/models/b05-stone-atlas.glb at 10.18 0.15 105.9 rot 270 scale 1.52
+model scenes/packed/models/b03-brick-atlas.glb at 10.16 0.15 116.62 rot 270 scale 1.5
+model scenes/packed/models/b09-brick-atlas.glb at 10.23 0.15 127.17 rot 270 scale 1.609
+model scenes/packed/models/b10-plaster-atlas.glb at 10.04 0.15 136.62 rot 270 scale 1.274
+model scenes/packed/models/b10-plaster-atlas.glb at 10.04 0.15 144.61 rot 270 scale 1.274
+model scenes/packed/models/b05-stone-atlas.glb at 94.66 0.15 -10.18 rot 0 scale 1.52
+
+camera.position 0 1.7 -150
+camera.target 0 1.5 0
+camera.fov 62
+
+light.direction 0.35 -0.55 -0.75
+light.color 1 0.96 0.9
+light.intensity 4
+
+sky.zenith 0.14 0.28 0.55
+sky.horizon 0.62 0.7 0.8
+sky.ground 0.4 0.38 0.35
+sky.fog 0.0012
+sky.ambient 0.55
+
+material.wetness 0.0
+
+# ---- open world vertical slice -------------------------------------------------
+# Appended by slice/build.mjs. Everything above this line is world_320 exactly as the
+# factory generated it; everything below is the gameplay layer.
+#
+# Two markers a player can see from the street: a blade sign over the job giver on the
+# west pavement and a street plate at the drop-off on the east pavement. They are the
+# only added geometry - the slice is not a bigger map.
+model scenes/packed/models/blade-sign.glb at -7 3.1 -8 rot 0 scale 1.0
+model scenes/packed/models/street-plate.glb at 7 2.4 60 rot 0 scale 1.0
+
+# No lamps here: the world carries its own lamps-grid now, and a second set would just
+# double up on the same corners.
+
+# Blob quads under the parked car and the two street props. Actors use the same kind of
+# quad: it is a visual representation of contact, not a shadow.
+model scenes/packed/models/contact-shadow.glb at 4.4 0.02 -7 rot 0 scale 1.6
+
+script scenes/open_world_vertical_slice.lua
+
