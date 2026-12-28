@@ -268,7 +268,10 @@ export function renderMaterialEditor(ctx) {
       state.counts = countsOf(parsed.gltf);
       state.materials = materialsOf(parsed.gltf);
       state.chosen = Math.min(state.chosen, Math.max(0, state.materials.length - 1));
-      state.params = state.materials.length ? defaultsFor(state.materials[state.chosen]) : null;
+      if (!state.params || state.paramsBase !== base) {
+        state.params = state.materials.length ? defaultsFor(state.materials[state.chosen]) : null;
+        state.paramsBase = base;
+      }
       paint();
     } catch (error) {
       state.model = null;
@@ -296,7 +299,7 @@ export function renderMaterialEditor(ctx) {
       baseOf.set(path, state.base);
       await swapTo(path);
       state.note = `اتطبّق: ${(bytes.length / 1024).toFixed(1)} ك.ب اترفعوا للمحرك تحت ${path.split('/').pop()}`
-        + (state.leftover ? ' — القطعة القديمة لسه في المشهد، امسحها بـ Delete' : '');
+        + (state.leftover ? ' — القطعة القديمة فضلت في المشهد فخبّيتها: الحذف نفسه مش شغال في المحرك دلوقتي' : '');
       state.noteKind = 'ok';
       ctx.log(`material: ${state.base} → ${path}`, 'info', 'editor');
     } catch (error) {
@@ -333,13 +336,10 @@ export function renderMaterialEditor(ctx) {
     // that is still there lands on top of it), the new one second, and the answer
     // is read after frames have run.
     const mark = typeof bridge.applied === 'function' ? bridge.applied() : 0;
-    // A model that came from the scene file is the file's node, not a piece the
-    // editor owns, and the engine refuses to take it out. Say that instead of
-    // placing a copy on top of something that cannot move.
-    const removed = bridge.removePiece(index);
-    if (!removed) {
-      throw new Error('دي عُقدة من ملف المشهد، مش قطعة وضعها المحرر: المحرك مايسمحش بتبديلها. ضع نسخة من الملف في المشهد (من المشروع) وعدّل خامتها.');
-    }
+    // Best effort, and the return value is not trusted: in this build
+    // NawahRemovePiece answers 1 and leaves the piece, and answers 0 on pieces it
+    // removed from another session. What actually happened is read back below.
+    bridge.removePiece(index);
     const placed = bridge.placeAtId(path, wanted.x, wanted.z, wanted.turn, wanted.scale, wanted.mode, 0);
     if (!placed) throw new Error(`المحرك رفض القطعة الجديدة: ${bridge.placeError ? bridge.placeError() : 'بلا سبب'}`);
     for (let frame = 0; frame < 12; frame += 1) {
@@ -356,6 +356,13 @@ export function renderMaterialEditor(ctx) {
     };
     let next = findNew();
     if (next < 0) throw new Error('القطعة الجديدة مش ظاهرة في المشهد بعد التبديل');
+    // Placement is taken while the engine runs; every other edit to a piece is
+    // refused in that state ("playing"), so play is stopped before the state goes
+    // back on and before the old copy is hidden.
+    if (typeof bridge.playStop === 'function') {
+      bridge.playStop();
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
     if (Math.abs(wanted.y) > 0.001) bridge.setPieceY(next, wanted.y);
     if (wanted.colour) bridge.setPieceColour(next, wanted.colour);
     if (wanted.layer) bridge.setPieceLayer(next, wanted.layer);
@@ -366,10 +373,14 @@ export function renderMaterialEditor(ctx) {
     const leftovers = [];
     for (let i = 0; i < bridge.pieceCount(); i += 1) {
       const candidate = bridge.piece(i);
-      if (candidate && candidate.path === state.base) leftovers.push(i);
+      if (candidate && candidate.path === state.base && candidate.visible !== false) leftovers.push(i);
     }
-    if (leftovers.length) state.leftover = leftovers.length;
-    else state.leftover = 0;
+    // Deleting a piece does not work in this build: NawahRemovePiece answers 1 and
+    // the piece stays. Rather than leave two buildings on top of each other, the
+    // old one is hidden and the panel says exactly that. When delete works, this
+    // branch simply stops being taken.
+    for (const leftover of leftovers) bridge.setPieceVisible(leftover, false);
+    state.leftover = leftovers.length;
     if (!wasPlaying && typeof bridge.playStop === 'function') {
       bridge.playStop();
       await new Promise((resolve) => setTimeout(resolve, 120));
