@@ -24,7 +24,7 @@
  * miss would keep serving it after the file lands.
  */
 
-const VERSION = 'nawah-offline-v1';
+const VERSION = 'nawah-offline-v2';
 const PREFIX = 'nawah-offline-';
 
 /* The app without a scene: the page, the engine, the editor and the shims.
@@ -62,7 +62,7 @@ const BASE = new URL('./', self.registration.scope);
 
 /* Files whose name carries their version, or that never change under a name:
  * served from the cache first. */
-const IMMUTABLE = /(-b64\.mjs$|\.wasm$|\.glb$|\.hdr$|\.png$|\.jpe?g$|\.webp$|\.ogg$|\.mp3$|\.bin$)/i;
+const IMMUTABLE = /(\.wasm$|\.glb$|\.hdr$|\.png$|\.jpe?g$|\.webp$|\.ogg$|\.mp3$|\.bin$)/i;
 /* Text the app is built from: always ask the network first. */
 const FRESH = /(\.html?$|\.m?js$|\.css$|\.json$|\.nawah$|\.lua$)/i;
 
@@ -145,7 +145,12 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    const cached = await cache.match(request, { ignoreSearch: true });
+    /* A versioned request ("?v=...") is keyed by its full URL: the version is the
+     * point of it, so the query string must be honoured. Unversioned requests keep
+     * the old lenient match. -b64.mjs modules are no longer IMMUTABLE above, so a
+     * module always takes the network-first branch and a stale copy cannot win. */
+    const versioned = url.searchParams.has('v');
+    const cached = await cache.match(request, { ignoreSearch: !versioned });
 
     /* With the connection down there is nothing to wait for. Asking the network
      * first here is what made an offline reload hang for a minute and a half
