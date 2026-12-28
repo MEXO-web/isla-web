@@ -1,7 +1,7 @@
 /* open_world_vertical_slice - the gameplay layer.
  *
  * Loaded from nawah/audio.mjs with a dynamic import that is allowed to fail:
- *   import('./slice/game.mjs?v=35').catch(function (e) { console.warn('nawah: slice game layer did not load', e); });
+ *   import('./slice/game.mjs?v=36').catch(function (e) { console.warn('nawah: slice game layer did not load', e); });
  *
  * WHAT THIS FILE IS
  * The engine has a world and a renderer; play.js and play-patch.mjs have a player, a
@@ -24,10 +24,13 @@
  * the wasm's shadow pass cannot see them; they are a visual representation of contact,
  * not real shadows, and nothing in this file describes them as shadows.
  */
+import { installCardStyles, createMissionCard, createPrompt, createToast, missionDots }
+  from '../hud/mission-card.mjs';
+
 (function () {
   'use strict';
 
-  var BUILD = 'v35';
+  var BUILD = 'v36';
   var SAVE_KEY = 'nawah.slice.save.v1';
   var SCENE = /open_world_vertical_slice/i;
 
@@ -41,6 +44,8 @@
     target: { x: 7.0, z: 60.0, label: 'نقطة التسليم', hint: 'سلّم الطلب' }
   };
   var REACH = 4.5;          // how close counts as "at" a point, metres
+  var REACH_GIVER = REACH;  // the document may set these two separately
+  var REACH_TARGET = REACH;
   var WALK = 1.4, RUN = 5.0; // the patch's own speeds, used only if this file must move the player
   var ROAD = 5.5;           // kerb distance from the avenue's centre line
 
@@ -237,6 +242,70 @@
 
   /* ------------------------------------------------------------------------ mission */
 
+  /* The mission DOCUMENT, not a copy of it. Everything a player reads is a field
+     here, and the generated document at slice/mission/delivery-1.mission.json
+     replaces these values when it arrives. The defaults are exactly what this file
+     used to hard-code, so a missing or broken document leaves the slice working and
+     only loses the generated data - it never loses the mission.
+     MISSION.source says which is in force, and __nawahSlice.state() reports it. */
+  var MISSION = {
+    id: 'delivery-1',
+    title: 'توصيل طلب',
+    objective: 'روح للراجل اللي عند العلامة الصفرا',
+    objective_active: 'وصّل الطلب لنقطة التسليم',
+    objective_complete: 'خلصت. اتفسح في المدينة',
+    accept_text: 'المهمة اتقبلت: وصّل الطلب',
+    complete_text: 'المهمة خلصت',
+    prompt_accept: 'E — اتكلم مع الراجل',
+    prompt_wait: 'E — الراجل بيستناك',
+    prompt_deliver: 'E — سلّم الطلب',
+    prompt_target_idle: 'E — نقطة التسليم',
+    distance_prefix: 'بعيد ',
+    distance_suffix: ' م',
+    done_label: '',
+    source: 'builtin',
+    document: ''
+  };
+
+  /* Take the document's own numbers. A field that is absent keeps the default
+     above, so a half-written document degrades one line at a time instead of
+     blanking the panel. */
+  function applyMissionDocument(d) {
+    if (!d || typeof d !== 'object' || !d.giver || !d.target) return false;
+    ['title', 'objective', 'objective_active', 'objective_complete', 'accept_text',
+     'complete_text', 'prompt_accept', 'prompt_wait', 'prompt_deliver',
+     'prompt_target_idle', 'distance_prefix', 'distance_suffix'].forEach(function (k) {
+      if (typeof d[k] === 'string' && d[k]) MISSION[k] = d[k];
+    });
+    MISSION.id = d.id || MISSION.id;
+    MISSION.source = 'document';
+    MISSION.document = d.basis || '';
+    mission.giver.x = +d.giver.x; mission.giver.z = +d.giver.z;
+    mission.target.x = +d.target.x; mission.target.z = +d.target.z;
+    if (typeof d.giver.radius === 'number') REACH_GIVER = d.giver.radius;
+    if (typeof d.target.radius === 'number') REACH_TARGET = d.target.radius;
+    mission.title = MISSION.title;
+    if (hud.card) hud.card.setTitle(MISSION.title);
+    note('mission document: ' + MISSION.id + ' giver ' + mission.giver.x + ',' + mission.giver.z +
+         ' target ' + mission.target.x + ',' + mission.target.z);
+    return true;
+  }
+
+  /* Read the generated document. Failure is not fatal and is not silent: the panel
+     keeps the built-in strings and info() says source=builtin. */
+  function loadMissionDocument() {
+    var url;
+    try { url = new URL('./mission/delivery-1.mission.json', import.meta.url).href; }
+    catch (e) { return; }
+    fetch(url, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(applyMissionDocument).catch(function (e) {
+      note('mission document not used: ' + (e && e.message ? e.message : e));
+      console.warn('nawah slice: mission document not used, built-in strings in force', e);
+    });
+  }
+
   var mission = {
     id: 'delivery-1',
     title: 'توصيل طلب',
@@ -250,7 +319,7 @@
       mission.state = 'active';
       mission.startedAt = Date.now();
       save();
-      toast('المهمة اتقبلت: وصّل الطلب');
+      toast(MISSION.accept_text);
       return true;
     },
     complete: function () {
@@ -258,7 +327,7 @@
       mission.state = 'complete';
       mission.completedAt = Date.now();
       save();
-      toast('المهمة خلصت');
+      toast(MISSION.complete_text);
       return true;
     },
     distance: function (p) { return dist(p.x, p.z, mission.target.x, mission.target.z); }
@@ -347,24 +416,17 @@
     var css = document.createElement('style');
     css.id = 'nawah-slice-style';
     css.textContent = [
-      '#nawah-slice{position:fixed;inset:0;z-index:2147482000;pointer-events:none;direction:rtl;',
-      'font:600 14px/1.35 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#f2f5f8}',
-      '#nawah-slice .card{background:rgba(8,14,24,.72);border:1px solid rgba(150,220,255,.22);border-radius:12px;',
-      'box-shadow:0 6px 22px rgba(0,0,0,.35);backdrop-filter:blur(6px)}',
-      '#nawah-slice .mission{position:absolute;top:14px;right:14px;max-width:min(46vw,320px);padding:10px 12px}',
-      '#nawah-slice .mission .t{font-size:12px;letter-spacing:.06em;color:#7fd4ff;margin-bottom:2px}',
-      '#nawah-slice .mission .n{font-size:15px}',
-      '#nawah-slice .mission .o{margin-top:6px;font-weight:500;font-size:13px;color:#c9d7e4}',
-      '#nawah-slice .mission .d{margin-top:6px;font-size:12px;color:#9fb4c7;font-weight:500}',
+      /* The card family - .card, .mission, .prompt, .toast and the hud's own
+         typography - is NOT here any more. It lives in hud/mission-card.mjs, which
+         the generated games import too, so there is one card and one place to
+         change it. What is left below is this slice's own chrome. */
+      '#nawah-slice{position:fixed;inset:0;z-index:2147482000;pointer-events:none}',
       '#nawah-slice .mapwrap{position:absolute;left:14px;bottom:14px;padding:6px}',
       '#nawah-slice canvas{display:block;width:152px;height:152px;border-radius:8px}',
       '#nawah-slice .speed{position:absolute;left:14px;bottom:184px;padding:6px 10px;min-width:96px;text-align:center;',
       'font:700 20px/1.1 ui-monospace,monospace;letter-spacing:.02em}',
       '#nawah-slice .speed small{display:block;font:500 10px/1.4 system-ui;color:#9fb4c7;letter-spacing:.08em}',
       '#nawah-slice .speed.off{display:none}',
-      '#nawah-slice .prompt{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);padding:8px 14px;',
-      'display:none;white-space:nowrap}',
-      '#nawah-slice .prompt.on{display:block}',
       /* Top-left, in a 2x2 grid: the page's own touch pad owns the whole right side and
          the bottom-left corner, and the mission card owns the top-right. This is the one
          quiet corner on a landscape phone. */
@@ -377,26 +439,21 @@
       '#nawah-slice .btn b{font:700 15px/1 ui-monospace,monospace}',
       '#nawah-slice .btn:active{background:rgba(70,150,220,.55)}',
       '#nawah-slice .btn.hot{border-color:#7fd4ff;box-shadow:0 0 0 2px rgba(127,212,255,.35)}',
-      '#nawah-slice .toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);padding:8px 14px;',
-      'opacity:0;transition:opacity .25s;max-width:70vw;text-align:center}',
-      '#nawah-slice .toast.on{opacity:1}',
       '#nawah-slice .hint{position:absolute;left:14px;top:14px;max-width:calc(100vw - 300px);padding:6px 10px;font:500 11px/1.5 system-ui;color:#a9bccc}'
     ].join('');
     (document.head || document.documentElement).appendChild(css);
 
     var root = el('div');
     root.id = 'nawah-slice';
+    root.className = 'nawah-hud';
 
-    var mcard = el('div', null, null);
-    mcard.className = 'card mission';
-    mcard.appendChild(el('div', null, 'المهمة')).className = 't';
-    hud.els.missionTitle = el('div', null, mission.title); hud.els.missionTitle.className = 'n';
-    hud.els.missionObj = el('div', null, 'روح للراجل اللي عند العلامة'); hud.els.missionObj.className = 'o';
-    hud.els.missionDist = el('div', null, ''); hud.els.missionDist.className = 'd';
-    mcard.appendChild(hud.els.missionTitle);
-    mcard.appendChild(hud.els.missionObj);
-    mcard.appendChild(hud.els.missionDist);
-    root.appendChild(mcard);
+    /* the mission card, its prompt and its toast come from hud/mission-card.mjs -
+       the same three things the generated games use, so the two can never drift */
+    hud.card = createMissionCard(document, { title: mission.title, objective: MISSION.objective });
+    hud.els.missionTitle = hud.card.els.n;
+    hud.els.missionObj = hud.card.els.o;
+    hud.els.missionDist = hud.card.els.d;
+    root.appendChild(hud.card.root);
 
     var mapwrap = el('div', null, null);
     mapwrap.className = 'card mapwrap';
@@ -413,13 +470,13 @@
     root.appendChild(hud.els.speed);
     hud.els.kmh = hud.els.speed.querySelector('#nawah-slice-kmh');
 
-    hud.els.prompt = el('div', null, '');
-    hud.els.prompt.className = 'card prompt';
-    root.appendChild(hud.els.prompt);
+    hud.prompt = createPrompt(document);
+    hud.els.prompt = hud.prompt.root;
+    root.appendChild(hud.prompt.root);
 
-    hud.els.toast = el('div', null, '');
-    hud.els.toast.className = 'card toast';
-    root.appendChild(hud.els.toast);
+    hud.toast = createToast(document, { ms: 2200 });
+    hud.els.toast = hud.toast.root;
+    root.appendChild(hud.toast.root);
 
     hud.els.hint = el('div', null, 'E تفاعل · Shift جري · F ركوب · R إعادة');
     hud.els.hint.className = 'card hint';
@@ -449,13 +506,9 @@
     return b;
   }
 
-  var toastTimer = 0;
   function toast(text) {
-    if (!hud.els.toast) return;
-    hud.els.toast.textContent = text;
-    hud.els.toast.classList.add('on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { hud.els.toast.classList.remove('on'); }, 2200);
+    if (!hud.toast) return;
+    hud.toast.say(text);
   }
 
   /* The minimap is drawn from the world's own layout, not from a picture: the avenue runs
@@ -506,10 +559,11 @@
       if (ring) { g.strokeStyle = ring; g.lineWidth = 2; g.stroke(); }
     }
 
-    /* mission markers, and the car */
-    if (mission.state === 'idle') dot(POINTS.giver.x, POINTS.giver.z, '#ffd166', 6, 'rgba(255,209,102,.5)');
-    if (mission.state === 'active') dot(mission.target.x, mission.target.z, '#7fd4ff', 6, 'rgba(127,212,255,.55)');
-    if (mission.state === 'complete') dot(mission.target.x, mission.target.z, '#7ef2a8', 5, null);
+    /* mission markers, and the car. What a state shows on the map is the shared
+       module's table, so a generated game draws the same dots for the same state. */
+    missionDots(mission.state, mission.giver, mission.target).forEach(function (m) {
+      dot(m.x, m.z, m.colour, m.r, m.ring);
+    });
     var c = carState();
     if (!inCar()) dot(c.x, c.z, '#ff8fa3', 4, null);
 
@@ -531,10 +585,10 @@
 
   function points() {
     var out = [];
-    out.push({ id: 'giver', kind: 'mission', x: POINTS.giver.x, z: POINTS.giver.z,
-               label: POINTS.giver.label, hint: 'اتكلم مع الراجل', action: 'E' });
+    out.push({ id: 'giver', kind: 'mission', x: mission.giver.x, z: mission.giver.z,
+               label: POINTS.giver.label, hint: 'اتكلم مع الراجل', action: 'E', radius: REACH_GIVER });
     out.push({ id: 'target', kind: 'deliver', x: mission.target.x, z: mission.target.z,
-               label: POINTS.target.label, hint: 'سلّم الطلب', action: 'E' });
+               label: POINTS.target.label, hint: 'سلّم الطلب', action: 'E', radius: REACH_TARGET });
     var c = carState();
     out.push({ id: 'car', kind: 'vehicle', x: c.x, z: c.z,
                label: inCar() ? 'العربية' : 'عربية مركونة', hint: inCar() ? 'انزل' : 'اركب', action: 'F' });
@@ -553,7 +607,7 @@
   function interact() {
     var p = playerPos();
     var n = nearest(p);
-    if (!n || n.distance > REACH) { toast('مفيش حاجة قريبة'); return { ok: false, reason: 'nothing near' }; }
+    if (!n || n.distance > (n.point.radius || REACH)) { toast('مفيش حاجة قريبة'); return { ok: false, reason: 'nothing near' }; }
     var pt = n.point;
     if (pt.kind === 'mission') {
       if (mission.state === 'idle') { mission.accept(); return { ok: true, action: 'mission-accepted' }; }
@@ -655,18 +709,19 @@
     if (!hud.root) return;
     var obj = '';
     var d = '';
+    /* Every word here is a field of the mission document, so the panel and the
+       document cannot disagree about what the job is. */
     if (mission.state === 'idle') {
-      obj = 'روح للراجل اللي عند العلامة الصفرا';
-      d = 'بعيد ' + Math.round(dist(p.x, p.z, POINTS.giver.x, POINTS.giver.z)) + ' م';
+      obj = MISSION.objective;
+      d = MISSION.distance_prefix + Math.round(dist(p.x, p.z, mission.giver.x, mission.giver.z)) + MISSION.distance_suffix;
     } else if (mission.state === 'active') {
-      obj = 'وصّل الطلب لنقطة التسليم';
-      d = 'بعيد ' + Math.round(mission.distance(p)) + ' م';
+      obj = MISSION.objective_active;
+      d = MISSION.distance_prefix + Math.round(mission.distance(p)) + MISSION.distance_suffix;
     } else {
-      obj = 'خلصت. اتفسح في المدينة';
+      obj = MISSION.objective_complete;
       d = '';
     }
     if (hud.els.missionObj.textContent !== obj) hud.els.missionObj.textContent = obj;
-    if (hud.els.missionDist.textContent !== d) hud.els.missionDist.textContent = d;
 
     var c = carState();
     var riding = inCar();
@@ -676,15 +731,26 @@
       if (hud.els.kmh.textContent !== String(kmh)) hud.els.kmh.textContent = String(kmh);
     }
 
-    var near = n && n.distance <= REACH ? n.point : null;
+    var near = n && n.distance <= (n.point.radius || REACH) ? n.point : null;
     /* The job is done: the giver and the drop-off stop asking for a key, and the
        prompt goes quiet instead of telling the player the man is still waiting. */
     if (near && mission.state === 'complete' && (near.kind === 'mission' || near.kind === 'deliver')) near = null;
     var label = '';
     if (near) {
-      if (near.kind === 'mission') label = mission.state === 'idle' ? 'E — اتكلم مع الراجل' : 'E — الراجل بيستناك';
-      else if (near.kind === 'deliver') label = mission.state === 'active' ? 'E — سلّم الطلب' : 'E — نقطة التسليم';
+      if (near.kind === 'mission') label = mission.state === 'idle' ? MISSION.prompt_accept : MISSION.prompt_wait;
+      else if (near.kind === 'deliver') label = mission.state === 'active' ? MISSION.prompt_deliver : MISSION.prompt_target_idle;
       else if (near.kind === 'vehicle') label = riding ? 'F — انزل' : 'F — اركب العربية';
+    }
+    /* Inside reach the distance stops being the message and the key takes over - in the
+       card itself, not only in the prompt at the bottom. A number counting down to zero
+       that means nothing when it gets there is worse than no number. This is the same
+       rule the generated HUD follows, so the two games read the same. */
+    if (label && near && (near.kind === 'mission' || near.kind === 'deliver')) {
+      if (hud.els.missionDist.textContent !== label) hud.els.missionDist.textContent = label;
+      if (hud.els.missionDist.className !== 'd go') hud.els.missionDist.className = 'd go';
+    } else {
+      if (hud.els.missionDist.textContent !== d) hud.els.missionDist.textContent = d;
+      if (hud.els.missionDist.className !== 'd') hud.els.missionDist.className = 'd';
     }
     hud.els.prompt.classList.toggle('on', !!label);
     if (label && hud.els.prompt.textContent !== label) hud.els.prompt.textContent = label;
@@ -809,7 +875,9 @@
     info.startedAt = Date.now();
     info.scene = sceneFromUrl();
     chooseMotion();
+    installCardStyles(document);
     buildHud();
+    loadMissionDocument();
     installInput();
     var r = restore();
     info.restore = r;
@@ -869,7 +937,8 @@
         inCar: inCar(),
         car: { x: round2(c.x), z: round2(c.z), speed: c.speed, source: c.source },
         speedKmh: Math.round(Math.abs(c.speed) * 3.6),
-        mission: { state: mission.state, distance: Math.round(mission.distance(p)), target: mission.target },
+        mission: { state: mission.state, distance: Math.round(mission.distance(p)), target: mission.target,
+                   giver: mission.giver, id: MISSION.id, source: MISSION.source, document: MISSION.document },
         nearest: n ? { id: n.point.id, kind: n.point.kind, distance: round2(n.distance) } : null,
         hud: hud.root ? {
           present: true,
@@ -918,7 +987,10 @@
     clearSave: clearSave,
     restore: restore,
     restart: restart,
-    mission: function () { return { state: mission.state, startedAt: mission.startedAt, completedAt: mission.completedAt, target: mission.target }; }
+    mission: function () {
+      return { id: MISSION.id, state: mission.state, startedAt: mission.startedAt, completedAt: mission.completedAt,
+               giver: mission.giver, target: mission.target, source: MISSION.source, document: MISSION.document };
+    }
   };
 
   console.log('nawah slice: game layer ' + BUILD + ' loaded');
