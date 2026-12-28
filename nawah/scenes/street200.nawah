@@ -37,33 +37,15 @@ model scenes/city/road-20.glb at 2.75 0 -110.00
 model scenes/city/road-20.glb at -2.75 0 110.00
 model scenes/city/road-20.glb at 2.75 0 110.00
 
-# Kerb and pavement: the tile origin is on the kerb, so it sits at the road
-# edge and the pavement top lands at y 0.155. The left row is turned 180 so
-# its kerb faces the road too.
-model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 -90.00
-model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 -90.00 rot 180
-model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 -70.00
-model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 -70.00 rot 180
-model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 -50.00
-model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 -50.00 rot 180
-model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 -30.00
-model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 -30.00 rot 180
-model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 -10.00
-model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 -10.00 rot 180
-model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 10.00
-model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 10.00 rot 180
-model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 30.00
-model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 30.00 rot 180
-model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 50.00
-model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 50.00 rot 180
-model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 70.00
-model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 70.00 rot 180
-model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 90.00
-model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 90.00 rot 180
-model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 -110.00
-model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 -110.00 rot 180
-model scenes/packed/models/kerb-pavement-20.glb at 5.50 0 110.00
-model scenes/packed/models/kerb-pavement-20.glb at -5.50 0 110.00 rot 180
+# Kerb and pavement: one whole-street model instead of 24 tiles.
+# pavement-grid.glb replaces the 24 kerb-pavement-20 tiles that were placed one
+# per 20 m. Measured from the model itself: X and Z -169.34 to 169.34 (338.7 m
+# square), Y 0 to 0.16 - a stepped kerb profile with the pavement top at 0.16,
+# which is the 0.155 the old tiles used. Most of its triangles lie from |x| 5.5
+# outward, i.e. the two pavement strips either side of the 11 m carriageway;
+# 140 of 10,240 sit inside it, so check the first frame for pavement over the
+# asphalt before this is treated as final.
+model scenes/packed/models/pavement-grid.glb at 0 0 0
 
 # Buildings: the kit puts every frontage on its own local +z, so the right
 # row needs rot -90 and the left rot 90 to face the road. Placed without
