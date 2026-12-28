@@ -124,10 +124,16 @@ import { validateMission, MISSION_ERROR_OBJECTIVE } from '../hud/mission-doc.mjs
 
   /* ------------------------------------------------------------------- mission */
 
+  /* THE SLICE'S SAVE SHAPE. One concept, one shape: a reader written against the
+     slice finds the mission under .mission.state here too. The slice also records
+     the car; that key is optional and nothing reads it to restore a mission. */
   function save() {
     try {
+      var p = playerPos();
       window.localStorage.setItem(SAVE_KEY, JSON.stringify({
-        v: 1, state: mission.state, startedAt: mission.startedAt, completedAt: mission.completedAt
+        v: 1, at: Date.now(),
+        player: { x: round1(p.x), z: round1(p.z) },
+        mission: { state: mission.state, startedAt: mission.startedAt, completedAt: mission.completedAt }
       }));
     } catch (e) { fail('save: ' + e); }
   }
@@ -137,10 +143,11 @@ import { validateMission, MISSION_ERROR_OBJECTIVE } from '../hud/mission-doc.mjs
       var raw = window.localStorage.getItem(SAVE_KEY);
       if (!raw) return;
       var d = JSON.parse(raw);
-      if (d && d.state && MISSION.states.indexOf(d.state) >= 0) {
-        mission.state = d.state;
-        mission.startedAt = d.startedAt || 0;
-        mission.completedAt = d.completedAt || 0;
+      var m = d && d.mission;
+      if (m && m.state && MISSION.states.indexOf(m.state) >= 0) {
+        mission.state = m.state;
+        mission.startedAt = m.startedAt || 0;
+        mission.completedAt = m.completedAt || 0;
         note('restored ' + mission.state);
       }
     } catch (e) { fail('restore: ' + e); }
@@ -354,29 +361,90 @@ import { validateMission, MISSION_ERROR_OBJECTIVE } from '../hud/mission-doc.mjs
 
   var lastDraw = 0;
   function tick(ts) {
+    if (!window.__nawahSawGeometry) announceGeometry();
     var p = playerPos();
+    /* the patch reads the keyboard itself; without it, this file hands the engine
+       the same stick the touch pad uses */
+    if (player.how !== 'patch state' && !(window.__nawahGameHooks && window.__nawahGameHooks.setPlayer)) feedInput();
     hudText(p);
     if (!lastDraw || ts - lastDraw > 66) { drawMap(p); lastDraw = ts; }
     window.requestAnimationFrame(tick);
   }
 
+  /* Walking. When the patch owns the player it reads the keyboard itself and this
+     only tracks the keys; when it does not, the same stick goes to the engine's own
+     input entry point - the one the touch pad uses - so a world without the patch
+     still has a player who can walk to the job. */
+  var stick = { fwd: 0, right: 0, sprint: 0 };
+
   function onKey(e) {
-    if (e.repeat) return;
+    var down = e.type === 'keydown';
     var k = (e.key || '').toLowerCase();
-    if (k === 'e') { interact(); e.preventDefault(); }
-    else if (k === 'r') { restart(); e.preventDefault(); }
+    if (down && !e.repeat) {
+      if (k === 'e') { interact(); e.preventDefault(); return; }
+      if (k === 'r') { restart(); e.preventDefault(); return; }
+    }
+    if (k === 'w' || k === 'arrowup') stick.fwd = down ? 1 : 0;
+    else if (k === 's' || k === 'arrowdown') stick.fwd = down ? -1 : 0;
+    else if (k === 'a' || k === 'arrowleft') stick.right = down ? -1 : 0;
+    else if (k === 'd' || k === 'arrowright') stick.right = down ? 1 : 0;
+    else if (k === 'shift') stick.sprint = down ? 1 : 0;
+  }
+
+  function feedInput() {
+    if (!M || typeof M._NawahInputMove !== 'function') return;
+    if (!stick.fwd && !stick.right) return;
+    try { M._NawahInputMove(stick.fwd, stick.right, 0, stick.sprint); }
+    catch (e) { fail('input: ' + e); }
+  }
+
+  /* M IS THE ENGINE, NOT THE PATCH. It used to be assigned patch(), so
+     M.player.position() could never run and a world whose script had spawned a
+     player still reported "no player" - the world had one, this file could not see
+     it. The engine arrives a moment after the page does, so wait for it. */
+  function boot() {
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      if (tries > 1200) { clearInterval(iv); fail('engine never arrived'); return; }
+      M = window.Module;
+      if (!M || typeof M._NawahPlayStart !== 'function') return;
+      clearInterval(iv);
+      start();
+    }, 250);
+  }
+
+  /* play.js only installs its player and car entry points once the page reports
+     that geometry has been drawn. The scene's own script is the evidence: its last
+     line counts the actors it spawned, and that line cannot appear before the
+     scene is in the node list. Without this the patch never publishes a player. */
+  function announceGeometry() {
+    if (window.__nawahSawGeometry) return true;
+    var drawn = M && typeof M._NawahFramesDrawn === 'function' ? M._NawahFramesDrawn() : 0;
+    var nodes = M && typeof M._NawahNodeCount === 'function' ? M._NawahNodeCount() : 0;
+    var logged = false;
+    var lines = window.__nawahLog || [];
+    for (var i = lines.length - 1; i >= 0; i--) {
+      if (/actors on the street|lua: .*actor/.test(String(lines[i]))) { logged = true; break; }
+    }
+    if (nodes >= 20 && logged) {
+      window.__nawahSawGeometry = true;
+      note('announced geometry (frames ' + drawn + ', nodes ' + nodes + ')');
+      return true;
+    }
+    return false;
   }
 
   function start() {
     if (!READY) console.error('nawah game: mission document rejected - ' + V.errors.join('; '));
     buildHud();
     restore();
-    M = patch();
     window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKey);
     var p = playerPos();
     if (!p.has) {
       setTimeout(function () {
-        if (!playerPos().has) note('no player state; the card says so');
+        if (!playerPos().has) { note('no player state; the card says so'); fail('no player after 1.5 s'); }
       }, 1500);
     }
     window.requestAnimationFrame(tick);
@@ -404,7 +472,7 @@ import { validateMission, MISSION_ERROR_OBJECTIVE } from '../hud/mission-doc.mjs
       note('not this world: ' + location.search);
       return;
     }
-    start();
+    boot();
   }
 
   if (document.readyState === 'loading') {
