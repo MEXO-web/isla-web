@@ -334,7 +334,7 @@ export function buildCommands() {
     {
       id: 'assets.createMaterial', label: 'إنشاء مادة', menu: ['Assets'], section: '7',
       icon: 'material', group: 'assets',
-      enabled: off('الخامات تأتي من ملف .glb؛ محرر الخامات في القسم 3.5 ولم يُبنَ'),
+      enabled: off('الخامات تُقرأ من ملف .glb؛ عدّلها من محرر المواد (النافذة ← محرر المواد)'),
       run: () => {},
     },
     {
@@ -362,7 +362,7 @@ export function buildCommands() {
       ['documentation', 'التوثيق', '', true],
       ['animation', 'التحريك', '', false],
       ['animator', 'محرر التحريك', '', false],
-      ['materialEditor', 'محرر المواد', '', false],
+      ['materialEditor', 'محرر المواد', '', true],
       ['inputDebugger', 'فاحص الإدخال', '', false],
       ['audioMixer', 'مازج الصوت', '', false],
       ['buildReport', 'تقرير البناء', '', false],
@@ -374,7 +374,7 @@ export function buildCommands() {
           ? 'إجراءات الإدخال والمنقّح في القسم 11، وهو الدفعة التي تلي هذه'
           : panel === 'buildReport'
             ? 'لم يُنفَّذ بناء: نسخة الويب بلا خط بناء بعد (راجع إعدادات البناء)'
-            : `The ${label} panel is not built yet; it is not in section 21's first step`),
+            : `لوحة ${label} لم تُبنَ بعد؛ ليست في الخطوة الأولى من القسم ٢١`),
       run: built ? (ctx) => ctx.togglePanel(panel) : () => {},
     })),
     {
