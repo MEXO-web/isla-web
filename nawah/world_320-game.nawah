@@ -1,0 +1,54 @@
+name مدينة المصنع
+
+# Ground, road and pavement arrive as three merged models: the
+# engine charges one draw per material, so 640 tiles would be 640
+# draws. Merged, the whole 320 m grid is 4 draws.
+
+# 400 m ground, dark, world UV at 4 m, 1 material
+model scenes/packed/models/ground-base.glb at 0 0 0
+# 10 carriageways, 11 m wide, world UV at 4 m, 1 material
+model scenes/packed/models/road-grid.glb at 0 0 0
+# segmented pavement strips, 3 surfaces in one atlas, 1 material
+model scenes/packed/models/pavement-grid.glb at 0 0 0
+# centre dashes, edge lines and zebra, 680 pieces, 1 material
+model scenes/packed/models/markings-grid.glb at 0 0 0
+# 160 lamps on the pavement mid-line, 4 materials
+model scenes/packed/models/lamps-grid.glb at 0 0 0
+# 50 manholes, 2 materials
+model scenes/packed/models/manholes-grid.glb at 0 0 0
+# 50 street plates, 1 material
+model scenes/packed/models/plates-grid.glb at 0 0 0
+model scenes/packed/models/world_320-b07-plaster-atlas.glb at 0 0 0
+model scenes/packed/models/world_320-b11-stone-atlas.glb at 0 0 0
+model scenes/packed/models/world_320-b01-plaster-atlas.glb at 0 0 0
+model scenes/packed/models/world_320-b10-plaster-atlas.glb at 0 0 0
+model scenes/packed/models/world_320-b09-brick-atlas.glb at 0 0 0
+model scenes/packed/models/world_320-b03-brick-atlas.glb at 0 0 0
+model scenes/packed/models/world_320-b05-stone-atlas.glb at 0 0 0
+model scenes/packed/models/world_320-b04-plaster-atlas.glb at 0 0 0
+model scenes/packed/models/world_320-b00-brick-atlas.glb at 0 0 0
+model scenes/packed/models/world_320-b08-stone-atlas.glb at 0 0 0
+# the job giver's blade sign, over the west pavement
+model scenes/packed/models/blade-sign.glb at -7.42 3.1 -146
+# the drop-off's street plate, on the east pavement
+model scenes/packed/models/street-plate.glb at 7.42 2.4 24
+# contact quad under the player's start
+model scenes/packed/models/contact-shadow.glb at 0 0.02 -152
+
+camera.position 0 1.7 -150
+camera.target 0 1.5 0
+camera.fov 62
+
+light.direction 0.35 -0.55 -0.75
+light.color 1 0.96 0.9
+light.intensity 4
+
+sky.zenith 0.14 0.28 0.55
+sky.horizon 0.62 0.7 0.8
+sky.ground 0.4 0.38 0.35
+sky.ambient 0.22
+sky.fog 0.003438
+
+material.wetness 0.0
+
+script scenes/demo-game.lua
