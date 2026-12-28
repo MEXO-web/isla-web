@@ -12,3 +12,7 @@ import './audio-v2.mjs';
 import('./slice/game.mjs?v=36').catch(function (e) {
   console.warn('nawah: slice game layer did not load', e && e.message ? e.message : e);
 });
+
+/* The factory-generated demo world. Gated on ?scene=demo-game inside the module,
+   so it does nothing on any other page. Dynamic for the same reason as the slice. */
+import('./scenes/demo.game.mjs?v=1').catch(function () {});
