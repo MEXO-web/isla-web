@@ -18,7 +18,7 @@ import './lamps-grid-b64.mjs?v61'
 import './manholes-grid-b64.mjs?v59'
 import './plates-grid-b64.mjs?v59'
 import './man-bright-b64.mjs?v59'
-import './b10-shopfix-b64.mjs?v59'
+import './b10-shopfix-b64.mjs?v61'
 import './actor-blob3-b64.mjs?v1';
 /* On-page console: every console.* call and every engine print is mirrored into
  * a fixed <pre id="nawah-console"> so a screenshot shows the text even when the
