@@ -2,6 +2,12 @@
   try{
     var q=new URLSearchParams(location.search);
     if(!q.get('scene')) return;
+    /* Play is started by the URL, not by geometry appearing. This page is also
+       the editor: it loads a scene in order to edit it, and auto-starting play
+       on top of it puts html.nawah-play on the document, which hides every
+       child of #editor-root and makes each edit fail with nodeError 'playing'.
+       Only an explicit play=1 turns this page into the game. */
+    var WANTS_PLAY = q.get('play') === '1';
     var st=document.createElement('style');
     st.textContent=
       'html.nawah-play #boot,html.nawah-play #error,html.nawah-play #fpsBadge,html.nawah-play #hud,html.nawah-play #hub,html.nawah-play #settingsPanel,html.nawah-play #placeBar,html.nawah-play #storeOverlay,html.nawah-play #selMark{display:none!important}'+
@@ -131,6 +137,7 @@
         var M=window.Module;
         if(!M||typeof M._NawahPlayStart!=='function') return;
         if(!window.__nawahSawGeometry) return;
+        if(!WANTS_PLAY){ clearInterval(iv); return; }
         clearInterval(iv);
         install(M);
         try{ M._NawahPlayStart(); }catch(e){}
