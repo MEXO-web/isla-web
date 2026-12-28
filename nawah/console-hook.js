@@ -87,3 +87,7 @@ import './world-b08-stone-atlas-b64.mjs?v1'
 import './world-b09-brick-atlas-b64.mjs?v1'
 import './world-b10-plaster-atlas-b64.mjs?v1'
 import './world-b11-stone-atlas-b64.mjs?v1'
+
+/* Probe only: the same b01 atlas with metallicFactor 0.0, for the probe scene.
+ * Remove once the metallicFactor question is settled. */
+import './b01-plaster-atlas-m0-b64.mjs?v1'
