@@ -149,7 +149,9 @@ self.addEventListener('fetch', (event) => {
      * point of it, so the query string must be honoured. Unversioned requests keep
      * the old lenient match. -b64.mjs modules are no longer IMMUTABLE above, so a
      * module always takes the network-first branch and a stale copy cannot win. */
-    const versioned = url.searchParams.has('v');
+    const versioned = /^\?v\d+$/.test(url.search)
+      || url.searchParams.has('v')
+      || [...url.searchParams.keys()].some((k) => /^v\d*$/.test(k));
     const cached = await cache.match(request, { ignoreSearch: !versioned });
 
     /* With the connection down there is nothing to wait for. Asking the network
