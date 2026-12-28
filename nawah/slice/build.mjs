@@ -44,7 +44,7 @@ function sliceBlock() {
 # west pavement and a street plate at the drop-off on the east pavement. They are the
 # only added geometry - the slice is not a bigger map.
 model scenes/packed/models/blade-sign.glb at ${p.giver.x} 3.1 ${p.giver.z} rot 0 scale 1.0
-model scenes/packed/models/street-plate.glb at ${p.target.x} 2.4 ${p.target.z} rot 270 scale 1.0
+model scenes/packed/models/street-plate.glb at ${p.target.x} 2.4 ${p.target.z} rot 0 scale 1.0
 
 # No lamps here: the world carries its own lamps-grid now, and a second set would just
 # double up on the same corners.
