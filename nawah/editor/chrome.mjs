@@ -53,7 +53,7 @@ export function buildTitleBar(app) {
 // What PRO means here, in one place: a gold chip in the header, and a line that
 // says exactly what it stands for. Nothing wears the badge that does not work.
 export const PRO_FEATURES = [
-  'PBR بخرائطه: اللون والخشونة والمعدن والإطباق',
+  'PBR بخرائطه من ملف .glb: اللون والخشونة والمعدن والإطباق — تُعدَّل من محرر المواد',
   'ظلال حقيقية بخريطة عمق',
   'تظليل بيئي (AO)',
   'تنعيم حواف 4x',
@@ -357,6 +357,7 @@ export function buildToolbar(app) {
 const PANEL_TITLES = {
   scene: 'المشهد', game: 'اللعبة', hierarchy: 'العناصر', inspector: 'الخصائص',
   project: 'المشروع', console: 'السجل', profiler: 'الأداء', documentation: 'التوثيق',
+  materialEditor: 'محرر المواد',
 };
 
 export function buildDock(app, host) {
