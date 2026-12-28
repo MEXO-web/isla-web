@@ -28,6 +28,26 @@ export const PANELS = ['scene', 'game', 'hierarchy', 'inspector', 'project', 'co
 
 const PROJECT_KEY = 'nawah.editor.projects.v1';
 
+/* The page kept its own projects before the editor had a store of its own.
+ * index.html writes { current, projects: { name: { pieces, updated } } } to
+ * `nawah.projects.v1`; this file writes { order, byName } to
+ * `nawah.editor.projects.v1`. Two keys, so a project built in one surface looked
+ * absent in the other.
+ *
+ * The two stores stay separate on purpose until someone unifies them properly.
+ * What is here is the one-way move, done once: if the editor has never had a
+ * project of its own and the page has one, the page's projects are copied into
+ * the editor's store and a flag records that it happened. The page's key is only
+ * ever read, never written, so the shell keeps working exactly as it did.
+ *
+ * Copying rather than writing both keys on every save is deliberate: two writers
+ * on one key erase each other's work eventually, and that failure would look
+ * exactly like the bug this fixes. A project that moves once is the smaller
+ * failure.
+ */
+const PAGE_PROJECT_KEY = 'nawah.projects.v1';
+const PAGE_PROJECTS_IMPORTED_KEY = 'nawah.editor.projects.imported.v1';
+
 const baseNameOf = (path) => {
   const clean = String(path || '').split('?')[0];
   const at = clean.lastIndexOf('/');
@@ -1409,6 +1429,51 @@ export class EditorApp {
 
   listProjects() { return this.readProjectStore().order; }
 
+  // One-way import from the page's project store, once. Read, copy, mark.
+  // The mark is what keeps a deleted project from coming back: a second run
+  // would resurrect anything the person removed in the editor.
+  importPageProjects() {
+    try {
+      if (this.storage.getItem(PAGE_PROJECTS_IMPORTED_KEY) === '1') return 0;
+      const store = this.readProjectStore();
+      if (store.order.length > 0) {
+        // The editor already has projects of its own: there is nothing to move,
+        // and merging two lists would be a decision nobody asked for.
+        this.storage.setItem(PAGE_PROJECTS_IMPORTED_KEY, '1');
+        return 0;
+      }
+      let page = null;
+      try { page = JSON.parse(this.storage.getItem(PAGE_PROJECT_KEY) || 'null'); } catch (error) { page = null; }
+      const projects = page && page.projects && typeof page.projects === 'object' ? page.projects : {};
+      const names = [];
+      for (const name of Object.keys(projects)) {
+        const entry = projects[name] || {};
+        const pieces = Array.isArray(entry.pieces) ? entry.pieces.filter((piece) => piece && piece.path) : [];
+        if (!pieces.length) continue;
+        if (store.byName[name]) continue;
+        store.byName[name] = {
+          name,
+          schemaVersion: 2,
+          pieces,
+          savedAt: Number(entry.updated) || this.now(),
+          origin: '',
+        };
+        store.order.push(name);
+        names.push(name);
+      }
+      if (names.length) {
+        if (this.writeProjectStore(store)) {
+          this.log(`imported ${names.length} project(s) from the page's store: ${names.join('، ')}`, 'info', 'project');
+        }
+      }
+      this.storage.setItem(PAGE_PROJECTS_IMPORTED_KEY, '1');
+      return names.length;
+    } catch (error) {
+      this.log(`could not import the page's projects: ${error.message}`, 'warning', 'project');
+      return 0;
+    }
+  }
+
   rememberRecent(name) {
     const recent = (this.recentStore.read([]) || []).filter((entry) => entry.name !== name);
     recent.unshift({ name, when: this.now() });
@@ -2025,6 +2090,9 @@ export class EditorApp {
 
   async start() {
     this.buildShell();
+    // Before the launcher draws its project list, so a project that came from the
+    // page's store is on the first screen rather than only after a reload.
+    this.importPageProjects();
     // The engine is not running yet, on purpose: the launcher and the tour are
     // plain DOM, and nothing of the engine exists until a person enters the
     // workspace. See ensureEngine().
