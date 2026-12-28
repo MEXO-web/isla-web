@@ -73,3 +73,17 @@ import './actor-blob3-b64.mjs?v1';
 })();
 
 /* The engine patch and the audio system ride along with this module. */
+/* Merged building atlases from the factory: 64 kit buildings packed into ten
+ * models, one material each. These register scenes/packed/models/world-bNN-*.glb,
+ * which is what world_320-merged.nawah asks for. They do not collide with the
+ * bNN-*atlas modules above: different paths, different scenes. */
+import './world-b00-brick-atlas-b64.mjs?v1'
+import './world-b01-plaster-atlas-b64.mjs?v1'
+import './world-b03-brick-atlas-b64.mjs?v1'
+import './world-b04-plaster-atlas-b64.mjs?v1'
+import './world-b05-stone-atlas-b64.mjs?v1'
+import './world-b07-plaster-atlas-b64.mjs?v1'
+import './world-b08-stone-atlas-b64.mjs?v1'
+import './world-b09-brick-atlas-b64.mjs?v1'
+import './world-b10-plaster-atlas-b64.mjs?v1'
+import './world-b11-stone-atlas-b64.mjs?v1'
