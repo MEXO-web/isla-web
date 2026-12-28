@@ -433,7 +433,7 @@ function patch(M) {
     const speed = lastSprint ? RUN : WALK;
     if (driving && !externalDrive && typeof M._NawahVehicleDrive === 'function') {
       safe('drive car', () => M._NawahVehicleDrive(lastRight, lastFwd, 0, 0));
-      safe('ride man', () => M._NawahSetNodePosition(ptr, cx, cy - 0.72, cz));
+      safe('ride man', () => M._NawahSetNodePosition(ptr, cx, cy - 0.84, cz));
       px = cx; py = cy; pz = cz;
     } else {
       px += lastRight * speed * dt;
