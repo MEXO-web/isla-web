@@ -121,5 +121,6 @@ model scenes/packed/models/street-plate.glb at 7 2.4 60 rot 0 scale 1.0
 # quad: it is a visual representation of contact, not a shadow.
 model scenes/packed/models/contact-shadow.glb at 4.4 0.02 -7 rot 0 scale 1.6
 
+model scenes/packed/models/central_v6_materials.glb at 0 0.375 62 rot 180 scale 1
 script scenes/open_world_vertical_slice.lua
 
