@@ -13,7 +13,7 @@ function info() { return window.__nawahPatchInfo; }
    URL when the link sets one, otherwise this build tag, which is bumped with each
    upload. A changed file is therefore always a different URL. GLB requests are left
    alone because the atlas modules serve those from base64 by path. */
-const NAWAH_BUILD = 'v59';
+const NAWAH_BUILD = 'v59p';
 const NAWAH_VERSION = (function () {
   try {
     const fromLink = new URLSearchParams(location.search).get('v');
@@ -290,7 +290,9 @@ function patch(M) {
   /* Debug switch for measurement: with the blobs parked far below the ground the frame
      shows the scene exactly as it was before this feature, so one session can produce
      a matched pair seconds apart instead of two frames an hour apart. */
-  let blobsOn = true;
+  /* Default parked: a shadow is only allowed on the page once its edge is measured
+     soft. Until then the quads sit at y=-60 and cost a draw but show nothing. */
+  let blobsOn = false;
   M._NawahPatchBlobs = function (on) {
     blobsOn = on === undefined ? !blobsOn : !!on;
     info().blobsOn = blobsOn;
