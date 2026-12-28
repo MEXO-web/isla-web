@@ -32,6 +32,8 @@ model scenes/packed/models/b03-brick-atlas.glb at -134.96 0.15 10.16 rot 180 sca
 model scenes/packed/models/b05-stone-atlas.glb at -124.24 0.15 10.18 rot 180 scale 1.52
 model scenes/packed/models/b03-brick-atlas.glb at -113.52 0.15 10.16 rot 180 scale 1.5
 model scenes/packed/models/b09-brick-atlas.glb at -102.97 0.15 10.23 rot 180 scale 1.609
+model scenes/packed/models/shop.glb at -72 0.15 10.2 rot 180
+model scenes/packed/models/house01.glb at -88 0.15 10.2 rot 180
 model scenes/packed/models/b03-brick-atlas.glb at -10.16 0.15 -145.86 rot 90 scale 1.5
 model scenes/packed/models/b09-brick-atlas.glb at -10.23 0.15 -135.31 rot 90 scale 1.609
 model scenes/packed/models/b03-brick-atlas.glb at -10.16 0.15 -124.76 rot 90 scale 1.5
