@@ -557,12 +557,14 @@
     var pt = n.point;
     if (pt.kind === 'mission') {
       if (mission.state === 'idle') { mission.accept(); return { ok: true, action: 'mission-accepted' }; }
-      toast(mission.state === 'active' ? 'المهمة شغالة، وصّل الطلب' : 'المهمة خلصت');
+      if (mission.state === 'complete') return { ok: true, action: 'mission-state', state: 'complete' };
+      toast('المهمة شغالة، وصّل الطلب');
       return { ok: true, action: 'mission-state', state: mission.state };
     }
     if (pt.kind === 'deliver') {
       if (mission.state === 'active') { mission.complete(); return { ok: true, action: 'mission-completed' }; }
-      toast(mission.state === 'idle' ? 'مفيش طلب معاك' : 'الطلب اتسلّم خلاص');
+      if (mission.state === 'complete') return { ok: true, action: 'mission-state', state: 'complete' };
+      toast('مفيش طلب معاك');
       return { ok: true, action: 'mission-state', state: mission.state };
     }
     if (pt.kind === 'vehicle') {
@@ -675,6 +677,9 @@
     }
 
     var near = n && n.distance <= REACH ? n.point : null;
+    /* The job is done: the giver and the drop-off stop asking for a key, and the
+       prompt goes quiet instead of telling the player the man is still waiting. */
+    if (near && mission.state === 'complete' && (near.kind === 'mission' || near.kind === 'deliver')) near = null;
     var label = '';
     if (near) {
       if (near.kind === 'mission') label = mission.state === 'idle' ? 'E — اتكلم مع الراجل' : 'E — الراجل بيستناك';
