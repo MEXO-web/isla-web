@@ -13,6 +13,7 @@
  */
 import { installCardStyles, createMissionCard, createPrompt, createToast, missionDots }
   from '../hud/mission-card.mjs';
+import { validateMission, MISSION_ERROR_OBJECTIVE } from '../hud/mission-doc.mjs';
 
 (function () {
   'use strict';
@@ -65,7 +66,12 @@ import { installCardStyles, createMissionCard, createPrompt, createToast, missio
   },
   "basis": "giver = the west pavement mid-line 7.42 m off the avenue centre, 6 m ahead of the spawn; target = the east pavement mid-line at 55% of the world extent; spawn = 8.0 m in from the south edge; radius 4.5 m"
 };
-  var SAVE_KEY = MISSION.save_key;
+
+  /* NO SILENT FALLBACK. A document that does not validate disables the mission and
+     says why on the card, instead of running on values nobody can see. */
+  var V = validateMission(MISSION);
+  var READY = V.ok;
+  var SAVE_KEY = MISSION.save_key || 'nawah.game.invalid.v1';
   var REACH_GIVER = MISSION.giver.radius || 4.5;
   var REACH_TARGET = MISSION.target.radius || 4.5;
 
@@ -171,6 +177,7 @@ import { installCardStyles, createMissionCard, createPrompt, createToast, missio
      it accepts, at the target it delivers. Two steps, both with the hands - a
      radius that fires by itself is a walking game with a counter drawn on it. */
   function interact() {
+    if (!READY) { toast(MISSION_ERROR_OBJECTIVE); return false; }
     var p = playerPos();
     if (!p.has) { toast('مفيش لاعب'); return false; }
     if (mission.state === 'idle') {
@@ -231,7 +238,11 @@ import { installCardStyles, createMissionCard, createPrompt, createToast, missio
     root.id = 'nawah-slice';
     root.className = 'nawah-hud';
 
-    hud.card = createMissionCard(document, { title: MISSION.title, objective: MISSION.objective });
+    hud.card = createMissionCard(document, { title: MISSION.title || 'المهمة', objective: MISSION.objective || '' });
+    if (!READY) {
+      hud.card.setObjective(MISSION_ERROR_OBJECTIVE);
+      hud.card.setDistance(V.errors.join('; '));
+    }
     hud.els.title = hud.card.els.n;
     hud.els.obj = hud.card.els.o;
     hud.els.dist = hud.card.els.d;
@@ -310,6 +321,7 @@ import { installCardStyles, createMissionCard, createPrompt, createToast, missio
 
   function hudText(p) {
     var d = 0, near = false, label = '';
+    if (!READY) { hud.prompt.set(''); return; }
     if (mission.state === 'idle') {
       d = dist(p.x, p.z, MISSION.giver.x, MISSION.giver.z);
       hud.card.setObjective(MISSION.objective);
@@ -356,6 +368,7 @@ import { installCardStyles, createMissionCard, createPrompt, createToast, missio
   }
 
   function start() {
+    if (!READY) console.error('nawah game: mission document rejected - ' + V.errors.join('; '));
     buildHud();
     restore();
     M = patch();
@@ -375,7 +388,8 @@ import { installCardStyles, createMissionCard, createPrompt, createToast, missio
     world: WORLD,
     mission: function () {
       return { id: MISSION.id, state: mission.state, distance: round1(mission.distance),
-               giver: MISSION.giver, target: MISSION.target, source: 'document',
+               giver: MISSION.giver, target: MISSION.target,
+               source: READY ? 'document' : 'error', loaded: READY, error: V.errors.join('; '),
                startedAt: mission.startedAt, completedAt: mission.completedAt };
     },
     interact: interact,
