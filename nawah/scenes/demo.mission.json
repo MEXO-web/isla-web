@@ -1,0 +1,42 @@
+{
+ "id": "demo-delivery",
+ "title": "توصيل طلب",
+ "objective": "روح للراجل اللي عند العلامة الصفرا",
+ "objective_active": "وصّل الطلب لنقطة التسليم",
+ "objective_complete": "خلصت. اتفسح في المدينة",
+ "accept_text": "المهمة اتقبلت: وصّل الطلب",
+ "complete_text": "المهمة خلصت",
+ "prompt_accept": "E — اتكلم مع الراجل",
+ "prompt_wait": "E — الراجل بيستناك",
+ "prompt_deliver": "E — سلّم الطلب",
+ "prompt_target_idle": "E — نقطة التسليم",
+ "distance_prefix": "بعيد ",
+ "distance_suffix": " م",
+ "giver": {
+  "x": -7.42,
+  "z": -146.0,
+  "label": "طلب التوصيل",
+  "radius": 4.5
+ },
+ "target": {
+  "x": 7.42,
+  "z": 24.0,
+  "label": "نقطة التسليم",
+  "radius": 4.5
+ },
+ "states": [
+  "idle",
+  "active",
+  "complete"
+ ],
+ "trigger": {
+  "accept": "key:E",
+  "complete": "key:E"
+ },
+ "save_key": "nawah.game.demo.v1",
+ "spawn": {
+  "x": 0.0,
+  "z": -152.0
+ },
+ "basis": "giver = the west pavement mid-line 7.42 m off the avenue centre, 6 m ahead of the spawn; target = the east pavement mid-line at 55% of the world extent; spawn = 8.0 m in from the south edge; radius 4.5 m"
+}
