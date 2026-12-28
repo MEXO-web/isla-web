@@ -1,0 +1,21 @@
+# Engine test for one baked city tile.
+# The tile's coordinates are baked in absolute (engine = map - 2500), so it sits at 0 0 0.
+name تايل مدينة ١٢٥ م
+
+model scenes/city/tiles/t-2950-2750.glb at 0 0 0
+
+# Camera inside the tile's street, looking north up it.
+# Tile covers engine x 450..575, z 250..375.
+camera.position 512 1.70 370
+camera.target 505 1.40 260
+camera.fov 58
+
+light.direction 0.27 -0.77 -0.58
+light.color 1.0 0.96 0.90
+light.intensity 4.0
+sky.zenith 0.20 0.30 0.44
+sky.horizon 0.62 0.70 0.80
+sky.ground 0.40 0.38 0.35
+sky.fog 0.010
+sky.ambient 0.22
+material.wetness 0.0
