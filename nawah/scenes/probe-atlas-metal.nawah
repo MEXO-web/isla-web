@@ -1,0 +1,20 @@
+# One building, one field.
+# Left: b01-plaster-atlas.glb, metallicFactor 1.0, exactly as served.
+# Right: b01-plaster-atlas-m0.glb, metallicFactor 0.0.
+# The two GLBs are byte-identical apart from that one number: same geometry,
+# same atlas image, same UVs, same 3,718 triangles. The lighting below is
+# world_320's own, so the facade medians compare with tonight's numbers.
+model scenes/packed/models/ground-base.glb at 0 0 0
+model scenes/packed/models/b01-plaster-atlas.glb at -7 0.15 0 rot 0 scale 1
+model scenes/packed/models/b01-plaster-atlas-m0.glb at 7 0.15 0 rot 0 scale 1
+camera.position 0 1.7 16
+camera.target 0 4.0 0
+camera.fov 62
+light.direction 0.35 -0.55 -0.75
+light.color 1 0.96 0.9
+light.intensity 4
+sky.zenith 0.14 0.28 0.55
+sky.horizon 0.62 0.7 0.8
+sky.ground 0.4 0.38 0.35
+sky.fog 0.0012
+material.wetness 0.0
