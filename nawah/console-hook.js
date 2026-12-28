@@ -96,3 +96,5 @@ import './b01-plaster-atlas-m0-b64.mjs?v1'
  * only way to replace them. They register paths nothing else registers. */
 import './street-plate-b64.mjs?v61'
 import './blade-sign-b64.mjs?v61'
+import './shop-atlas-b64.mjs';
+import './house01-atlas-b64.mjs';
