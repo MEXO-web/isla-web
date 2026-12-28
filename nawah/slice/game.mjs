@@ -26,6 +26,8 @@
  */
 import { installCardStyles, createMissionCard, createPrompt, createToast, missionDots }
   from '../hud/mission-card.mjs';
+import { validateMission, MISSION_ERROR_OBJECTIVE }
+  from '../hud/mission-doc.mjs';
 
 (function () {
   'use strict';
@@ -248,42 +250,57 @@ import { installCardStyles, createMissionCard, createPrompt, createToast, missio
      used to hard-code, so a missing or broken document leaves the slice working and
      only loses the generated data - it never loses the mission.
      MISSION.source says which is in force, and __nawahSlice.state() reports it. */
+  /* THE MISSION DOCUMENT, AND NOTHING ELSE.
+     There are no built-in strings here on purpose. This file used to carry the
+     same words as a fallback, so a missing document produced a mission that ran
+     perfectly on data nobody could see - the exact failure this project keeps
+     finding. Now a missing or wrong document is a visible error and the mission
+     is disabled until it loads: no points on the map, no key prompt, no accept. */
   var MISSION = {
-    id: 'delivery-1',
-    title: 'توصيل طلب',
-    objective: 'روح للراجل اللي عند العلامة الصفرا',
-    objective_active: 'وصّل الطلب لنقطة التسليم',
-    objective_complete: 'خلصت. اتفسح في المدينة',
-    accept_text: 'المهمة اتقبلت: وصّل الطلب',
-    complete_text: 'المهمة خلصت',
-    prompt_accept: 'E — اتكلم مع الراجل',
-    prompt_wait: 'E — الراجل بيستناك',
-    prompt_deliver: 'E — سلّم الطلب',
-    prompt_target_idle: 'E — نقطة التسليم',
-    distance_prefix: 'بعيد ',
-    distance_suffix: ' م',
-    done_label: '',
-    source: 'builtin',
+    id: '',
+    title: '',
+    objective: '',
+    objective_active: '',
+    objective_complete: '',
+    accept_text: '',
+    complete_text: '',
+    prompt_accept: '',
+    prompt_wait: '',
+    prompt_deliver: '',
+    prompt_target_idle: '',
+    distance_prefix: '',
+    distance_suffix: '',
+    loaded: false,
+    error: '',
+    source: 'none',
     document: ''
   };
 
-  /* Take the document's own numbers. A field that is absent keeps the default
-     above, so a half-written document degrades one line at a time instead of
-     blanking the panel. */
+  /* Take the document's own numbers, all of them or none. */
   function applyMissionDocument(d) {
-    if (!d || typeof d !== 'object' || !d.giver || !d.target) return false;
-    ['title', 'objective', 'objective_active', 'objective_complete', 'accept_text',
+    var v = validateMission(d);
+    if (!v.ok) {
+      MISSION.loaded = false;
+      MISSION.source = 'error';
+      MISSION.error = v.errors.join('; ');
+      console.error('nawah slice: mission document rejected - ' + MISSION.error);
+      note('mission document rejected: ' + MISSION.error);
+      if (hud.card) { hud.card.setObjective(MISSION_ERROR_OBJECTIVE); hud.card.setDistance(MISSION.error); }
+      return false;
+    }
+    ['id', 'title', 'objective', 'objective_active', 'objective_complete', 'accept_text',
      'complete_text', 'prompt_accept', 'prompt_wait', 'prompt_deliver',
      'prompt_target_idle', 'distance_prefix', 'distance_suffix'].forEach(function (k) {
-      if (typeof d[k] === 'string' && d[k]) MISSION[k] = d[k];
+      MISSION[k] = d[k];
     });
-    MISSION.id = d.id || MISSION.id;
+    MISSION.loaded = true;
+    MISSION.error = '';
     MISSION.source = 'document';
     MISSION.document = d.basis || '';
-    mission.giver.x = +d.giver.x; mission.giver.z = +d.giver.z;
-    mission.target.x = +d.target.x; mission.target.z = +d.target.z;
-    if (typeof d.giver.radius === 'number') REACH_GIVER = d.giver.radius;
-    if (typeof d.target.radius === 'number') REACH_TARGET = d.target.radius;
+    mission.giver.x = d.giver.x; mission.giver.z = d.giver.z;
+    mission.target.x = d.target.x; mission.target.z = d.target.z;
+    REACH_GIVER = d.giver.radius;
+    REACH_TARGET = d.target.radius;
     mission.title = MISSION.title;
     if (hud.card) hud.card.setTitle(MISSION.title);
     note('mission document: ' + MISSION.id + ' giver ' + mission.giver.x + ',' + mission.giver.z +
@@ -291,18 +308,23 @@ import { installCardStyles, createMissionCard, createPrompt, createToast, missio
     return true;
   }
 
-  /* Read the generated document. Failure is not fatal and is not silent: the panel
-     keeps the built-in strings and info() says source=builtin. */
+  /* Read the generated document. A failure is loud: the card says what went wrong
+     and the mission stays disabled. */
   function loadMissionDocument() {
     var url;
     try { url = new URL('./mission/delivery-1.mission.json', import.meta.url).href; }
-    catch (e) { return; }
+    catch (e) { fail('mission document url: ' + e); MISSION.error = String(e); return; }
     fetch(url, { cache: 'no-cache' }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (!r.ok) throw new Error('mission document not found: HTTP ' + r.status + ' at ' + url);
       return r.json();
     }).then(applyMissionDocument).catch(function (e) {
-      note('mission document not used: ' + (e && e.message ? e.message : e));
-      console.warn('nawah slice: mission document not used, built-in strings in force', e);
+      var why = (e && e.message) ? e.message : String(e);
+      MISSION.loaded = false;
+      MISSION.source = 'error';
+      MISSION.error = why;
+      fail('mission document: ' + why);
+      console.error('nawah slice: mission document could not be loaded - ' + why);
+      if (hud.card) { hud.card.setObjective(MISSION_ERROR_OBJECTIVE); hud.card.setDistance(why); }
     });
   }
 
@@ -561,9 +583,11 @@ import { installCardStyles, createMissionCard, createPrompt, createToast, missio
 
     /* mission markers, and the car. What a state shows on the map is the shared
        module's table, so a generated game draws the same dots for the same state. */
-    missionDots(mission.state, mission.giver, mission.target).forEach(function (m) {
-      dot(m.x, m.z, m.colour, m.r, m.ring);
-    });
+    if (MISSION.loaded) {
+      missionDots(mission.state, mission.giver, mission.target).forEach(function (m) {
+        dot(m.x, m.z, m.colour, m.r, m.ring);
+      });
+    }
     var c = carState();
     if (!inCar()) dot(c.x, c.z, '#ff8fa3', 4, null);
 
@@ -585,10 +609,12 @@ import { installCardStyles, createMissionCard, createPrompt, createToast, missio
 
   function points() {
     var out = [];
-    out.push({ id: 'giver', kind: 'mission', x: mission.giver.x, z: mission.giver.z,
-               label: POINTS.giver.label, hint: 'اتكلم مع الراجل', action: 'E', radius: REACH_GIVER });
-    out.push({ id: 'target', kind: 'deliver', x: mission.target.x, z: mission.target.z,
-               label: POINTS.target.label, hint: 'سلّم الطلب', action: 'E', radius: REACH_TARGET });
+    if (MISSION.loaded) {
+      out.push({ id: 'giver', kind: 'mission', x: mission.giver.x, z: mission.giver.z,
+                 label: POINTS.giver.label, hint: 'اتكلم مع الراجل', action: 'E', radius: REACH_GIVER });
+      out.push({ id: 'target', kind: 'deliver', x: mission.target.x, z: mission.target.z,
+                 label: POINTS.target.label, hint: 'سلّم الطلب', action: 'E', radius: REACH_TARGET });
+    }
     var c = carState();
     out.push({ id: 'car', kind: 'vehicle', x: c.x, z: c.z,
                label: inCar() ? 'العربية' : 'عربية مركونة', hint: inCar() ? 'انزل' : 'اركب', action: 'F' });
@@ -606,6 +632,10 @@ import { installCardStyles, createMissionCard, createPrompt, createToast, missio
 
   function interact() {
     var p = playerPos();
+    if (!MISSION.loaded) {
+      toast(MISSION_ERROR_OBJECTIVE);
+      return { ok: false, reason: 'mission unavailable', error: MISSION.error };
+    }
     var n = nearest(p);
     if (!n || n.distance > (n.point.radius || REACH)) { toast('مفيش حاجة قريبة'); return { ok: false, reason: 'nothing near' }; }
     var pt = n.point;
@@ -711,6 +741,13 @@ import { installCardStyles, createMissionCard, createPrompt, createToast, missio
     var d = '';
     /* Every word here is a field of the mission document, so the panel and the
        document cannot disagree about what the job is. */
+    /* no document, no mission: say why instead of running on invisible data */
+    if (!MISSION.loaded) {
+      if (hud.els.missionObj.textContent !== MISSION_ERROR_OBJECTIVE) hud.els.missionObj.textContent = MISSION_ERROR_OBJECTIVE;
+      if (hud.els.missionDist.textContent !== MISSION.error) hud.els.missionDist.textContent = MISSION.error || '';
+      hud.els.prompt.classList.toggle('on', false);
+      return;
+    }
     if (mission.state === 'idle') {
       obj = MISSION.objective;
       d = MISSION.distance_prefix + Math.round(dist(p.x, p.z, mission.giver.x, mission.giver.z)) + MISSION.distance_suffix;
@@ -989,7 +1026,8 @@ import { installCardStyles, createMissionCard, createPrompt, createToast, missio
     restart: restart,
     mission: function () {
       return { id: MISSION.id, state: mission.state, startedAt: mission.startedAt, completedAt: mission.completedAt,
-               giver: mission.giver, target: mission.target, source: MISSION.source, document: MISSION.document };
+               giver: mission.giver, target: mission.target, source: MISSION.source, loaded: MISSION.loaded,
+               error: MISSION.error, document: MISSION.document };
     }
   };
 
