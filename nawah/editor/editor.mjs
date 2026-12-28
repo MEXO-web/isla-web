@@ -19,11 +19,12 @@ import {
   el, renderHierarchy, renderInspector, renderProject, renderConsole, renderProfiler,
   renderGame, renderScene, renderDocumentation, pieceName,
 } from './panels.mjs';
+import { renderMaterialEditor } from './materials.mjs';
 import {
   buildTitleBar, buildStatusLine, buildMenuBar, buildToolbar, buildDock, showToast, openModal, PANEL_TITLES,
 } from './chrome.mjs';
 
-export const PANELS = ['scene', 'game', 'hierarchy', 'inspector', 'project', 'console', 'profiler', 'documentation'];
+export const PANELS = ['scene', 'game', 'hierarchy', 'inspector', 'project', 'console', 'profiler', 'documentation', 'materialEditor'];
 
 const PROJECT_KEY = 'nawah.editor.projects.v1';
 
@@ -271,6 +272,10 @@ export class EditorApp {
       exitEditor: () => app.exitEditor(),
 
       // history and clipboard
+      // A panel that changes the scene in a way the command table has no verb for
+      // (the material editor swaps a piece's model) records one snapshot here, so
+      // undo stays the single stack the editor already keeps.
+      pushHistory: () => app.pushHistory(),
       canUndo: () => app.undoStack.length > 0,
       canRedo: () => app.redoStack.length > 0,
       undo: () => app.undo(),
@@ -346,6 +351,12 @@ export class EditorApp {
       catalogue: () => app.catalogue(),
 
       // view and tools
+      // The bridge itself, for the panels that need a call the command table has
+      // no verb for (the material editor swaps a piece's model; the profiler
+      // reads what multisampling the device actually gave). It was only ever
+      // reachable through `app`, so anything here that asked ctx.bridge got
+      // undefined and quietly reported -1.
+      bridge: app.bridge,
       engineReady: () => app.engineReady(),
       statsError: () => app.statsError || '',
       tool: () => app.tool,
@@ -1034,6 +1045,7 @@ export class EditorApp {
       case 'game': return renderGame(this.ctx);
       case 'scene': return renderScene(this.ctx);
       case 'documentation': return renderDocumentation(this.ctx);
+      case 'materialEditor': return renderMaterialEditor(this.ctx);
       default: return null;
     }
   }
@@ -1059,7 +1071,7 @@ export class EditorApp {
   }
 
   togglePanel(panel) {
-    this.layout = togglePanel(this.layout, panel, { family: ['hierarchy', 'inspector', 'project', 'console', 'profiler'] });
+    this.layout = togglePanel(this.layout, panel, { family: ['hierarchy', 'inspector', 'project', 'console', 'profiler', 'materialEditor'] });
     this.saveLayout();
     this.rebuildDock();
     this.refresh();
