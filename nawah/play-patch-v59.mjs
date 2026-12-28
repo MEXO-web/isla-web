@@ -557,6 +557,14 @@ function patch(M) {
      Re-assert every 300 ms: if the engine's own version is back, ours goes on top again. */
   const myDrive = M._NawahVehicleDrive;
   const myEnter = function () {
+    /* A second call while already driving used to add the seat offset again and put the
+       man on the roof. Enter is a no-op once he is in: return the code the first call
+       returned, leave the pose alone, and count it so the repeat is visible. */
+    if (driving) {
+      const seen = (info().enterRepeat || 0) + 1;
+      info().enterRepeat = seen;
+      return info().enterReturn === undefined ? 1 : info().enterReturn;
+    }
     /* play.js only installs NawahEnterVehicle when __nawahSawGeometry is set, so on any
        other scene the original does not exist at all. Enter has to work regardless. */
     const rc = safe('enter original', () => (typeof baseEnter === 'function' ? baseEnter() : 1), 1);
@@ -567,6 +575,12 @@ function patch(M) {
     return rc;
   };
   const myExit = function () {
+    /* Same guard on the way out: exiting when not driving must not move him again. */
+    if (!driving) {
+      const seen = (info().exitRepeat || 0) + 1;
+      info().exitRepeat = seen;
+      return info().exitReturn === undefined ? 1 : info().exitReturn;
+    }
     const rc = safe('exit original', () => (typeof baseExit === 'function' ? baseExit() : 1), 1);
     driving = false;
     px = cx - 2.0; py = cy; pz = cz;
