@@ -77,16 +77,16 @@ import './actor-blob3-b64.mjs?v1';
  * models, one material each. These register scenes/packed/models/world-bNN-*.glb,
  * which is what world_320-merged.nawah asks for. They do not collide with the
  * bNN-*atlas modules above: different paths, different scenes. */
-import './world-b00-brick-atlas-b64.mjs?v1'
-import './world-b01-plaster-atlas-b64.mjs?v1'
-import './world-b03-brick-atlas-b64.mjs?v1'
-import './world-b04-plaster-atlas-b64.mjs?v1'
-import './world-b05-stone-atlas-b64.mjs?v1'
-import './world-b07-plaster-atlas-b64.mjs?v1'
-import './world-b08-stone-atlas-b64.mjs?v1'
-import './world-b09-brick-atlas-b64.mjs?v1'
-import './world-b10-plaster-atlas-b64.mjs?v1'
-import './world-b11-stone-atlas-b64.mjs?v1'
+import './world-b00-brick-atlas-b64.mjs?v2'
+import './world-b01-plaster-atlas-b64.mjs?v2'
+import './world-b03-brick-atlas-b64.mjs?v2'
+import './world-b04-plaster-atlas-b64.mjs?v2'
+import './world-b05-stone-atlas-b64.mjs?v2'
+import './world-b07-plaster-atlas-b64.mjs?v2'
+import './world-b08-stone-atlas-b64.mjs?v2'
+import './world-b09-brick-atlas-b64.mjs?v2'
+import './world-b10-plaster-atlas-b64.mjs?v2'
+import './world-b11-stone-atlas-b64.mjs?v2'
 
 /* Probe only: the same b01 atlas with metallicFactor 0.0, for the probe scene.
  * Remove once the metallicFactor question is settled. */
