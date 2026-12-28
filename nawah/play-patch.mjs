@@ -384,6 +384,9 @@ function patch(M) {
      function installed after play.js has had its say, moves the car node by name, and puts
      the man inside the car so he stops standing in the road. */
   let driving = false;
+  /* Last return code from each transition, so a repeated call can answer with the same
+     value it gave the first time instead of inventing one. */
+  let enterRc = 1, exitRc = 1;
   let externalDrive = false;   /* the game layer owns the car; the patch only owns the camera */
   let baseEnter = null, baseExit = null;
   const sync = () => {
@@ -540,6 +543,13 @@ function patch(M) {
      Re-assert every 300 ms: if the engine's own version is back, ours goes on top again. */
   const myDrive = M._NawahVehicleDrive;
   const myEnter = function () {
+    /* Mounting while already mounted must not mount twice. The engine's own EnterVehicle
+       adds its seat offset to the node position, so a second call stacks it and the player
+       ends up sitting a head above the roofline - which is what a second press of the
+       "F - get out" button produced. The patch already knows whether it is riding, so the
+       guard reads that state rather than asking the engine again. A repeated call returns
+       the first call's result and changes nothing. */
+    if (driving) { info().riding = true; info().enterReturn = enterRc; info().enterRepeat = (info().enterRepeat || 0) + 1; return enterRc; }
     /* play.js only installs NawahEnterVehicle when __nawahSawGeometry is set, so on any
        other scene the original does not exist at all. Enter has to work regardless. */
     const rc = safe('enter original', () => (typeof baseEnter === 'function' ? baseEnter() : 1), 1);
@@ -547,14 +557,19 @@ function patch(M) {
     cx = px; cy = py; cz = pz + 2.0; speed = 0; yaw = 0;
     info().riding = true;
     info().enterReturn = rc;
+    enterRc = rc;
     return rc;
   };
   const myExit = function () {
+    /* Leaving while already on foot must not move the player: the px = cx - 2.0 below
+       would teleport him two metres sideways for no reason. Same guard, other direction. */
+    if (!driving) { info().riding = false; info().exitReturn = exitRc; info().exitRepeat = (info().exitRepeat || 0) + 1; return exitRc; }
     const rc = safe('exit original', () => (typeof baseExit === 'function' ? baseExit() : 1), 1);
     driving = false;
     px = cx - 2.0; py = cy; pz = cz;
     info().riding = false;
     info().exitReturn = rc;
+    exitRc = rc;
     return rc;
   };
   /* Game-layer handoff. The slice calls CameraAt(x,y,z) every frame with the
