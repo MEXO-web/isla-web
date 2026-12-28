@@ -100,7 +100,7 @@ sky.zenith 0.14 0.28 0.55
 sky.horizon 0.62 0.7 0.8
 sky.ground 0.4 0.38 0.35
 sky.fog 0.0012
-sky.ambient 0.40
+sky.ambient 0.75
 
 material.wetness 0.0
 
