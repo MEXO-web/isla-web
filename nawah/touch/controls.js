@@ -247,7 +247,7 @@
       case "steerRight":st.steer = down ? (isHeld("steerLeft") ? 0 : 1) : (isHeld("steerLeft") ? -1 : 0); pushDrive(); break;
       case "horn":      if (down) call("NawahHorn", []); break;
       case "camera":    if (down) call("NawahInputRecenter", []); break;
-      case "enterCar":  if (down) call("NawahEnterVehicle", []); break;
+      case "enterCar":  if (down) { call("NawahEnterVehicle", []); st.mode = "drive"; layout(); paint(); } break;
       case "fire":      if (down) call("NawahFire", []); break;
       case "jump":      if (down) call("NawahJump", []); break;
       case "sprint":    st.sprint = v; pushMove(); break;
