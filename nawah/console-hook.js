@@ -10,14 +10,14 @@ import './b09-brick-atlas-b64.mjs?v59'
 import './b10-plaster-atlas-b64.mjs?v59'
 import './b11-stone-atlas-b64.mjs?v59'
 import './road3-b64.mjs?v59';
-import './pavement2-b64.mjs?v59';
+import './pavement2-b64.mjs?v61';
 import './ground3-b64.mjs?v59';
 import './play-patch-v59.mjs?v1'
 import './markings-grid-b64.mjs?v59'
 import './lamps-grid-b64.mjs?v61'
-import './manholes-grid-b64.mjs?v59'
-import './plates-grid-b64.mjs?v59'
-import './man-bright-b64.mjs?v59'
+import './manholes-grid-b64.mjs?v61'
+import './plates-grid-b64.mjs?v61'
+import './man-bright-b64.mjs?v61'
 import './b10-shopfix-b64.mjs?v61'
 import './actor-blob3-b64.mjs?v1';
 /* On-page console: every console.* call and every engine print is mirrored into
@@ -91,3 +91,8 @@ import './world-b11-stone-atlas-b64.mjs?v1'
 /* Probe only: the same b01 atlas with metallicFactor 0.0, for the probe scene.
  * Remove once the metallicFactor question is settled. */
 import './b01-plaster-atlas-m0-b64.mjs?v1'
+/* Mission markers. These two models are served as plain binaries in the repo and
+ * there is no binary upload path, so a module that answers the same path is the
+ * only way to replace them. They register paths nothing else registers. */
+import './street-plate-b64.mjs?v61'
+import './blade-sign-b64.mjs?v61'
