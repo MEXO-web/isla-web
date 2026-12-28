@@ -1694,6 +1694,11 @@ export class EditorApp {
   scenes() {
     const current = this.currentScenePath();
     return [
+      // The open world, first in the list because it is the thing being built.
+      // The slice loads reliably today; the merged 320 m world is the wider one
+      // and sits under it. Both were reachable only from a ?scene= URL before.
+      { name: 'احمد تامر', path: 'scenes/open_world_vertical_slice.nawah', current: current === 'scenes/open_world_vertical_slice.nawah' },
+      { name: 'عالم مفتوح ٣٢٠', path: 'scenes/world_320-merged.nawah', current: current === 'scenes/world_320-merged.nawah' },
       { name: 'street kit', path: 'scenes/street-kit.nawah', current: current === 'scenes/street-kit.nawah' },
       // The street with people on it: six walking, two standing, two cars. It is
       // on the site already (the publish ships it with its script and models);
